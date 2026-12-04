@@ -79,7 +79,8 @@
     const c = catBy(document.body.dataset.cat);
     $('#catArt').dataset.g = c.g; $('#catArt').innerHTML = c.cover ? `<img src="${c.cover}" alt="${esc(c.t)} work" decoding="async" fetchpriority="high">` : ART[c.a]();
     $('#grid').innerHTML = c.projects.length ? c.projects.map(p => card(Object.assign({ c: '' }, p))).join('')
-      : `<div class="empty">Projects for ${esc(c.t)} are coming soon.</div>`;
+      : (() => { const plan = { video: ['Studio Blend opener loop', '92° Coffee product film', 'PulseLeaf smartwatch launch', 'Dogsee Chew pack shot', 'Hellios logo reveal'], game: ['Game UI and HUD concepts', 'Character sheets', 'World and level mood boards'], '3d': ['Product renders', 'Packaging in 3D', 'Icon and object collages'] }[c.k] || [];
+          return `<div class="empty"><div class="empty-orb" aria-hidden="true"></div><p class="kick">In the studio</p><h3>New ${esc(c.t.toLowerCase())} work is on its way</h3><p>Here's what's being made right now.</p>${plan.length ? `<ul>${plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<a class="btn" href="/work/brand/">See brand work meanwhile →</a></div>` })();
     if (!c.projects.length) $('#grid').style.display = 'block';
     $('#others').innerHTML = CATS.map(o => `<a href="/work/${o.k}/"${o.k === c.k ? ' aria-current="page"' : ''}>${esc(o.t)}</a>`).join('');
   }
@@ -119,8 +120,11 @@
   });
 
   /* scroll progress and reveal */
-  const prog = $('#prog'); addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.setProperty('--sp', h > 0 ? (scrollY / h).toFixed(4) : 0) }, { passive: true });
-  $$('.sec-head,.tl li,.row,.foot,.ba,.next,.tools,.others').forEach(el => el.classList.add('rv'));
+  const prog = $('#prog'), rootEl = document.documentElement;
+  const aura = document.createElement('div'); aura.className = 'aura'; aura.setAttribute('aria-hidden', 'true'); aura.innerHTML = '<i></i><i></i><i></i><i></i>'; document.body.prepend(aura);
+  let spRaf = 0; const setSp = () => { spRaf = 0; const h = rootEl.scrollHeight - innerHeight, v = h > 0 ? (scrollY / h).toFixed(4) : 0; prog.style.setProperty('--sp', v); rootEl.style.setProperty('--sp', v) };
+  addEventListener('scroll', () => { if (!spRaf) spRaf = requestAnimationFrame(setSp) }, { passive: true }); setSp();
+  $$('.sec-head,.traj>div:first-child,.tl li,.row,.foot,.ba,.next,.tools,.others').forEach(el => el.classList.add('rv'));
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' });
     $$('.rv').forEach((el, i) => { if (el.classList.contains('card')) el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el) });
