@@ -86,11 +86,15 @@
 
   /* case study page */
   if (page === 'case') {
-    const ca = $('#caseArt'); ca.innerHTML = box(grid + hex(200, 200, 110)).replace('0 0 400 400', '-200 50 800 300'); ca.classList.add('asm');
+    const PM = '/img/case/paramantra/';
+    $('#caseArt').innerHTML = `<picture><source media="(max-width:700px)" srcset="${PM}hero-m.webp"><img src="${PM}hero.webp" alt="Paramantra social banners: Est. 2008, ONE CRM engine, and CRM that sees people" decoding="async" fetchpriority="high"></picture>`;
     const pic = (id, src, alt) => { const el = $(id); if (el) el.innerHTML = `<img src="${src}" alt="${alt}" loading="lazy" decoding="async">` };
-    pic('#a1', '/img/case/paramantra-letterhead.webp', 'Paramantra letterhead');
-    pic('#a2', '/img/brand/paramantra-1.webp', 'Paramantra hexagon mark on its construction grid');
-    pic('#a3', '/img/case/paramantra-web.webp', 'Paramantra website home screen');
+    pic('#a1', PM + 'stationery.webp', 'Paramantra stationery: letterheads, business cards and envelopes');
+    pic('#a2', PM + 'business-areas.webp', 'Hexagons mapping Paramantra business areas to customer journeys');
+    pic('#a3', PM + 'typography.webp', 'Paramantra typography: Metropolis type specimen');
+    const pg = [['web-devices', 'Social pages on desktop and mobile'], ['banners', 'Social banners'], ['social-phone', 'Instagram profile and posts'], ['app-grid', 'App and social grid'], ['laptop', 'Website hero'], ['social-posts', 'Social post series'], ['stationery-yellow', 'Stationery in a function colour'], ['lumen-band', 'Lumen Band: a colour per business function'], ['iconography', 'Iconography'], ['photography', 'Photography style'], ['trusted-globally', 'Trusted globally'], ['logo', 'The mark']];
+    const all = pg.map(([f]) => PM + f + '.webp').join(' ');
+    $('#pmGal').innerHTML = pg.map(([f, t], i) => `<a class="pm-t rv" href="${PM + f}.webp" data-gal="${all}" data-cursor="view" style="--i:${i % 3}"><img src="${PM + f}.webp" alt="${esc(t)}" loading="lazy" decoding="async"><h3>${esc(t)}</h3></a>`).join('');
     $('#band9').innerHTML = ['#7C3AED', '#EC4899', '#F97316', '#FBBF24', '#84CC16', '#14B8A6', '#06B6D4', '#2563EB', '#6366F1'].map(c => `<i style="background:${c}"></i>`).join('');
     $('#baBefore').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--tile)"/><g fill="none" stroke="var(--mute)" stroke-opacity=".4"><circle cx="400" cy="200" r="150"/><circle cx="400" cy="200" r="110"/><path d="M-400 200H1200M400 0V400"/></g>${hex(400, 200, 120, 1)}</svg>`;
     $('#baAfter').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--surface)"/>${hex(400, 200, 120).replace(/var\(--tile\)/g, 'var(--surface)')}</svg>`;
