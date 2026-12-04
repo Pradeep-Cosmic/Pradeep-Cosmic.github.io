@@ -263,3 +263,8 @@ html.curs .panel input{cursor:text}
 .pm-t:hover h3,.pm-t:focus-visible h3{opacity:1;transform:none}
 .pm-t.rv{transition-delay:calc(var(--i)*90ms)}
 @media(hover:none){.pm-t h3{opacity:1;transform:none}}
+
+/* real covers on home tiles and category heroes */
+.tile-in>img,#catArt>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tile.has-img .tile-in>img{transition:transform .9s var(--ease)}
+.tile.has-img:hover .tile-in>img{transform:scale(1.06)}

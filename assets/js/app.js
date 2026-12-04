@@ -63,7 +63,7 @@
 
   /* home page */
   if (page === 'home') {
-    const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
+    const tileHTML = c => `<a class="tile${c.cover ? ' has-img' : ''}" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${c.cover ? `<img src="${c.cover}" alt="" loading="lazy" decoding="async">` : ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });
     $('#marq').innerHTML = [0, 1].map(() => CATS.map(c => `<span>${esc(c.t)}</span>`).join('')).join('');
@@ -77,7 +77,7 @@
   /* category page */
   if (page === 'category') {
     const c = catBy(document.body.dataset.cat);
-    $('#catArt').dataset.g = c.g; $('#catArt').innerHTML = ART[c.a]();
+    $('#catArt').dataset.g = c.g; $('#catArt').innerHTML = c.cover ? `<img src="${c.cover}" alt="${esc(c.t)} work" decoding="async" fetchpriority="high">` : ART[c.a]();
     $('#grid').innerHTML = c.projects.length ? c.projects.map(p => card(Object.assign({ c: '' }, p))).join('')
       : `<div class="empty">Projects for ${esc(c.t)} are coming soon.</div>`;
     if (!c.projects.length) $('#grid').style.display = 'block';
@@ -92,7 +92,7 @@
     pic('#a1', PM + 'stationery.webp', 'Paramantra stationery: letterheads, business cards and envelopes');
     pic('#a2', PM + 'business-areas.webp', 'Hexagons mapping Paramantra business areas to customer journeys');
     pic('#a3', PM + 'typography.webp', 'Paramantra typography: Metropolis type specimen');
-    const pg = [['web-devices', 'Social pages on desktop and mobile'], ['banners', 'Social banners'], ['social-phone', 'Instagram profile and posts'], ['app-grid', 'App and social grid'], ['laptop', 'Website hero'], ['social-posts', 'Social post series'], ['stationery-yellow', 'Stationery in a function colour'], ['lumen-band', 'Lumen Band: a colour per business function'], ['iconography', 'Iconography'], ['photography', 'Photography style'], ['trusted-globally', 'Trusted globally'], ['logo', 'The mark']];
+    const pg = [['welcome-kit', 'Employee welcome kit'], ['letterhead', 'Letterhead'], ['web-devices', 'Social pages on desktop and mobile'], ['banners', 'Social banners'], ['social-phone', 'Instagram profile and posts'], ['app-grid', 'App and social grid'], ['laptop', 'Website hero'], ['social-posts', 'Social post series'], ['stationery-yellow', 'Stationery in a function colour'], ['lumen-band', 'Lumen Band: a colour per business function'], ['iconography', 'Iconography'], ['photography', 'Photography style'], ['trusted-globally', 'Trusted globally'], ['logo', 'The mark']];
     const all = pg.map(([f]) => PM + f + '.webp').join(' ');
     $('#pmGal').innerHTML = pg.map(([f, t], i) => `<a class="pm-t rv" href="${PM + f}.webp" data-gal="${all}" data-cursor="view" style="--i:${i % 3}"><img src="${PM + f}.webp" alt="${esc(t)}" loading="lazy" decoding="async"><h3>${esc(t)}</h3></a>`).join('');
     $('#band9').innerHTML = ['#7C3AED', '#EC4899', '#F97316', '#FBBF24', '#84CC16', '#14B8A6', '#06B6D4', '#2563EB', '#6366F1'].map(c => `<i style="background:${c}"></i>`).join('');
