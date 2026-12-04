@@ -150,6 +150,12 @@ CASE = """<main>
  </div>
 </div></section>
 
+<section class="band"><div class="wrap">
+ <h2>The brand in action</h2>
+ <p class="sub">Pages from the brand guide: stationery, social, web, photography and the tools the team uses every day.</p>
+ <div class="pm-gal" id="pmGal"></div>
+</div></section>
+
 <section class="band"><div class="wrap"><a class="next" href="/work/app/"><span>Next up</span><b>App design →</b></a></div></section>
 </main>"""
 
