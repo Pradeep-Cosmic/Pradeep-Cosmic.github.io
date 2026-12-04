@@ -53,10 +53,12 @@
   /* small helpers for page content */
   const card = p => {
     const c = catBy(p.c) || {};
-    const big = !p.case && !p.c && p.img ? (p.full || p.img) : '';
-    const href = p.case || (p.c ? `/work/${p.c}/` : big || '#');
-    const art = p.img ? `<img src="${p.img}" alt="${esc(p.t)}" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}>` : ART[p.a]();
-    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''} href="${href}"${big ? ` data-full="${big}" data-cursor="view"` : ''}><div class="card-art">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}${p.case ? '' : ''}</h3><p>${esc(p.d)}</p></div></a>`;
+    const gal = !p.case && !p.c && p.img ? (p.gal || [p.img]) : null;
+    const href = p.case || (p.c ? `/work/${p.c}/` : gal ? gal[0] : '#');
+    const im = (src, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="${cls ? '' : esc(p.t)}" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}>`;
+    const alt = gal && gal.length > 1 && gal[1] !== p.img && !gal[1].includes('-cover') ? gal[1] : '';
+    const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') : ART[p.a]();
+    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
   };
 
   /* home page */
@@ -86,9 +88,9 @@
   if (page === 'case') {
     const ca = $('#caseArt'); ca.innerHTML = box(grid + hex(200, 200, 110)).replace('0 0 400 400', '-200 50 800 300'); ca.classList.add('asm');
     const pic = (id, src, alt) => { const el = $(id); if (el) el.innerHTML = `<img src="${src}" alt="${alt}" loading="lazy" decoding="async">` };
-    pic('#a1', '/assets/work/case/paramantra-letterhead.webp', 'Paramantra letterhead');
-    pic('#a2', '/assets/work/brand/paramantra-construction.webp', 'Paramantra hexagon mark on its construction grid');
-    pic('#a3', '/assets/work/case/paramantra-web.webp', 'Paramantra website home screen');
+    pic('#a1', '/img/case/paramantra-letterhead.webp', 'Paramantra letterhead');
+    pic('#a2', '/img/brand/paramantra-1.webp', 'Paramantra hexagon mark on its construction grid');
+    pic('#a3', '/img/case/paramantra-web.webp', 'Paramantra website home screen');
     $('#band9').innerHTML = ['#7C3AED', '#EC4899', '#F97316', '#FBBF24', '#84CC16', '#14B8A6', '#06B6D4', '#2563EB', '#6366F1'].map(c => `<i style="background:${c}"></i>`).join('');
     $('#baBefore').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--tile)"/><g fill="none" stroke="var(--mute)" stroke-opacity=".4"><circle cx="400" cy="200" r="150"/><circle cx="400" cy="200" r="110"/><path d="M-400 200H1200M400 0V400"/></g>${hex(400, 200, 120, 1)}</svg>`;
     $('#baAfter').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--surface)"/>${hex(400, 200, 120).replace(/var\(--tile\)/g, 'var(--surface)')}</svg>`;
@@ -96,17 +98,20 @@
     if (!reduce) $$('.metrics .big').forEach(b => { const n = +b.dataset.n; let t0 = null; const step = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step) }; requestAnimationFrame(step) });
   }
 
-  /* image viewer for project cards */
-  const lb = document.createElement('div'); lb.className = 'lb'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Project image');
-  lb.innerHTML = '<button class="lb-x" type="button" aria-label="Close">×</button><div class="lb-in"><img alt=""><p></p></div>'; document.body.appendChild(lb);
-  const closeLb = () => { lb.hidden = true; document.body.style.overflow = '' };
+  /* gallery viewer for project cards */
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Project images');
+  lb.innerHTML = '<button class="lb-x" type="button" aria-label="Close">×</button><div class="lb-in"><header><h3></h3><p></p></header><div class="lb-g"></div></div>'; document.body.appendChild(lb);
+  let lbFrom = null;
+  const closeLb = () => { lb.classList.remove('open'); setTimeout(() => { lb.hidden = true; lb.querySelector('.lb-g').innerHTML = '' }, reduce ? 0 : 280); document.body.style.overflow = ''; lbFrom?.focus() };
   lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-x')) closeLb() });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb() });
   document.addEventListener('click', e => {
-    const a = e.target.closest('a[data-full]'); if (!a) return; e.preventDefault();
-    const im = lb.querySelector('img'); im.src = a.dataset.full; im.alt = a.querySelector('h3')?.textContent || '';
-    lb.querySelector('p').textContent = a.querySelector('.card-meta p')?.textContent || '';
-    lb.hidden = false; lb.scrollTop = 0; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-x').focus();
+    const a = e.target.closest('a[data-gal]'); if (!a) return; e.preventDefault(); lbFrom = a;
+    const t = a.querySelector('h3')?.textContent || '', imgs = a.dataset.gal.split(' ');
+    lb.querySelector('h3').textContent = t; lb.querySelector('header p').textContent = a.querySelector('.card-meta p')?.textContent || '';
+    lb.querySelector('.lb-g').innerHTML = imgs.map((src, i) => `<figure style="--i:${i}"><img src="${src}" alt="${esc(t)}, image ${i + 1} of ${imgs.length}" decoding="async"${i ? ' loading="lazy"' : ''}></figure>`).join('');
+    lb.hidden = false; lb.scrollTop = 0; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('open'))); lb.querySelector('.lb-x').focus();
   });
 
   /* scroll progress and reveal */
@@ -122,6 +127,7 @@
   if (fine && !reduce) {
     const hero = $('.hero');
     if (hero) hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); hero.style.setProperty('--mx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--my', (e.clientY - r.top) + 'px') });
+    $$('.card').forEach(c => { c.addEventListener('pointermove', e => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; c.style.setProperty('--ry', ((x - .5) * 6).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-(y - .5) * 5).toFixed(2) + 'deg'); c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%') }); c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg') }) });
     $$('.tile').forEach(t => { const tin = t.firstElementChild; t.addEventListener('pointermove', e => { const b = t.getBoundingClientRect(); tin.style.setProperty('--ry', (((e.clientX - b.left) / b.width - .5) * 16).toFixed(2) + 'deg'); tin.style.setProperty('--rx', (-((e.clientY - b.top) / b.height - .5) * 14).toFixed(2) + 'deg') }); t.addEventListener('pointerleave', () => { tin.style.setProperty('--rx', '0deg'); tin.style.setProperty('--ry', '0deg') }) });
     const dock = $('#dock'), dis = $$('#dock .di');
     dock.addEventListener('pointermove', e => dis.forEach(el => { const r = el.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); el.style.transform = `scale(${(1 + .32 * Math.max(0, 1 - d / 110)).toFixed(3)})` }));
