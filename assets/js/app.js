@@ -53,8 +53,10 @@
   /* small helpers for page content */
   const card = p => {
     const c = catBy(p.c) || {};
-    const href = p.case || (p.c ? `/work/${p.c}/` : '#');
-    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''} href="${href}"><div class="card-art">${ART[p.a]()}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}${p.case ? '' : ''}</h3><p>${esc(p.d)}</p></div></a>`;
+    const big = !p.case && !p.c && p.img ? (p.full || p.img) : '';
+    const href = p.case || (p.c ? `/work/${p.c}/` : big || '#');
+    const art = p.img ? `<img src="${p.img}" alt="${esc(p.t)}" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}>` : ART[p.a]();
+    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''} href="${href}"${big ? ` data-full="${big}" data-cursor="view"` : ''}><div class="card-art">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}${p.case ? '' : ''}</h3><p>${esc(p.d)}</p></div></a>`;
   };
 
   /* home page */
@@ -83,15 +85,29 @@
   /* case study page */
   if (page === 'case') {
     const ca = $('#caseArt'); ca.innerHTML = box(grid + hex(200, 200, 110)).replace('0 0 400 400', '-200 50 800 300'); ca.classList.add('asm');
-    $('#a1').innerHTML = box(`<rect x="70" y="120" width="120" height="72" rx="6" fill="var(--surface)" stroke="var(--line)"/><g transform="translate(76 126) scale(.3)">${hex(200, 200, 110)}</g><rect x="140" y="150" width="40" height="6" rx="3" fill="var(--ink)"/><rect x="214" y="80" width="116" height="200" rx="18" fill="var(--ink)"/><rect x="222" y="88" width="100" height="184" rx="12" fill="var(--surface)"/><rect x="232" y="100" width="80" height="80" rx="8" fill="#7C3AED"/><rect x="232" y="190" width="80" height="8" rx="3" fill="var(--ink)"/><rect x="232" y="206" width="56" height="6" rx="3" fill="var(--mute)" opacity=".6"/><rect x="70" y="210" width="120" height="110" rx="6" fill="var(--surface)" stroke="var(--line)"/><rect x="82" y="222" width="96" height="40" rx="4" fill="#14B8A6"/><rect x="82" y="272" width="70" height="7" rx="3" fill="var(--ink)"/>`);
-    $('#a2').innerHTML = box(grid + hex(200, 200, 110));
-    $('#a3').innerHTML = box(`<rect x="50" y="100" width="300" height="190" rx="10" fill="#1e1b2e"/><g transform="translate(62 112) scale(.3)">${hex(200, 200, 110)}</g><rect x="140" y="130" width="120" height="14" rx="4" fill="#fff"/><rect x="140" y="152" width="80" height="8" rx="3" fill="#fff" opacity=".6"/>` + [40, 70, 55, 90, 75, 100].map((v, i) => `<rect x="${76 + i * 42}" y="${270 - v}" width="26" height="${v}" rx="3" fill="${HEXC[i]}"/>`).join(''));
+    const pic = (id, src, alt) => { const el = $(id); if (el) el.innerHTML = `<img src="${src}" alt="${alt}" loading="lazy" decoding="async">` };
+    pic('#a1', '/assets/work/case/paramantra-letterhead.webp', 'Paramantra letterhead');
+    pic('#a2', '/assets/work/brand/paramantra-construction.webp', 'Paramantra hexagon mark on its construction grid');
+    pic('#a3', '/assets/work/case/paramantra-web.webp', 'Paramantra website home screen');
     $('#band9').innerHTML = ['#7C3AED', '#EC4899', '#F97316', '#FBBF24', '#84CC16', '#14B8A6', '#06B6D4', '#2563EB', '#6366F1'].map(c => `<i style="background:${c}"></i>`).join('');
     $('#baBefore').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--tile)"/><g fill="none" stroke="var(--mute)" stroke-opacity=".4"><circle cx="400" cy="200" r="150"/><circle cx="400" cy="200" r="110"/><path d="M-400 200H1200M400 0V400"/></g>${hex(400, 200, 120, 1)}</svg>`;
     $('#baAfter').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--surface)"/>${hex(400, 200, 120).replace(/var\(--tile\)/g, 'var(--surface)')}</svg>`;
     $('#baRange').addEventListener('input', e => $('#ba').style.setProperty('--p', e.target.value + '%'));
     if (!reduce) $$('.metrics .big').forEach(b => { const n = +b.dataset.n; let t0 = null; const step = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step) }; requestAnimationFrame(step) });
   }
+
+  /* image viewer for project cards */
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Project image');
+  lb.innerHTML = '<button class="lb-x" type="button" aria-label="Close">×</button><div class="lb-in"><img alt=""><p></p></div>'; document.body.appendChild(lb);
+  const closeLb = () => { lb.hidden = true; document.body.style.overflow = '' };
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.closest('.lb-x')) closeLb() });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb() });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[data-full]'); if (!a) return; e.preventDefault();
+    const im = lb.querySelector('img'); im.src = a.dataset.full; im.alt = a.querySelector('h3')?.textContent || '';
+    lb.querySelector('p').textContent = a.querySelector('.card-meta p')?.textContent || '';
+    lb.hidden = false; lb.scrollTop = 0; document.body.style.overflow = 'hidden'; lb.querySelector('.lb-x').focus();
+  });
 
   /* scroll progress and reveal */
   const prog = $('#prog'); addEventListener('scroll', () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.setProperty('--sp', h > 0 ? (scrollY / h).toFixed(4) : 0) }, { passive: true });
