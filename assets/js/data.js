@@ -36,8 +36,11 @@ window.PK_DATA = {
       intro: 'Software and hardware I design and build myself, from circuit boards to dashboards.',
       projects: [
       ] },
-    { k: 'game', t: 'Game design', s: 'Game UI, characters and worlds', a: 'game', g: 1,
-      intro: 'Game interfaces, characters and worlds.', projects: [] },
+    { k: 'game', t: 'Game design', s: 'Game UI, characters and worlds', a: 'game', g: 1, cover: '/img/game/pulse-1.webp',
+      intro: 'Game interfaces, characters and worlds, including a game you can actually play.',
+      projects: [
+        { t: 'Pulse', case: '/play/pulse/', d: 'A one-tap rhythm reflex game: time your tap to the moment the ring meets its mark. Playable right now, runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' }
+      ] },
     { k: 'video', t: 'Video and motion', s: 'Edits, motion graphics, AI video', a: 'video', g: 3,
       intro: 'Edits, motion graphics and AI-assisted video.', projects: [] },
     { k: '3d', t: '3D design', s: 'Product renders and 3D scenes', a: 'cube', g: 4,
@@ -82,6 +85,7 @@ window.PK_DATA = {
       ] }
   ],
   featured: [
+    { t: 'Pulse', c: 'game', d: 'A one-tap rhythm reflex game. Playable right now — give it a try.', a: 'game', case: '/play/pulse/', img: '/img/game/pulse-1.webp' },
     { t: 'Paramantra brand system', c: 'brand', d: 'A complete brand system for a global CRM company, from logo construction to tone of voice.', a: 'hex', case: '/case-studies/paramantra/', img: '/img/case/paramantra/hero-m.webp' },
     { t: 'Land Lords', c: 'app', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp' },
     { t: 'HomeAbroad', c: 'web', d: 'Cross-border property and mortgage platform helping global buyers purchase in the USA.', a: 'web', g: 4, img: '/img/web/homeabroad-1.webp' },
