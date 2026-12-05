@@ -63,9 +63,42 @@
 
   /* home page */
   if (page === 'home') {
-    const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
+    const plates = [0, 1, 2, 3, 4, 5].map(i => `<i class="pl" style="--i:${i}"></i>`).join('');
+    const tileHTML = c => { const n = (c.projects || []).length; return `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div><div class="mech" aria-hidden="true">${plates}<div class="bot"><span class="bk">${n ? n + (n > 1 ? ' projects' : ' project') : 'In progress'}</span><b>${esc(c.t)}</b><span>${esc(c.s)}</span><em>Open <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></div></div></div></a>` };
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });
+    /* flying cards: the strip glides and banks, steered by the pointer; swipe on touch */
+    const drift = $('.drift'), track = $('#track');
+    if (drift && track && !reduce) {
+      drift.classList.add('fly');
+      const BASE = -34;
+      let x = 0, v = BASE, target = BASE, half = 1, last = 0, over = false, onTile = false, drag = null, moved = 0;
+      const measure = () => { half = (track.scrollWidth + 22) / 2 };
+      measure(); addEventListener('resize', measure);
+      drift.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const r = drift.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * 2 - 1, fy = (e.clientY - r.top) / r.height * 2 - 1;
+        over = true; target = -fx * 300;
+        drift.style.setProperty('--fx', fx.toFixed(3)); drift.style.setProperty('--fy', fy.toFixed(3));
+      });
+      drift.addEventListener('pointerleave', () => { over = false; target = BASE; drift.style.setProperty('--fx', 0); drift.style.setProperty('--fy', 0) });
+      track.addEventListener('pointerover', e => { onTile = !!e.target.closest('.tile') });
+      track.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.tile')) onTile = false });
+      drift.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; drag = { x: e.clientX, t: performance.now() }; moved = 0 });
+      addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, now = performance.now(); x += dx; moved += Math.abs(dx); v = dx / Math.max(1, now - drag.t) * 1000; drag = { x: e.clientX, t: now } }, { passive: true });
+      addEventListener('pointerup', () => { if (drag) { drag = null; target = BASE } });
+      addEventListener('pointercancel', () => { drag = null; target = BASE });
+      track.addEventListener('click', e => { if (moved > 8) { e.preventDefault(); moved = 0 } }, true);
+      const tick = now => {
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        if (!drag) { const goal = onTile ? target * .06 : target; v += (goal - v) * Math.min(1, dt * 3.2); x += v * dt }
+        if (x <= -half) x += half; if (x > 0) x -= half;
+        track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+        track.style.setProperty('--bank', Math.max(-1, Math.min(1, v / 300)).toFixed(3));
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
     $('#marq').innerHTML = [0, 1].map(() => CATS.map(c => `<span>${esc(c.t)}</span>`).join('')).join('');
     $('#grid').innerHTML = D.featured.map(card).join('');
     $('#tools').innerHTML = D.tools.map(g => `<div class="tgroup"><h4>${esc(g.g)}</h4><div>${g.items.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`).join('');
@@ -147,7 +180,7 @@
     const hero = $('.hero');
     if (hero) hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); hero.style.setProperty('--mx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--my', (e.clientY - r.top) + 'px') });
     $$('.card').forEach(c => { c.addEventListener('pointermove', e => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; c.style.setProperty('--ry', ((x - .5) * 6).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-(y - .5) * 5).toFixed(2) + 'deg'); c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%') }); c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg') }) });
-    $$('.tile').forEach(t => { const tin = t.firstElementChild; t.addEventListener('pointermove', e => { const b = t.getBoundingClientRect(); tin.style.setProperty('--ry', (((e.clientX - b.left) / b.width - .5) * 16).toFixed(2) + 'deg'); tin.style.setProperty('--rx', (-((e.clientY - b.top) / b.height - .5) * 14).toFixed(2) + 'deg') }); t.addEventListener('pointerleave', () => { tin.style.setProperty('--rx', '0deg'); tin.style.setProperty('--ry', '0deg') }) });
+    $$('.tile').forEach(t => { const tin = t.firstElementChild; t.addEventListener('pointermove', e => { const b = t.getBoundingClientRect(); tin.style.setProperty('--ry', (((e.clientX - b.left) / b.width - .5) * 22).toFixed(2) + 'deg'); tin.style.setProperty('--rx', (-((e.clientY - b.top) / b.height - .5) * 18).toFixed(2) + 'deg') }); t.addEventListener('pointerleave', () => { tin.style.setProperty('--rx', '0deg'); tin.style.setProperty('--ry', '0deg') }) });
     const dock = $('#dock'), dis = $$('#dock .di');
     dock.addEventListener('pointermove', e => dis.forEach(el => { const r = el.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); el.style.transform = `scale(${(1 + .32 * Math.max(0, 1 - d / 110)).toFixed(3)})` }));
     dock.addEventListener('pointerleave', () => dis.forEach(el => el.style.transform = ''));
