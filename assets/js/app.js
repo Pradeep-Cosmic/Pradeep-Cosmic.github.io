@@ -63,7 +63,7 @@
 
   /* home page */
   if (page === 'home') {
-    const tileHTML = c => `<a class="tile${c.cover ? ' has-img' : ''}" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${c.cover ? `<img src="${c.cover}" alt="" loading="lazy" decoding="async">` : ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
+    const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });
     $('#marq').innerHTML = [0, 1].map(() => CATS.map(c => `<span>${esc(c.t)}</span>`).join('')).join('');
