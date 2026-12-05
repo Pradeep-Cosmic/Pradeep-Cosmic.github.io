@@ -12,6 +12,7 @@ data_js = (ROOT / 'assets/js/data.js').read_text()
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
 
 SITE = 'Pradeep | Visual Designer'
+OG_HOME = 'Pradeep | Designer'  # Pradeep's own share title for the home page
 HYDRATE = """<script>
 /* apply saved theme and accent before first paint */
 try{var r=document.documentElement,m=localStorage.getItem('pk-mode'),v=JSON.parse(localStorage.getItem('pk-accent-vars')||'null');
@@ -31,7 +32,7 @@ def ic(path): return f'<svg viewBox="0 0 24 24">{path}</svg>'
 
 DOCK = f"""<nav class="dock" id="dock" aria-label="Main">
  <a class="di" href="/" data-k="home">{ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}<span class="tip">Home</span></a>
- <a class="di" href="/case-studies/paramantra/" data-k="case">{ic('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>')}<span class="tip">Case studies</span></a>
+ <a class="di" href="/case-studies/" data-k="case">{ic('<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>')}<span class="tip">Case studies</span></a>
  <button class="di" id="workBtn" type="button" data-k="work" aria-expanded="false" aria-label="Work categories">{ic('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>')}<span class="tip">Work categories</span></button>
  <a class="di" href="/#about" data-k="about">{ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>')}<span class="tip">About</span></a>
  <a class="di" href="/#contact" data-k="contact">{ic('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>')}<span class="tip">Contact</span></a>
@@ -60,7 +61,7 @@ def page(title, desc, body_attrs, main, path):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta property="og:title" content="{title}">
+<meta property="og:title" content="{OG_HOME if path == 'index.html' else title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <meta name="color-scheme" content="light dark">
@@ -121,7 +122,7 @@ HOME = """<main>
 
 CASE = """<main>
 <section class="band page-head"><div class="wrap">
- <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/work/brand/">Brand identity</a></nav>
+ <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/case-studies/">Case studies</a><span>/</span><a href="/work/brand/">Brand identity</a></nav>
  <p class="kick">Brand identity case study</p>
  <h1 class="display sm">Paramantra brand system</h1>
  <p class="lede" style="margin-top:16px">A complete brand system for a global CRM company, from logo construction to tone of voice, so every touchpoint speaks with one voice.</p>
@@ -156,7 +157,67 @@ CASE = """<main>
  <div class="pm-gal" id="pmGal"></div>
 </div></section>
 
-<section class="band"><div class="wrap"><a class="next" href="/work/app/"><span>Next up</span><b>App design →</b></a></div></section>
+<section class="band"><div class="wrap"><a class="next" href="/case-studies/92-coffee/"><span>Next case study</span><b>92° Coffee packaging →</b></a></div></section>
+</main>"""
+
+
+# Short case studies: one dict each, rendered to case-studies/<slug>/
+DIAL = """<svg class="sig dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="78" pathLength="100" class="trk"/><circle cx="100" cy="100" r="78" pathLength="100" class="val" style="--v:92"/><text x="100" y="112" text-anchor="middle">92°</text></svg>"""
+LOOP = """<svg class="sig loop" viewBox="0 0 240 120" aria-hidden="true"><path class="trk" d="M120 60C100 30 80 18 60 18a42 42 0 0 0 0 84c20 0 40-12 60-42s40-42 60-42a42 42 0 0 1 0 84c-20 0-40-12-60-42z"/><path pathLength="100" d="M120 60C100 30 80 18 60 18a42 42 0 0 0 0 84c20 0 40-12 60-42s40-42 60-42a42 42 0 0 1 0 84c-20 0-40-12-60-42z"/></svg>"""
+MINI = [
+  dict(slug='92-coffee', cat='packaging', catt='Packaging', t='92° Coffee packaging',
+    desc='Pouches and takeaway cups for a specialty coffee brand, with a smiling 92° mark and a colour for every blend.',
+    lede='Pouches and takeaway cups for a specialty coffee brand built around the perfect brew temperature, with a smiling mark and a colour for every blend.',
+    metrics=[('Client', '92° Coffee'), ('Scope', 'Logo and packaging'), ('Blends', '3', 3), ('Brew temperature', '92°', 92)],
+    hero=('/img/packaging/92-coffee-1.webp', 'Orange 92° Sun Rise Espresso pouch on a wooden table', 'center 52%'),
+    rows=[('The mark', 'A smile at 92 degrees', 'The degree sign and a curved line become a smiling cup with a handle, so the brand name and the brew temperature are the same thing.', '/img/packaging/92-coffee-3.webp', '92° takeaway cup in a bed of coffee beans', DIAL),
+          ('The system', 'One layout, a colour per blend', 'The top carries the mark and the line "Uniting everyone, everywhere with our love of coffee". The black lower panel names the blend in tall condensed type beside a line-drawn cup with milk pouring in. Each blend gets its own colour: orange for Sun Rise, lime for Matcha Latte, black and white for Hope Street.', '/img/packaging/92-coffee-2.webp', 'Lime green 92° Matcha Latte Espresso pouch on an outdoor table', '<div class="swatch"><i style="background:#E8873A"></i><i style="background:#9BD82F"></i><i style="background:#F2F2F2"></i><i style="background:#141414"></i></div>'),
+          ('In the world', 'At home on a café table', 'The monochrome Hope Street pouch keeps the same layout with no colour at all, and still reads as 92° from across the room.', '/img/packaging/92-coffee-4.webp', 'Black and white 92° Hope Street Espresso pouch next to an espresso', '')],
+    gal=[('92-coffee-1', 'Sun Rise Espresso'), ('92-coffee-2', 'Matcha Latte Espresso'), ('92-coffee-3', 'Takeaway cup'), ('92-coffee-4', 'Hope Street Espresso')], gdir='/img/packaging/',
+    next=('/case-studies/link/', 'Link messaging app')),
+  dict(slug='link', cat='app', catt='App design', t='Link messaging app',
+    desc='A messaging app that connects people across languages: an infinity-loop mark and a dark-mode app with an AI assistant and live translation.',
+    lede='A messaging app that connects people across languages, from an infinity-loop mark to a dark-mode app with an AI assistant and live translation.',
+    metrics=[('Product', 'Link, messaging'), ('Scope', 'Logo, brand and app UI'), ('Typefaces', '2', 2), ('Promises on day one', '4', 4)],
+    hero=('/img/brand/link-2.webp', 'Link logo with the line "Link up your connection, Sync up the world" beside a phone showing the chat list', 'center'),
+    rows=[('The mark', 'An infinity loop that talks', 'The loop never ends, and its right side opens into a speech bubble. A blue to purple gradient carries the same idea into the app, the type sheet and every screen.', '/img/brand/link-1.webp', 'Link logo: an infinity loop ending in a speech bubble', LOOP),
+          ('The app', 'Chat without a language barrier', 'Linky, the built-in assistant, translates a message as it arrives, so a note in Japanese reads in English with one tap. Linky also has its own tab and sits at the top of the chat list as "Ask Linky".', '/img/app/link-2.webp', 'Link chat screen translating a Japanese message', ''),
+          ('Trust', 'Privacy up front', 'The welcome screen leads with four promises before anything else: AI-powered conversations, privacy first, end-to-end encryption and personalised protection with screen lock and biometrics.', '/img/app/link-1.webp', 'Link welcome screen listing four features', '<div class="swatch"><i style="background:#3B82F6"></i><i style="background:#6366F1"></i><i style="background:#A855F7"></i><i style="background:#0B0B0F"></i></div>')],
+    gal=[('/img/brand/link-2', 'Launch visual'), ('/img/brand/link-1', 'The mark'), ('/img/brand/link-3', 'Typography: Roboto and Inter'), ('/img/app/link-1', 'Welcome screen'), ('/img/app/link-2', 'Chat with live translation')], gdir='',
+    next=('/case-studies/paramantra/', 'Paramantra brand system')),
+]
+
+def mini_main(c):
+    met = ''.join(f'<div><dt>{m[0]}</dt><dd class="big" data-n="{m[2]}"{" data-s=°" if m[1].endswith("°") else ""}>{m[1]}</dd></div>' if len(m) > 2 else f'<div><dt>{m[0]}</dt><dd>{m[1]}</dd></div>' for m in c['metrics'])
+    rows = ''.join(f'<div class="row"><div><p class="kick">{k}</p><h2>{h}</h2><p>{t}</p>{x}</div><div class="art"><img src="{src}" alt="{alt}" loading="lazy" decoding="async"></div></div>' for k, h, t, src, alt, x in c['rows'])
+    srcs = [c['gdir'] + f + '.webp' for f, _ in c['gal']]
+    gal = ''.join(f'<a class="pm-t rv" href="{u}" data-gal="{" ".join(srcs)}" data-cursor="view" style="--i:{i % 3}"><img src="{u}" alt="{cap}" loading="lazy" decoding="async"><h3>{cap}</h3></a>' for i, (u, (_, cap)) in enumerate(zip(srcs, c['gal'])))
+    src, alt, pos = c['hero']
+    return f"""<main>
+<section class="band page-head"><div class="wrap">
+ <nav class="crumbs"><a href="/">Home</a><span>/</span><a href="/case-studies/">Case studies</a><span>/</span><a href="/work/{c['cat']}/">{c['catt']}</a></nav>
+ <p class="kick">{c['catt']} case study</p>
+ <h1 class="display sm">{c['t']}</h1>
+ <p class="lede" style="margin-top:16px">{c['lede']}</p>
+ <dl class="metrics">{met}</dl>
+ <div class="art case-art wipe" data-cursor="cross"><img src="{src}" alt="{alt}" style="object-position:{pos}" decoding="async" fetchpriority="high"></div>
+</div></section>
+<section class="band"><div class="wrap story">{rows}</div></section>
+<section class="band"><div class="wrap">
+ <h2>All the pieces</h2>
+ <div class="pm-gal">{gal}</div>
+</div></section>
+<section class="band"><div class="wrap"><a class="next" href="{c['next'][0]}"><span>Next case study</span><b>{c['next'][1]} →</b></a></div></section>
+</main>"""
+
+ALLCASES = [('paramantra', 'Paramantra brand system', 'Brand identity', '/img/case/paramantra/hero.webp')] + [(c['slug'], c['t'], c['catt'], c['hero'][0]) for c in MINI]
+CASES_INDEX = """<main>
+<section class="band page-head"><div class="wrap">
+ <nav class="crumbs"><a href="/">Home</a><span>/</span><span>Case studies</span></nav>
+ <h1 class="display sm">Case studies</h1>
+ <p class="lede" style="margin-top:16px">Short stories behind a few projects: the brief, the idea, and how it came together.</p>
+ <div class="cs-list">""" + ''.join(f'<a class="cs rv" href="/case-studies/{s}/" style="--i:{i % 3}"><span class="cs-img"><img src="{im}" alt="" loading="lazy" decoding="async"></span><span class="kick">{cat}</span><b>{t} →</b></a>' for i, (s, t, cat, im) in enumerate(ALLCASES)) + """</div>
+</div></section>
 </main>"""
 
 def cat_main(k, t, s, intro):
@@ -171,6 +232,9 @@ def cat_main(k, t, s, intro):
 
 page(SITE, "Pradeep is a visual designer from Chennai working across brand identity, UI/UX, packaging and print.", 'data-page="home" data-nav="home"', HOME, 'index.html')
 page(f'Paramantra brand system | {SITE}', 'A complete brand system for a global CRM company, from logo construction to tone of voice.', 'data-page="case" data-nav="case"', CASE, 'case-studies/paramantra/index.html')
+page(f'Case studies | {SITE}', 'Short case studies of brand, packaging and app design projects by Pradeep.', 'data-page="cases" data-nav="case"', CASES_INDEX, 'case-studies/index.html')
+for c in MINI:
+    page(f"{c['t']} | {SITE}", c['desc'], 'data-page="mini" data-nav="case"', mini_main(c), f"case-studies/{c['slug']}/index.html")
 for k, t, s, intro in CATS:
     page(f'{t} | {SITE}', intro, f'data-page="category" data-cat="{k}" data-nav="work"', cat_main(k, t, s, intro), f'work/{k}/index.html')
-print('built', 2 + len(CATS), 'pages')
+print('built', 3 + len(MINI) + len(CATS), 'pages')

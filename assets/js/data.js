@@ -18,7 +18,7 @@ window.PK_DATA = {
       projects: [
         { t: 'Land Lords', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing in Indian cities.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp', gal: ['/img/app/land-lords-1.webp', '/img/app/land-lords-2.webp'] },
         { t: 'Let go', d: 'An end-to-end car buying, selling and documentation flow with payments and instant invoices.', a: 'app', g: 3, img: '/img/app/let-go-1.webp', gal: ['/img/app/let-go-1.webp'] },
-        { t: 'Link', d: 'A messaging app that connects people across languages: an infinity-loop mark, then a dark-mode-first app with an AI assistant and live translation.', a: 'app', g: 1, img: '/img/app/link-1.webp', gal: ['/img/app/link-1.webp', '/img/app/link-2.webp', '/img/brand/link-2.webp', '/img/brand/link-1.webp'] },
+        { t: 'Link', case: '/case-studies/link/', d: 'A messaging app that connects people across languages: an infinity-loop mark, then a dark-mode-first app with an AI assistant and live translation.', a: 'app', g: 1, img: '/img/app/link-1.webp', gal: ['/img/app/link-1.webp', '/img/app/link-2.webp', '/img/brand/link-2.webp', '/img/brand/link-1.webp'] },
         { t: 'Miro Transit', d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'app', g: 3, img: '/img/brand/miro-2.webp', gal: ['/img/brand/miro-2.webp', '/img/brand/miro-1.webp'] }
       ] },
     { k: 'web', t: 'Web design', s: 'Landing pages and UX audits', a: 'web', g: 4, cover: '/img/web/homeabroad-1.webp',
@@ -45,7 +45,7 @@ window.PK_DATA = {
     { k: 'packaging', t: 'Packaging', s: 'Cartons, cans and pouches', a: 'dieline', g: 3, cover: '/img/packaging/92-coffee-4.webp',
       intro: 'Packaging that works on the shelf and in the hand, from cartons and cans to pouches and merch.',
       projects: [
-        { t: '92° Coffee', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp', gal: ['/img/packaging/92-coffee-1.webp', '/img/packaging/92-coffee-2.webp', '/img/packaging/92-coffee-3.webp', '/img/packaging/92-coffee-4.webp'] },
+        { t: '92° Coffee', case: '/case-studies/92-coffee/', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp', gal: ['/img/packaging/92-coffee-1.webp', '/img/packaging/92-coffee-2.webp', '/img/packaging/92-coffee-3.webp', '/img/packaging/92-coffee-4.webp'] },
         { t: 'Cadbury gift box', d: 'A hang-tab gift carton for Cadbury, with chocolate and milk swirling across a royal purple wrap.', a: 'dieline', g: 1, img: '/img/packaging/cadbury-1.webp', gal: ['/img/packaging/cadbury-1.webp'] },
         { t: 'Aniee Foods', d: 'Colour-blocked pouches with folk borders for an organic, farm-to-table food brand.', a: 'dieline', g: 4, img: '/img/packaging/anee-1.webp', gal: ['/img/packaging/anee-1.webp', '/img/packaging/anee-2.webp', '/img/packaging/anee-3.webp'] },
         { t: 'Dogsee Chew', d: 'Four colour-coded stand-up pouches for a dog treat range, one flavour per colour.', a: 'dieline', g: 3, img: '/img/packaging/dogsee-1.webp', gal: ['/img/packaging/dogsee-1.webp'] },
@@ -85,7 +85,7 @@ window.PK_DATA = {
     { t: 'Paramantra brand system', c: 'brand', d: 'A complete brand system for a global CRM company, from logo construction to tone of voice.', a: 'hex', case: '/case-studies/paramantra/', img: '/img/case/paramantra/hero-m.webp' },
     { t: 'Land Lords', c: 'app', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp' },
     { t: 'HomeAbroad', c: 'web', d: 'Cross-border property and mortgage platform helping global buyers purchase in the USA.', a: 'web', g: 4, img: '/img/web/homeabroad-1.webp' },
-    { t: '92° Coffee', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp' },
+    { t: '92° Coffee', case: '/case-studies/92-coffee/', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp' },
     { t: 'Lyca Mobile', c: 'print', d: 'A five-panel 5G social carousel and a partnership pitch deck for a global mobile network.', a: 'social', g: 1, img: '/img/print/lyca-carousel-1.webp' },
     { t: 'PulseLeaf', c: 'print', d: 'Launch visuals and a smartwatch interface for a wellness wearable.', a: 'poster', g: 4, img: '/img/software/pulseleaf-1.webp' }
   ],
