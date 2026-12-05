@@ -12,7 +12,7 @@ window.PK_DATA = {
         { t: 'Paramantra brand system', d: 'A complete brand system for a global CRM company, from logo construction to tone of voice.', a: 'hex', case: '/case-studies/paramantra/', img: '/img/case/paramantra/hero-m.webp' },
         { t: 'Hellios Energy', d: 'A sun-and-compass mark for a renewable energy brand, blue flowing into a teal wave.', a: 'mark', g: 2, img: '/img/brand/hellios-1.webp', gal: ['/img/brand/hellios-1.webp', '/img/print/hellios-stationery-1.webp'] },
         { t: 'Link', d: 'An infinity loop that flows into a speech bubble, for a messaging app that connects people across languages.', a: 'mark', g: 1, img: '/img/brand/link-1.webp', gal: ['/img/brand/link-1.webp', '/img/brand/link-2.webp', '/img/brand/link-3.webp'] },
-        { t: 'Miro Transit', d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'mark', g: 3, img: '/img/brand/miro-1.webp', gal: ['/img/brand/miro-1.webp'] },
+        { t: 'Miro Transit', d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'mark', g: 3, img: '/img/brand/miro-2.webp', gal: ['/img/brand/miro-2.webp', '/img/brand/miro-1.webp'] },
       ] },
     { k: 'app', t: 'App design', s: 'Mobile product UI and flows', a: 'app', g: 2, cover: '/img/brand/link-2.webp',
       intro: 'Mobile products designed around clear journeys, from onboarding to checkout.',
