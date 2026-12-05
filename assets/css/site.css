@@ -380,3 +380,7 @@ html.curs .panel input{cursor:text}
 .cs b{font-size:20px;font-weight:600}
 .cs.rv{transition-delay:calc(var(--i)*90ms)}
 @media (prefers-reduced-motion:reduce){.loop.in path{animation:none;stroke-dasharray:none}.dial .val{stroke-dashoffset:0}.swatch i{transform:none;opacity:1}}
+
+.card-art .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;pointer-events:none}
+.card-art .play svg{width:56px;height:56px;padding:16px;border-radius:50%;background:rgb(0 0 0/.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgb(255 255 255/.18);fill:#fff;transform:translateX(2px);transition:transform .3s var(--ease)}
+.card:hover .card-art .play svg{transform:translateX(2px) scale(1.08)}
