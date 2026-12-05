@@ -12,6 +12,7 @@ data_js = (ROOT / 'assets/js/data.js').read_text()
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
 
 SITE = 'Pradeep | Visual Designer'
+OG_HOME = 'Pradeep | Designer'  # Pradeep's own share title for the home page
 HYDRATE = """<script>
 /* apply saved theme and accent before first paint */
 try{var r=document.documentElement,m=localStorage.getItem('pk-mode'),v=JSON.parse(localStorage.getItem('pk-accent-vars')||'null');
@@ -60,7 +61,7 @@ def page(title, desc, body_attrs, main, path):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta property="og:title" content="{title}">
+<meta property="og:title" content="{OG_HOME if path == 'index.html' else title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <meta name="color-scheme" content="light dark">
