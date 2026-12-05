@@ -29,12 +29,14 @@ window.PK_DATA = {
         { t: 'Mentor Match', d: 'A friendly, conversion-focused landing page for 1-on-1 online maths tutoring.', a: 'web', g: 4, img: '/img/web/mentor-match-1.webp', gal: ['/img/web/mentor-match-1.webp', '/img/web/mentor-match-2.webp', '/img/web/mentor-match-3.webp'] },
         { t: 'The Nest School', d: 'A UX audit and recommendations for a school enrolment landing page.', a: 'web', g: 1, img: '/img/web/nest-school-1-cover.webp', gal: ['/img/web/nest-school-1.webp'] },
         { t: 'OG Online Game', d: 'A landing page for a multiplayer gaming community, with a bold illustrated hero of a phone, headset and controller.', a: 'web', g: 1, img: '/img/web/og-1.webp', gal: ['/img/web/og-1.webp', '/img/web/og-2.webp'] },
+        { t: 'RC GPS tracker dashboard', d: 'A live fleet-tracking dashboard built from the ground up: route map, speed and battery stats, and recent trips.', a: 'web', g: 2, img: '/img/web/rcgps-1.webp', gal: ['/img/web/rcgps-1.webp'] },
         { t: 'Nike store concept', d: 'A sneaker store concept for desktop and mobile, with a customise-your-shoe carousel over a burst of colour.', a: 'web', g: 4, img: '/img/web/nike-concept-1.webp', gal: ['/img/web/nike-concept-1.webp', '/img/web/nike-concept-2.webp', '/img/web/nike-concept-3.webp'] },
         { t: 'Athletic brand concept', d: 'A bold sports landing page concept built on strong typography and energy.', a: 'web', g: 3, img: '/img/web/athletic-1.webp', gal: ['/img/web/athletic-1.webp'] }
       ] },
     { k: 'software', t: 'Software design', s: 'Tools, dashboards and IoT', a: 'signal', g: 2,
       intro: 'Software and hardware I design and build myself, from circuit boards to dashboards.',
       projects: [
+        { t: 'RC GPS mobile app', d: 'The companion app for a vehicle GPS tracker I built from the circuit board up: live map, speed, battery and geofence alerts.', a: 'signal', g: 2, img: '/img/software/rcgps-1.webp', gal: ['/img/software/rcgps-1.webp'] }
       ] },
     { k: 'game', t: 'Game design', s: 'Game UI, characters and worlds', a: 'game', g: 1, cover: '/img/game/pulse-1.webp',
       intro: 'Game interfaces, characters and worlds, including a game you can actually play.',
