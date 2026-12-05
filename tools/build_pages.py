@@ -164,6 +164,8 @@ CASE = """<main>
 # Short case studies: one dict each, rendered to case-studies/<slug>/
 DIAL = """<svg class="sig dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="78" pathLength="100" class="trk"/><circle cx="100" cy="100" r="78" pathLength="100" class="val" style="--v:92"/><text x="100" y="112" text-anchor="middle">92°</text></svg>"""
 LOOP = """<svg class="sig loop" viewBox="0 0 240 120" aria-hidden="true"><path class="trk" d="M120 60C100 30 80 18 60 18a42 42 0 0 0 0 84c20 0 40-12 60-42s40-42 60-42a42 42 0 0 1 0 84c-20 0-40-12-60-42z"/><path pathLength="100" d="M120 60C100 30 80 18 60 18a42 42 0 0 0 0 84c20 0 40-12 60-42s40-42 60-42a42 42 0 0 1 0 84c-20 0-40-12-60-42z"/></svg>"""
+OGMARK = """<svg class="sig loop og" viewBox="0 0 240 120" aria-hidden="true"><path class="trk" d="M55 70a35 35 0 0 1 35-35h60a35 35 0 0 1 0 70h-10l-20 20-20-20h-10a35 35 0 0 1-35-35z"/><path pathLength="100" d="M55 70a35 35 0 0 1 35-35h60a35 35 0 0 1 0 70h-10l-20 20-20-20h-10a35 35 0 0 1-35-35z"/><circle class="dot" cx="150" cy="55" r="6"/><circle class="dot" cx="168" cy="70" r="6"/></svg>"""
+PMARK = """<svg class="sig dial pep" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="78" pathLength="100" class="trk"/><circle cx="100" cy="100" r="78" pathLength="100" class="val" style="--v:78"/><text x="100" y="118" text-anchor="middle">P</text></svg>"""
 MINI = [
   dict(slug='92-coffee', cat='packaging', catt='Packaging', t='92° Coffee packaging',
     desc='Pouches and takeaway cups for a specialty coffee brand, with a smiling 92° mark and a colour for every blend.',
@@ -184,6 +186,26 @@ MINI = [
           ('The app', 'Chat without a language barrier', 'Linky, the built-in assistant, translates a message as it arrives, so a note in Japanese reads in English with one tap. Linky also has its own tab and sits at the top of the chat list as "Ask Linky".', '/img/app/link-2.webp', 'Link chat screen translating a Japanese message', ''),
           ('Trust', 'Privacy up front', 'The welcome screen leads with four promises before anything else: AI-powered conversations, privacy first, end-to-end encryption and personalised protection with screen lock and biometrics.', '/img/app/link-1.webp', 'Link welcome screen listing four features', '<div class="swatch"><i style="background:#3B82F6"></i><i style="background:#6366F1"></i><i style="background:#A855F7"></i><i style="background:#0B0B0F"></i></div>')],
     gal=[('/img/brand/link-2', 'Launch visual'), ('/img/brand/link-1', 'The mark'), ('/img/brand/link-3', 'Typography: Roboto and Inter'), ('/img/app/link-1', 'Welcome screen'), ('/img/app/link-2', 'Chat with live translation')], gdir='',
+    next=('/case-studies/og-online-game/', 'OG Online Game')),
+  dict(slug='og-online-game', cat='web', catt='Web design', t='OG Online Game landing page',
+    desc="A landing page for a multiplayer gaming community, with a bold illustrated hero of a phone, headset and controller.",
+    lede="A landing page for a multiplayer gaming community, built to get a visitor from the hero banner to a signed-up account in one scroll.",
+    metrics=[('Client', 'OG Online Game'), ('Scope', 'Landing page design'), ('Communities featured', '2', 2), ('Sign-up CTAs', '2', 2)],
+    hero=('/img/web/og-2.webp', "OG Online Game desktop hero: a torn-paper panel reading Hi gamer! Welcome to OG.com! beside an illustrated gamer bursting out of a phone", 'center'),
+    rows=[('The mark', 'OG in two strokes', 'A magenta-to-teal gradient turns the letters O and G into a looping, game-controller-like mark that sits top left on every screen.', '/img/web/og-1.webp', 'OG Online Game logo over the full landing page', OGMARK),
+          ('The hero', 'One scene, every feature', 'A single illustration carries headset, controller and phone together, torn out of a diagonal colour field, so the page reads as "gaming" before anyone reads a word.', '/img/web/og-2.webp', 'Illustrated gamer with headset, controller and phone bursting from the page', ''),
+          ('The pitch', 'Straight to the communities', 'The copy names two real communities, Family Barn and Goodgame Empire, and backs the claim with a player count, right above a single "Start Now" button.', '/img/web/og-1.webp', 'OG Online Game hero copy naming Family Barn and Goodgame Empire', '')],
+    gal=[('og-2', 'Desktop hero'), ('og-1', 'Full landing page')], gdir='/img/web/',
+    next=('/case-studies/pepper/', 'Pepper AI Native carousel')),
+  dict(slug='pepper', cat='print', catt='Print and digital', t='Pepper AI Native carousel',
+    desc='A seven-slide LinkedIn carousel and newsletter banner on how B2B brands get recommended by AI, in a collage style.',
+    lede='A LinkedIn carousel and newsletter banner for Pepper, making the case that search-era marketing playbooks need new rules in the AI era.',
+    metrics=[('Client', 'Pepper'), ('Format', 'LinkedIn carousel'), ('Slides', '7', 7), ('Old vs new rules shown', '4', 4)],
+    hero=('/img/print/pepper-1.webp', 'Pepper AI Native carousel cover slide: "Your buyers stopped searching. They started asking."', 'top'),
+    rows=[('The mark', 'A hole-punched P', "Pepper's logo is a circle with a P cut out of it, like a hole punch, repeated as a small motif across every slide and the newsletter banner.", '/img/print/pepper-4.webp', 'Pepper AI Native newsletter banner with a collage of cut-paper shapes', PMARK),
+          ('The hook', 'Searching becomes asking', 'The cover slide sets up the whole deck: buyers no longer search for a brand, they ask an AI for one, and "asking" is circled by hand to make the shift visual.', '/img/print/pepper-1.webp', 'Dark cover slide: "Your buyers stopped searching. They started asking."', ''),
+          ('The pitch', 'Search era vs AI era, side by side', 'A two-column slide retires four old habits, like ranking on page one and chasing keywords, and replaces each with its AI-era version: get cited in the answer, earn authority.', '/img/print/pepper-2.webp', 'Slide comparing search-era habits to AI-era habits in two columns', '')],
+    gal=[('pepper-1', 'Cover slide'), ('pepper-2', 'Same goal, new rules'), ('pepper-3', 'Slide 3'), ('pepper-4', 'Newsletter banner')], gdir='/img/print/',
     next=('/case-studies/paramantra/', 'Paramantra brand system')),
 ]
 

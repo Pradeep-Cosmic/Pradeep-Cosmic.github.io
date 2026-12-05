@@ -175,6 +175,8 @@
     { l: 'Paramantra brand system', h: 'Case study', r: () => go('/case-studies/paramantra/') },
     { l: '92° Coffee packaging', h: 'Case study', r: () => go('/case-studies/92-coffee/') },
     { l: 'Link messaging app', h: 'Case study', r: () => go('/case-studies/link/') },
+    { l: 'OG Online Game landing page', h: 'Case study', r: () => go('/case-studies/og-online-game/') },
+    { l: 'Pepper AI Native carousel', h: 'Case study', r: () => go('/case-studies/pepper/') },
     ...CATS.map(c => ({ l: c.t, h: 'Category', r: () => go(`/work/${c.k}/`) })),
     { l: 'About me', h: 'Page', r: () => go('/#about') },
     { l: 'Contact', h: 'Page', r: () => go('/#contact') },
