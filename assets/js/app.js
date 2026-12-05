@@ -58,7 +58,7 @@
     const im = (src, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="${cls ? '' : esc(p.t)}" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}>`;
     const alt = gal && gal.length > 1 && gal[1] !== p.img && !gal[1].includes('-cover') ? gal[1] : '';
     const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') : ART[p.a]();
-    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
+    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''}${p.grp ? ` data-grp="${esc(p.grp)}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
   };
 
   /* home page */
@@ -79,9 +79,18 @@
     const c = catBy(document.body.dataset.cat);
     $('#catArt').dataset.g = c.g; $('#catArt').innerHTML = c.cover ? `<img src="${c.cover}" alt="${esc(c.t)} work" decoding="async" fetchpriority="high">` : ART[c.a]();
     $('#grid').innerHTML = c.projects.length ? c.projects.map(p => card(Object.assign({ c: '' }, p))).join('')
-      : (() => { const plan = { video: ['Studio Blend opener loop', '92° Coffee product film', 'PulseLeaf smartwatch launch', 'Dogsee Chew pack shot', 'Hellios logo reveal'], game: ['Game UI and HUD concepts', 'Character sheets', 'World and level mood boards'], '3d': ['Product renders', 'Packaging in 3D', 'Icon and object collages'] }[c.k] || [];
+      : (() => { const plan = { software: ['RC GPS tracker dashboard', 'RC GPS mobile app', 'Fleet alerts and trip history'], video: ['Studio Blend opener loop', '92° Coffee product film', 'PulseLeaf smartwatch launch', 'Dogsee Chew pack shot', 'Hellios logo reveal'], game: ['Game UI and HUD concepts', 'Character sheets', 'World and level mood boards'], '3d': ['Product renders', 'Packaging in 3D', 'Icon and object collages'] }[c.k] || [];
           return `<div class="empty"><div class="empty-orb" aria-hidden="true"></div><p class="kick">In the studio</p><h3>New ${esc(c.t.toLowerCase())} work is on its way</h3><p>Here's what's being made right now.</p>${plan.length ? `<ul>${plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<a class="btn" href="/work/brand/">See brand work meanwhile →</a></div>` })();
     if (!c.projects.length) $('#grid').style.display = 'block';
+    const grps = [...new Set(c.projects.map(p => p.grp).filter(Boolean))];
+    if (grps.length > 1) {
+      const bar = document.createElement('div'); bar.className = 'fchips'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Filter work');
+      bar.innerHTML = ['All', ...grps].map((g, i) => `<button type="button" data-f="${esc(g)}" aria-pressed="${i === 0}">${esc(g)}</button>`).join('');
+      $('#grid').before(bar);
+      bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f;
+        bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+        $$('#grid .card').forEach(cd => { cd.hidden = f !== 'All' && cd.dataset.grp !== f; if (!cd.hidden) cd.classList.add('in') }) });
+    }
     $('#others').innerHTML = CATS.map(o => `<a href="/work/${o.k}/"${o.k === c.k ? ' aria-current="page"' : ''}>${esc(o.t)}</a>`).join('');
   }
 

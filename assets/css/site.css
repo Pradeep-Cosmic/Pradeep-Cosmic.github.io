@@ -328,3 +328,9 @@ html.curs .panel input{cursor:text}
 :root.blend .foot h2{background:linear-gradient(100deg,#fff 40%,#F0ABFC 70%,#FDBA74);-webkit-background-clip:text;background-clip:text;color:transparent}
 
 @media(prefers-reduced-motion:reduce){.aura{filter:none}.sec-head h2::after,.traj h2::after,.story h2::after,.band>.wrap>h2::after{transform:none;transition:none}:root.blend .sec-head h2,:root.blend .traj h2{background-position:100% 0;transition:none}}
+
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.fchips button{font:inherit;font-size:14px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.fchips button:hover{border-color:var(--ink)}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card[hidden]{display:none}
