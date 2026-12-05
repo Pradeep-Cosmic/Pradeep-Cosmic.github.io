@@ -156,7 +156,7 @@
       x = e.clientX; y = e.clientY; cur.classList.add('on'); trail.style.opacity = .7;
       const t = e.target.closest('[data-cursor],.card,.tile,.pop.menu a,.others a,.dock,.kbtn,.btn,.ghost,.mail,.back,.next,.crumbs a,input,button');
       let c = 'dot';
-      if (t) { if (t.matches('.card')) c = 'view'; else if (t.matches('.tile,.pop.menu a,.next,.others a')) c = 'open'; else if (t.matches('[data-cursor]')) c = t.dataset.cursor; }
+      if (t) { if (t.matches('.card')) c = 'view'; else if (t.matches('.tile,.pop.menu a,.next,.others a')) c = 'open'; else if (t.matches('[data-cursor]')) c = t.dataset.cursor === 'ring' ? 'dot' : t.dataset.cursor; else if (t.matches('a,button,.btn,.kbtn,.ghost,.mail,.back,.crumbs a,.dock')) c = 'hand'; }
       if (e.target.closest('.foot') && !e.target.closest('a')) c = 'hi';
       if (e.target.closest('.ba')) c = 'drag';
       cur.dataset.c = c;
