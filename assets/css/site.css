@@ -367,6 +367,10 @@ html.curs .panel input{cursor:text}
 .loop path.trk{stroke:var(--line);stroke-dasharray:none;stroke-width:10}
 .loop.in path:not(.trk){animation:loopRun 3.2s linear infinite}
 @keyframes loopRun{to{stroke-dashoffset:0}}
+.loop.og path:not(.trk){stroke:url(#g2)}
+.loop.og .dot{fill:url(#g2);opacity:0;transform:scale(.3);transform-origin:center;transition:opacity .5s,transform .5s var(--ease)}
+.loop.og.in .dot{opacity:1;transform:none}
+.loop.og .dot:nth-child(4){transition-delay:.15s}
 .swatch{display:flex;gap:8px;margin-top:20px}
 .swatch i{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);transform:scale(.4);opacity:0;transition:transform .6s var(--ease),opacity .6s}
 .swatch.in i{transform:none;opacity:1}
