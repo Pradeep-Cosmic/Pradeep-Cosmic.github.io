@@ -109,8 +109,10 @@
     $('#baBefore').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--tile)"/><g fill="none" stroke="var(--mute)" stroke-opacity=".4"><circle cx="400" cy="200" r="150"/><circle cx="400" cy="200" r="110"/><path d="M-400 200H1200M400 0V400"/></g>${hex(400, 200, 120, 1)}</svg>`;
     $('#baAfter').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--surface)"/>${hex(400, 200, 120).replace(/var\(--tile\)/g, 'var(--surface)')}</svg>`;
     $('#baRange').addEventListener('input', e => $('#ba').style.setProperty('--p', e.target.value + '%'));
-    if (!reduce) $$('.metrics .big').forEach(b => { const n = +b.dataset.n; let t0 = null; const step = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step) }; requestAnimationFrame(step) });
   }
+
+  /* count-up metrics on case study pages */
+  if (!reduce) $$('.metrics .big').forEach(b => { const n = +b.dataset.n, sfx = b.dataset.s || ''; let t0 = null; const step = t => { t0 ??= t; const k = Math.min(1, (t - t0) / 1100); b.textContent = Math.round(n * (1 - (1 - k) ** 3)) + sfx; if (k < 1) requestAnimationFrame(step) }; requestAnimationFrame(step) });
 
   /* gallery viewer for project cards */
   const lb = document.createElement('div'); lb.className = 'lb'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Project images');
@@ -133,7 +135,7 @@
   const aura = document.createElement('div'); aura.className = 'aura'; aura.setAttribute('aria-hidden', 'true'); aura.innerHTML = '<i></i><i></i><i></i><i></i>'; document.body.prepend(aura);
   let spRaf = 0; const setSp = () => { spRaf = 0; const h = rootEl.scrollHeight - innerHeight, v = h > 0 ? (scrollY / h).toFixed(4) : 0; prog.style.setProperty('--sp', v); rootEl.style.setProperty('--sp', v) };
   addEventListener('scroll', () => { if (!spRaf) spRaf = requestAnimationFrame(setSp) }, { passive: true }); setSp();
-  $$('.sec-head,.traj>div:first-child,.tl li,.row,.foot,.ba,.next,.tools,.others').forEach(el => el.classList.add('rv'));
+  $$('.sec-head,.traj>div:first-child,.tl li,.row,.foot,.ba,.next,.tools,.others,.sig,.swatch').forEach(el => el.classList.add('rv'));
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' });
     $$('.rv').forEach((el, i) => { if (el.classList.contains('card')) el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el) });
@@ -171,6 +173,8 @@
   const CMDS = [
     { l: 'Home', h: 'Page', r: () => go('/') },
     { l: 'Paramantra brand system', h: 'Case study', r: () => go('/case-studies/paramantra/') },
+    { l: '92° Coffee packaging', h: 'Case study', r: () => go('/case-studies/92-coffee/') },
+    { l: 'Link messaging app', h: 'Case study', r: () => go('/case-studies/link/') },
     ...CATS.map(c => ({ l: c.t, h: 'Category', r: () => go(`/work/${c.k}/`) })),
     { l: 'About me', h: 'Page', r: () => go('/#about') },
     { l: 'Contact', h: 'Page', r: () => go('/#contact') },

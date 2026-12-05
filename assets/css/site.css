@@ -353,3 +353,30 @@ html.curs .panel input{cursor:text}
 .intro{gap:14px;max-width:62ch}
 .intro p{text-wrap:pretty;hyphens:none}
 .intro p:first-child,.intro p:last-child{text-wrap:balance}
+
+/* short case studies */
+.case-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sig{display:block;width:min(200px,60%);margin-top:22px;overflow:visible}
+.sig.loop{width:min(260px,70%)}
+.dial circle{fill:none;stroke-width:12;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.dial .trk{stroke:var(--line)}
+.dial .val{stroke:url(#g3);stroke-dasharray:var(--v) 100;stroke-dashoffset:var(--v)}
+.dial.in .val{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s var(--ease) .2s}
+.dial text{font:600 40px var(--mono);fill:var(--ink)}
+.loop path{fill:none;stroke:url(#g1);stroke-width:14;stroke-linecap:round;stroke-dasharray:62 38;stroke-dashoffset:100}
+.loop path.trk{stroke:var(--line);stroke-dasharray:none;stroke-width:10}
+.loop.in path:not(.trk){animation:loopRun 3.2s linear infinite}
+@keyframes loopRun{to{stroke-dashoffset:0}}
+.swatch{display:flex;gap:8px;margin-top:20px}
+.swatch i{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);transform:scale(.4);opacity:0;transition:transform .6s var(--ease),opacity .6s}
+.swatch.in i{transform:none;opacity:1}
+.swatch i:nth-child(2){transition-delay:.08s}.swatch i:nth-child(3){transition-delay:.16s}.swatch i:nth-child(4){transition-delay:.24s}
+.cs-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:36px}
+.cs{display:grid;gap:8px;text-decoration:none;color:var(--ink)}
+.cs-img{position:relative;display:block;aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:var(--tile);border:1px solid var(--line)}
+.cs-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.cs:hover .cs-img img{transform:scale(1.05)}
+.cs .kick{margin-top:6px}
+.cs b{font-size:20px;font-weight:600}
+.cs.rv{transition-delay:calc(var(--i)*90ms)}
+@media (prefers-reduced-motion:reduce){.loop.in path{animation:none;stroke-dasharray:none}.dial .val{stroke-dashoffset:0}.swatch i{transform:none;opacity:1}}
