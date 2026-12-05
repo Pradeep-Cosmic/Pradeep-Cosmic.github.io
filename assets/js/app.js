@@ -133,6 +133,22 @@
   /* scroll progress and reveal */
   const prog = $('#prog'), rootEl = document.documentElement;
   const aura = document.createElement('div'); aura.className = 'aura'; aura.setAttribute('aria-hidden', 'true'); aura.innerHTML = '<i></i><i></i><i></i><i></i>'; document.body.prepend(aura);
+
+  /* rare shooting star: one faint diagonal streak behind the content, every 15-40s */
+  if (!reduce) {
+    const sky = document.createElement('div'); sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); document.body.prepend(sky);
+    const fire = () => {
+      const s = document.createElement('i');
+      s.style.top = (Math.random() * 60).toFixed(1) + 'vh';
+      s.style.left = (20 + Math.random() * 60).toFixed(1) + 'vw';
+      s.style.setProperty('--len', (140 + Math.random() * 110).toFixed(0) + 'px');
+      s.style.setProperty('--dur', (900 + Math.random() * 500).toFixed(0) + 'ms');
+      sky.appendChild(s);
+      s.addEventListener('animationend', () => s.remove());
+      setTimeout(fire, 15000 + Math.random() * 25000);
+    };
+    setTimeout(fire, 4000 + Math.random() * 11000);
+  }
   let spRaf = 0; const setSp = () => { spRaf = 0; const h = rootEl.scrollHeight - innerHeight, v = h > 0 ? (scrollY / h).toFixed(4) : 0; prog.style.setProperty('--sp', v); rootEl.style.setProperty('--sp', v) };
   addEventListener('scroll', () => { if (!spRaf) spRaf = requestAnimationFrame(setSp) }, { passive: true }); setSp();
   $$('.sec-head,.traj>div:first-child,.tl li,.row,.foot,.ba,.next,.tools,.others,.sig,.swatch').forEach(el => el.classList.add('rv'));
