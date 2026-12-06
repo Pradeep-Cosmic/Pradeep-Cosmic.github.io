@@ -70,7 +70,7 @@
     const im = (src, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="${cls ? '' : esc(p.t)}" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}>`;
     const alt = gal && gal.length > 1 && gal[1] !== p.img && !gal[1].includes('-cover') ? gal[1] : '';
     const isVid = p.case && p.case.endsWith('.mp4');
-    const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') + (isVid ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '') : ART[p.a]();
+    const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') + (p.wip ? '<span class="wip">In development</span>' : '') + (isVid ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '') : ART[p.a]();
     return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''}${p.grp ? ` data-grp="${esc(p.grp)}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}${isVid ? ' vid' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
   };
 

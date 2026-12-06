@@ -153,6 +153,31 @@ h3{font-size:19px;letter-spacing:-.01em;font-weight:600;margin:0 0 4px}
 .teams p{color:var(--mute);font-size:15px;margin:10px 0 12px}
 .teams code{font:12px var(--mono);color:var(--mute)}
 .sub.teams-note{font-size:14px;margin-top:18px}
+/* behind the work: role, steps and sketch strip */
+.bw{display:grid;gap:24px 56px;margin-top:28px}
+@media(min-width:900px){.bw{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);align-items:start}}
+.bw-role{margin:0;border:1px solid var(--line);border-radius:20px;background:var(--glass);overflow:hidden}
+.bw-role div{padding:16px 18px;border-top:1px solid var(--line)}
+.bw-role div:first-child{border-top:0}
+.bw-role dt{font-size:13px;color:var(--mute)}
+.bw-role dd{margin:3px 0 0;font-weight:600;font-size:17px}
+.bw-steps{list-style:none;margin:0;padding:0;counter-reset:bw}
+.bw-steps li{counter-increment:bw;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;padding:16px 0;border-top:1px solid var(--line)}
+.bw-steps li:last-child{border-bottom:1px solid var(--line)}
+.bw-steps li::before{content:"0" counter(bw);grid-row:span 2;font:500 13px/1.9 var(--mono);color:var(--a)}
+.bw-steps b{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.bw-steps span{color:var(--mute);font-size:15px}
+.sk-h{margin:48px 0 0;font-size:20px;font-weight:600}
+.sks{display:grid;gap:14px;margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.sk{margin:0;padding:18px 18px 14px;border-radius:20px;border:1px solid var(--line);background:var(--tile)}
+.sk svg{display:block;width:100%;height:auto;max-height:220px}
+.sk .ink{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sk .cons{fill:none;stroke:var(--mute);stroke-opacity:.5;stroke-width:1.2;stroke-dasharray:5 5}
+.sk .mark{fill:none;stroke:#EC4899;stroke-width:2.4;stroke-linecap:round}
+.sk .fillseg polygon{stroke:var(--tile);stroke-width:1.5}
+.sk text{font:500 11px var(--mono);fill:var(--mute)}
+.sk figcaption{display:flex;gap:10px;align-items:baseline;margin-top:10px;font-weight:500}
+.sk figcaption span{font:500 12px var(--mono);color:var(--a)}
 .ba{position:relative;aspect-ratio:2/1;border-radius:24px;overflow:hidden;border:1px solid var(--line);margin-top:24px;--p:50%}
 @media(max-width:600px){.ba{aspect-ratio:4/3}}
 .ba svg{position:absolute;inset:0;width:100%;height:100%}
