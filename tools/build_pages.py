@@ -5,11 +5,13 @@ Content (projects, categories, tools) lives in assets/js/data.js, so most
 edits never need this script. Re-run it only when the page layout, header,
 dock or footer markup changes, or when a category is added or removed.
 """
-import json, re, pathlib
+import json, re, pathlib, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 data_js = (ROOT / 'assets/js/data.js').read_text()
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
+# category cover used on its link preview card (the Pulse cover is too dark to read at preview size)
+COVERS = {**dict(re.findall(r"\{ k: '([^']+)', t: '[^']+'.*?cover: '([^']+)'", data_js, re.S)), 'game': '/img/game/overload-1.webp'}
 
 SITE = 'Pradeep | Visual Designer'
 OG_HOME = 'Pradeep | Designer'  # Pradeep's own share title for the home page
@@ -53,7 +55,34 @@ DOCK = f"""<nav class="dock" id="dock" aria-label="Main">
 
 TOP = """<header class="band top"><div class="wrap"><button class="kbtn" type="button" data-k-open>Search <kbd>⌘K</kbd></button></div></header>"""
 
-def page(title, desc, body_attrs, main, path):
+URL = 'https://pradeep-cosmic.github.io'
+CARDS = []  # link preview images to render with tools/og/render.js
+
+def share_tags(title, desc, path, slug, kick, imgs, pos='center', card_title=None, grad=None):
+    """Open Graph and Twitter card tags, plus a cards.json entry for the 1200 x 630 preview image."""
+    CARDS.append(dict(slug=slug, kick=kick, title=card_title or title.split(' | ')[0], titleGrad=grad, desc=desc, imgs=imgs, pos=pos))
+    url = URL + '/' + re.sub(r'index\.html$', '', path)
+    e = lambda x: html.escape(x, quote=True)
+    img = f'{URL}/assets/og/{slug}.jpg'
+    return f"""<link rel="canonical" href="{url}">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(title)}: link preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">"""
+
+STATS = '<script src="/assets/js/stats.js" defer></script>'
+
+def page(title, desc, body_attrs, main, path, og):
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -61,9 +90,7 @@ def page(title, desc, body_attrs, main, path):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta property="og:title" content="{OG_HOME if path == 'index.html' else title}">
-<meta property="og:description" content="{desc}">
-<meta property="og:type" content="website">
+{share_tags(OG_HOME if path == 'index.html' else title, desc, path, **og)}
 <meta name="color-scheme" content="light dark">
 {HYDRATE}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -80,6 +107,7 @@ def page(title, desc, body_attrs, main, path):
 <script src="/assets/js/art.js"></script>
 <script src="/assets/js/data.js"></script>
 <script src="/assets/js/app.js"></script>
+{STATS}
 </body>
 </html>
 """
@@ -288,11 +316,41 @@ def cat_main(k, t, s, intro):
 <section class="band"><div class="wrap"><div class="sec-head"><h2>More work</h2></div><div class="others" id="others"></div></div></section>
 </main>"""
 
-page(SITE, "Pradeep is a visual designer from Chennai working across brand identity, UI/UX, packaging and print.", 'data-page="home" data-nav="home"', HOME, 'index.html')
-page(f'Paramantra brand system | {SITE}', 'A complete brand system for a global CRM company, from logo construction to tone of voice.', 'data-page="case" data-nav="case"', CASE, 'case-studies/paramantra/index.html')
-page(f'Case studies | {SITE}', 'Short case studies of brand, packaging and app design projects by Pradeep.', 'data-page="cases" data-nav="case"', CASES_INDEX, 'case-studies/index.html')
+page(SITE, "Pradeep is a visual designer from Chennai working across brand identity, UI/UX, packaging and print.", 'data-page="home" data-nav="home"', HOME, 'index.html',
+     dict(slug='home', kick='Visual and UI/UX designer', card_title='Visual design people remember.', grad='Interfaces that feel easy.',
+          imgs=['/img/case/paramantra/hero-m.webp', '/img/packaging/92-coffee-1.webp', '/img/game/overload-1.webp']))
+page(f'Paramantra brand system | {SITE}', 'A complete brand system for a global CRM company, from logo construction to tone of voice.', 'data-page="case" data-nav="case"', CASE, 'case-studies/paramantra/index.html',
+     dict(slug='case-paramantra', kick='Case study · Brand identity', imgs=['/img/case/paramantra/hero-m.webp']))
+page(f'Case studies | {SITE}', 'Short case studies of brand, packaging and app design projects by Pradeep.', 'data-page="cases" data-nav="case"', CASES_INDEX, 'case-studies/index.html',
+     dict(slug='case-studies', kick='Case studies', card_title='The stories behind the work', imgs=[c[3] for c in ALLCASES[:3]]))
 for c in MINI:
-    page(f"{c['t']} | {SITE}", c['desc'], 'data-page="mini" data-nav="case"', mini_main(c), f"case-studies/{c['slug']}/index.html")
+    page(f"{c['t']} | {SITE}", c['desc'], 'data-page="mini" data-nav="case"', mini_main(c), f"case-studies/{c['slug']}/index.html",
+         dict(slug='case-' + c['slug'], kick='Case study · ' + c['catt'], imgs=[c['hero'][0]], pos=c['hero'][2]))
 for k, t, s, intro in CATS:
-    page(f'{t} | {SITE}', intro, f'data-page="category" data-cat="{k}" data-nav="work"', cat_main(k, t, s, intro), f'work/{k}/index.html')
-print('built', 3 + len(MINI) + len(CATS), 'pages')
+    page(f'{t} | {SITE}', intro, f'data-page="category" data-cat="{k}" data-nav="work"', cat_main(k, t, s, intro), f'work/{k}/index.html',
+         dict(slug='work-' + k, kick='Work · ' + s, imgs=[COVERS[k]]))
+
+# Hand-made pages under /play/ are not generated here; only their share tags and stats script are kept in step.
+PLAY = [
+    ('play/overload/index.html', 'Overload | Play in your browser', 'Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.', 'Play · Game design', '/img/game/overload-1.webp'),
+    ('play/pulse/index.html', 'Pulse | Play in your browser', 'A one-tap rhythm game with two modes, Rhythm and Orbit Hop. Synthesised music and sound, runs on anything.', 'Play · Game design', '/img/game/pulse-1.webp'),
+    ('play/games/index.html', 'The Heist Trilogy | Three browser games', 'Three short games: a code to break, a safe to open, a building to leave unseen. Each plays in under ten minutes.', 'Play · Game design', '/img/game/heist-1.webp'),
+    ('play/3d/index.html', '3D scenes | Pradeep', 'Interactive Three.js scenes: a designer\'s desk, a glass logo, an exploded GPS tracker and more. Drag to orbit, scroll to zoom.', 'Play · 3D design', '/img/3d/designers-desk-1.webp'),
+    ('play/tools/gradient-lab/index.html', 'Gradient Lab | Colour and gradient generator', 'Build a two to six colour gradient, preview it on a card, button and poster, then copy the CSS or download a PNG.', 'Tool · Runs in your browser', '/img/software/gradient-lab-1.webp'),
+    ('play/tools/mockup-frame/index.html', 'Mockup Frame | Screenshot to mockup', 'Drop a screenshot, choose a phone, laptop or browser frame on a gradient background, then export a PNG.', 'Tool · Runs in your browser', '/img/software/mockup-frame-1.webp'),
+    ('play/tools/rc-gps-live/index.html', 'RC GPS Live Map | Telemetry dashboard', 'A live map for an RC GPS tracker: speed, distance, battery, satellites, geofence alerts, GPX export and replay.', 'Tool · Runs in your browser', '/img/software/rcgps-live-1.webp'),
+    ('play/tools/repopack/index.html', 'RepoPack | Pack a project into one AI-ready file', 'Choose a folder, keep out the junk and the secrets, see the token cost, and copy one clean context file for an AI assistant.', 'Tool · Runs in your browser', '/img/software/repopack-1.webp'),
+]
+for path, title, desc, kick, img in PLAY:
+    f = ROOT / path
+    src = f.read_text()
+    src = re.sub(r'\n<!-- share -->.*?<!-- /share -->', '', src, flags=re.S)
+    src = re.sub(r'\n<meta property="og:[^>]*>', '', src)
+    slug = 'play-' + path.split('/')[-2]
+    src = src.replace('</head>', f'<!-- share -->\n{share_tags(title, desc, path, slug, kick, [img])}\n<!-- /share -->\n</head>', 1)
+    if STATS not in src:
+        src = src.replace('</body>', STATS + '\n</body>', 1)
+    f.write_text(src)
+
+(ROOT / 'tools/og/cards.json').write_text(json.dumps(CARDS, indent=1, ensure_ascii=False) + '\n')
+print('built', 3 + len(MINI) + len(CATS), 'pages,', len(PLAY), 'play pages tagged,', len(CARDS), 'preview cards listed')

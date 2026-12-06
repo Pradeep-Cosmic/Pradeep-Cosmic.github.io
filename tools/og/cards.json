@@ -1,0 +1,292 @@
+[
+ {
+  "slug": "home",
+  "kick": "Visual and UI/UX designer",
+  "title": "Visual design people remember.",
+  "titleGrad": "Interfaces that feel easy.",
+  "desc": "Pradeep is a visual designer from Chennai working across brand identity, UI/UX, packaging and print.",
+  "imgs": [
+   "/img/case/paramantra/hero-m.webp",
+   "/img/packaging/92-coffee-1.webp",
+   "/img/game/overload-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-paramantra",
+  "kick": "Case study · Brand identity",
+  "title": "Paramantra brand system",
+  "titleGrad": null,
+  "desc": "A complete brand system for a global CRM company, from logo construction to tone of voice.",
+  "imgs": [
+   "/img/case/paramantra/hero-m.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-studies",
+  "kick": "Case studies",
+  "title": "The stories behind the work",
+  "titleGrad": null,
+  "desc": "Short case studies of brand, packaging and app design projects by Pradeep.",
+  "imgs": [
+   "/img/case/paramantra/hero.webp",
+   "/img/game/overload-1.webp",
+   "/img/packaging/92-coffee-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-overload",
+  "kick": "Case study · Game design",
+  "title": "Overload",
+  "titleGrad": null,
+  "desc": "Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.",
+  "imgs": [
+   "/img/game/overload-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-92-coffee",
+  "kick": "Case study · Packaging",
+  "title": "92° Coffee packaging",
+  "titleGrad": null,
+  "desc": "Pouches and takeaway cups for a specialty coffee brand, with a smiling 92° mark and a colour for every blend.",
+  "imgs": [
+   "/img/packaging/92-coffee-1.webp"
+  ],
+  "pos": "center 52%"
+ },
+ {
+  "slug": "case-link",
+  "kick": "Case study · App design",
+  "title": "Link messaging app",
+  "titleGrad": null,
+  "desc": "A messaging app that connects people across languages: an infinity-loop mark and a dark-mode app with an AI assistant and live translation.",
+  "imgs": [
+   "/img/brand/link-2.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-og-online-game",
+  "kick": "Case study · Web design",
+  "title": "OG Online Game landing page",
+  "titleGrad": null,
+  "desc": "A landing page for a multiplayer gaming community, with a bold illustrated hero of a phone, headset and controller.",
+  "imgs": [
+   "/img/web/og-2.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-pepper",
+  "kick": "Case study · Print and digital",
+  "title": "Pepper AI Native carousel",
+  "titleGrad": null,
+  "desc": "A seven-slide LinkedIn carousel and newsletter banner on how B2B brands get recommended by AI, in a collage style.",
+  "imgs": [
+   "/img/print/pepper-1.webp"
+  ],
+  "pos": "top"
+ },
+ {
+  "slug": "work-brand",
+  "kick": "Work · Logos, guidelines, brand systems",
+  "title": "Brand identity",
+  "titleGrad": null,
+  "desc": "Marks and full brand systems for B2B and B2C clients, from monograms to complete guidelines.",
+  "imgs": [
+   "/img/case/paramantra/hero-m.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-app",
+  "kick": "Work · Mobile product UI and flows",
+  "title": "App design",
+  "titleGrad": null,
+  "desc": "Mobile products designed around clear journeys, from onboarding to checkout.",
+  "imgs": [
+   "/img/app/land-lords-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-web",
+  "kick": "Work · Landing pages and UX audits",
+  "title": "Web design",
+  "titleGrad": null,
+  "desc": "Landing pages and websites that build trust and drive sign-ups, plus UX audits of existing sites.",
+  "imgs": [
+   "/img/web/homeabroad-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-software",
+  "kick": "Work · Tools, dashboards and IoT",
+  "title": "Software design",
+  "titleGrad": null,
+  "desc": "Software and hardware I design and build myself, from circuit boards to dashboards and small browser tools you can try right here.",
+  "imgs": [
+   "/img/software/rcgps-live-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-game",
+  "kick": "Work · Game UI, characters and worlds",
+  "title": "Game design",
+  "titleGrad": null,
+  "desc": "Game interfaces, characters and worlds, and five games you can play right here in the browser.",
+  "imgs": [
+   "/img/game/overload-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-video",
+  "kick": "Work · Edits, motion graphics, AI video",
+  "title": "Video and motion",
+  "titleGrad": null,
+  "desc": "Edits, motion graphics and AI-assisted video. Most films here are drawn entirely in code, picture and sound.",
+  "imgs": [
+   "/img/video/ews-f1-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-3d",
+  "kick": "Work · Product renders and 3D scenes",
+  "title": "3D design",
+  "titleGrad": null,
+  "desc": "Interactive 3D scenes built in Three.js. Open any of them to orbit, zoom and play with the lights.",
+  "imgs": [
+   "/img/3d/designers-desk-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-packaging",
+  "kick": "Work · Cartons, cans and pouches",
+  "title": "Packaging",
+  "titleGrad": null,
+  "desc": "Packaging that works on the shelf and in the hand, from cartons and cans to pouches and merch.",
+  "imgs": [
+   "/img/packaging/92-coffee-4.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-print",
+  "kick": "Work · Posters, banners, brochures, social",
+  "title": "Print and digital",
+  "titleGrad": null,
+  "desc": "Campaigns that work on paper and on screen: posters, outdoor banners, brochures, standees and social media.",
+  "imgs": [
+   "/img/print/lyca-carousel-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "work-decks",
+  "kick": "Work · Pitch and company decks",
+  "title": "Infographics and decks",
+  "titleGrad": null,
+  "desc": "Decks and infographics that make complex information easy to read.",
+  "imgs": [
+   "/img/decks/lyca-deck-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-overload",
+  "kick": "Play · Game design",
+  "title": "Overload",
+  "titleGrad": null,
+  "desc": "Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.",
+  "imgs": [
+   "/img/game/overload-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-pulse",
+  "kick": "Play · Game design",
+  "title": "Pulse",
+  "titleGrad": null,
+  "desc": "A one-tap rhythm game with two modes, Rhythm and Orbit Hop. Synthesised music and sound, runs on anything.",
+  "imgs": [
+   "/img/game/pulse-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-games",
+  "kick": "Play · Game design",
+  "title": "The Heist Trilogy",
+  "titleGrad": null,
+  "desc": "Three short games: a code to break, a safe to open, a building to leave unseen. Each plays in under ten minutes.",
+  "imgs": [
+   "/img/game/heist-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-3d",
+  "kick": "Play · 3D design",
+  "title": "3D scenes",
+  "titleGrad": null,
+  "desc": "Interactive Three.js scenes: a designer's desk, a glass logo, an exploded GPS tracker and more. Drag to orbit, scroll to zoom.",
+  "imgs": [
+   "/img/3d/designers-desk-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-gradient-lab",
+  "kick": "Tool · Runs in your browser",
+  "title": "Gradient Lab",
+  "titleGrad": null,
+  "desc": "Build a two to six colour gradient, preview it on a card, button and poster, then copy the CSS or download a PNG.",
+  "imgs": [
+   "/img/software/gradient-lab-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-mockup-frame",
+  "kick": "Tool · Runs in your browser",
+  "title": "Mockup Frame",
+  "titleGrad": null,
+  "desc": "Drop a screenshot, choose a phone, laptop or browser frame on a gradient background, then export a PNG.",
+  "imgs": [
+   "/img/software/mockup-frame-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-rc-gps-live",
+  "kick": "Tool · Runs in your browser",
+  "title": "RC GPS Live Map",
+  "titleGrad": null,
+  "desc": "A live map for an RC GPS tracker: speed, distance, battery, satellites, geofence alerts, GPX export and replay.",
+  "imgs": [
+   "/img/software/rcgps-live-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-repopack",
+  "kick": "Tool · Runs in your browser",
+  "title": "RepoPack",
+  "titleGrad": null,
+  "desc": "Choose a folder, keep out the junk and the secrets, see the token cost, and copy one clean context file for an AI assistant.",
+  "imgs": [
+   "/img/software/repopack-1.webp"
+  ],
+  "pos": "center"
+ }
+]
