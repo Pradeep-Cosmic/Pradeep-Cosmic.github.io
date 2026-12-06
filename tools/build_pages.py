@@ -9,6 +9,10 @@ import json, re, pathlib, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 data_js = (ROOT / 'assets/js/data.js').read_text()
+import hashlib
+def ver(rel):  # short content hash, so browsers fetch a changed file instead of a cached one
+    return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
+V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js', 'js/stats.js')}
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
 # category cover used on its link preview card (the Pulse cover is too dark to read at preview size)
 COVERS = {**dict(re.findall(r"\{ k: '([^']+)', t: '[^']+'.*?cover: '([^']+)'", data_js, re.S)), 'game': '/img/game/overload-1.webp'}
@@ -80,7 +84,7 @@ def share_tags(title, desc, path, slug, kick, imgs, pos='center', card_title=Non
 <meta name="twitter:description" content="{e(desc)}">
 <meta name="twitter:image" content="{img}">"""
 
-STATS = '<script src="/assets/js/stats.js" defer></script>'
+STATS = f'<script src="/assets/js/stats.js?v={V["js/stats.js"]}" defer></script>'
 
 def page(title, desc, body_attrs, main, path, og):
     html = f"""<!doctype html>
@@ -96,7 +100,7 @@ def page(title, desc, body_attrs, main, path, og):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v={V['css/site.css']}">
 </head>
 <body {body_attrs}>
 <div class="prog" id="prog"></div><div class="trail" id="trail"></div><div class="cur" id="cur"></div>
@@ -104,9 +108,9 @@ def page(title, desc, body_attrs, main, path, og):
 {TOP}
 {main}
 {DOCK}
-<script src="/assets/js/art.js"></script>
-<script src="/assets/js/data.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="/assets/js/art.js?v={V['js/art.js']}"></script>
+<script src="/assets/js/data.js?v={V['js/data.js']}"></script>
+<script src="/assets/js/app.js?v={V['js/app.js']}"></script>
 {STATS}
 </body>
 </html>
@@ -396,6 +400,7 @@ for path, title, desc, kick, img in PLAY:
     slug = 'play-' + path.split('/')[-2]
     src = src.replace('</head>', f'<!-- share -->\n{share_tags(title, desc, path, slug, kick, [img])}\n<!-- /share -->\n</head>', 1)
     if STATS not in src:
+        src = re.sub(r'<script src="/assets/js/stats\.js[^"]*" defer></script>\n?', '', src)
         src = src.replace('</body>', STATS + '\n</body>', 1)
     f.write_text(src)
 
