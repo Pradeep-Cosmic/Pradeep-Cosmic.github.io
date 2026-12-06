@@ -49,6 +49,14 @@
   workBtn.addEventListener('click', e => { e.stopPropagation(); const o = menu.hidden; closePops(); menu.hidden = !o; workBtn.setAttribute('aria-expanded', o) });
   document.addEventListener('click', e => { if (!pop.contains(e.target) && !menu.contains(e.target)) closePops() });
   const on = document.body.dataset.nav; if (on) $$('.dock .di[data-k]').forEach(d => d.classList.toggle('on', d.dataset.k === on));
+  /* dock labels: short words under the icons; the longer names stay as hover tips and screen reader labels */
+  const DL = { home: 'Home', case: 'Cases', work: 'Work', about: 'About', contact: 'Contact', search: 'Search', setBtn: 'Theme' };
+  $$('#dock .di').forEach(d => {
+    const w = DL[d.dataset.k] || (d.hasAttribute('data-k-open') ? DL.search : DL[d.id]); if (!w) return;
+    const tip = d.querySelector('.tip'); if (!d.getAttribute('aria-label') && tip) d.setAttribute('aria-label', tip.textContent);
+    d.insertAdjacentHTML('beforeend', `<span class="dl" aria-hidden="true">${w}</span>`);
+  });
+  $('#dock').classList.add('labels');
 
   /* small helpers for page content */
   const card = p => {

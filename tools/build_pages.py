@@ -138,7 +138,32 @@ CASE = """<main>
 <section class="band"><div class="wrap story">
  <div class="row"><div><p class="kick">The brief</p><h2>One brand for every team</h2><p>Paramantra needed a single identity that works everywhere, from business cards to social media, across sales, marketing, HR and every other team.</p></div><div class="art" id="a1"></div></div>
  <div class="row"><div><p class="kick">The idea</p><h2>Six colours, one hexagon</h2><p>The hexagon mark is built from six interlocking colours, standing for connected, intelligent systems. The nine-colour Lumen Band gives each business function its own colour.</p><div class="band9" id="band9"></div></div><div class="art" id="a2"></div></div>
- <div class="row"><div><p class="kick">The system</p><h2>Rules that keep it consistent</h2><p>The guide covers typography, photography style, iconography and messaging pillars, and a master slide template gives the marketing team ready-made decks.</p></div><div class="art" id="a3"></div></div>
+ <div class="row"><div><p class="kick">The system</p><h2>Rules that keep it consistent</h2><p>Metropolis sets the headlines and Helvetica carries body text and screens. Photography is mostly black and white, with colour used only on purpose. The voice is written down too: intelligent, customisable and human, with clear lists of what the brand says and what it never says. A master slide template gives the marketing team ready-made decks.</p></div><div class="art" id="a3"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <div class="challenge">
+  <div><p class="kick">The challenge</p><h2>One CRM, many teams, seven countries</h2><p class="sub">Paramantra serves more than 6,500 users in over 30 industries, from real estate to healthcare. The brand had to look the same in every team and country, and still feel intelligent and human rather than like generic enterprise software.</p></div>
+  <dl class="stats">
+   <div><dt>Users</dt><dd>6,500+</dd></div>
+   <div><dt>Industries</dt><dd>30+</dd></div>
+   <div><dt>Countries</dt><dd>7</dd></div>
+  </dl>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <p class="kick">The Lumen Band</p>
+ <h2>A colour for every team</h2>
+ <p class="sub">Most brand guides stop at a logo and a palette. Here each colour has a job: it belongs to one part of the business, so a sales deck and an HR letter both feel like Paramantra, and you can still tell them apart at a glance.</p>
+ <ul class="teams">
+  <li style="--c:#494444"><i></i><b>Core Grey</b><span>Legal, admin and operations</span><p>Neutral and precise. Quiet, but it signals trust in contracts and compliance.</p><code>#494444</code></li>
+  <li style="--c:#8b60a8"><i></i><b>Pivotal Purple</b><span>Marketing</span><p>Creative strategy and storytelling. Bold, but refined.</p><code>#8B60A8</code></li>
+  <li style="--c:#f7902f"><i></i><b>Touchpoint Orange</b><span>Customer experience</span><p>Friendly and responsive, warm at every step of the customer journey.</p><code>#F7902F</code></li>
+  <li style="--c:#f0cb32"><i></i><b>Culture Yellow</b><span>Human resources</span><p>Optimism and belonging, from onboarding to growth.</p><code>#F0CB32</code></li>
+  <li style="--c:#da424b"><i></i><b>Signal Red</b><span>Sales</span><p>Momentum and urgency. Assertive and built to convert.</p><code>#DA424B</code></li>
+ </ul>
+ <p class="sub teams-note">Five of the nine colours. The others cover functions such as finance, in green.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -193,8 +218,9 @@ MINI = [
     metrics=[('Product', 'Link, messaging'), ('Scope', 'Logo, brand and app UI'), ('Typefaces', '2', 2), ('Promises on day one', '4', 4)],
     hero=('/img/brand/link-2.webp', 'Link logo with the line "Link up your connection, Sync up the world" beside a phone showing the chat list', 'center'),
     rows=[('The mark', 'An infinity loop that talks', 'The loop never ends, and its right side opens into a speech bubble. A blue to purple gradient carries the same idea into the app, the type sheet and every screen.', '/img/brand/link-1.webp', 'Link logo: an infinity loop ending in a speech bubble', LOOP),
-          ('The app', 'Chat without a language barrier', 'Linky, the built-in assistant, translates a message as it arrives, so a note in Japanese reads in English with one tap. Linky also has its own tab and sits at the top of the chat list as "Ask Linky".', '/img/app/link-2.webp', 'Link chat screen translating a Japanese message', ''),
-          ('Trust', 'Privacy up front', 'The welcome screen leads with four promises before anything else: AI-powered conversations, privacy first, end-to-end encryption and personalised protection with screen lock and biometrics.', '/img/app/link-1.webp', 'Link welcome screen listing four features', '<div class="swatch"><i style="background:#3B82F6"></i><i style="background:#6366F1"></i><i style="background:#A855F7"></i><i style="background:#0B0B0F"></i></div>')],
+          ('The app', 'Chat without a language barrier', 'Linky, the built-in assistant, translates a message as it arrives, so a note in Japanese reads in English with one tap. The bottom bar gives each habit its own tab: Stories, Discover for communities, Chat, Call and Linky, a full AI workspace. Linky also sits in the search bar at the top, so help is always one tap away without leaving the chat.', '/img/app/link-2.webp', 'Link chat screen translating a Japanese message', ''),
+          ('Trust', 'Privacy up front', 'The welcome screen leads with four promises before anything else: AI-powered conversations, privacy first, end-to-end encryption and personalised protection with screen lock and biometrics.', '/img/app/link-1.webp', 'Link welcome screen listing four features', ''),
+          ('The system', 'Type and colour, each with a job', 'Inter handles the interface, where text is small and dense. Roboto carries the messages themselves and reads well across languages. Four bright accents, Fantasia, Krishna, Extreme Blue and Cerulean, sit on deep dark backgrounds, so the app feels lively but stays easy on the eyes at night.', '/img/brand/link-3.webp', 'Link type sheet: Roboto and Inter on a blue to purple gradient', '<div class="swatch"><i style="background:#A855F7" title="Fantasia"></i><i style="background:#4F46E5" title="Krishna"></i><i style="background:#2A3DBD" title="Extreme Blue"></i><i style="background:#06B6D4" title="Cerulean"></i></div>')],
     gal=[('/img/brand/link-2', 'Launch visual'), ('/img/brand/link-1', 'The mark'), ('/img/brand/link-3', 'Typography: Roboto and Inter'), ('/img/app/link-1', 'Welcome screen'), ('/img/app/link-2', 'Chat with live translation')], gdir='',
     next=('/case-studies/og-online-game/', 'OG Online Game')),
   dict(slug='og-online-game', cat='web', catt='Web design', t='OG Online Game landing page',
