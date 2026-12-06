@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gradient Lab · Colour and gradient generator</title>
+<meta name="description" content="Build a two to six colour gradient, preview it on a card, button and poster, then copy the CSS or download a PNG. Runs entirely in your browser.">
+<style>
+:root{--bg:#0a0b0f;--panel:#12141b;--line:#232632;--tx:#e8e9ee;--mut:#7d8190;--g:linear-gradient(90deg,#7c5cff,#ff4fa3,#ff8a3d,#22d3ee)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1120px;margin:0 auto;padding:28px 18px 8px}
+.eyebrow{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{font:400 36px/1.1 Georgia,serif;letter-spacing:.03em;margin:10px 0 0}
+h1::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--g)}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 18px 48px;display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.panel + .panel{margin-top:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
+.row{display:flex;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:#ff4fa3}
+input[type=color]{width:42px;height:34px;border:1px solid var(--line);border-radius:8px;background:#0d0f15;padding:2px;cursor:pointer}
+input[type=text]{width:100%;background:#0d0f15;border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:7px 9px;font:13px ui-monospace,Consolas,monospace}
+select{width:100%;background:#0d0f15;border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:8px;font:13px system-ui}
+.stop{display:grid;grid-template-columns:42px 1fr 64px 30px;gap:8px;align-items:center;margin-bottom:8px}
+.stop output{font:12px ui-monospace,Consolas,monospace;color:var(--mut);text-align:right}
+.btn{border:1px solid var(--line);background:#171a24;color:var(--tx);border-radius:9px;padding:9px 12px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.btn:hover{border-color:#4a5070}
+.btn.pri{background:var(--g);color:#0a0b0f;border:0}
+.btn.x{padding:6px 0;width:30px;text-align:center}
+.btn:disabled{opacity:.35;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#0d0f15;color:var(--tx);font-size:12px;cursor:pointer}
+.chip i{width:34px;height:12px;border-radius:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--mut);border:0;padding:8px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.seg button.on{background:#222638;color:var(--tx)}
+.big{height:210px;border-radius:12px;border:1px solid var(--line)}
+.previews{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:560px){.previews{grid-template-columns:1fr}}
+.card{border-radius:14px;padding:22px;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;border:1px solid #ffffff14}
+.card h3{font:400 24px Georgia,serif;margin:0}
+.card p{margin:0;font-size:13px;opacity:.85}
+.pbtn{align-self:flex-start;border:0;border-radius:999px;padding:10px 20px;font:600 13px system-ui;cursor:default}
+.poster{border-radius:10px;aspect-ratio:3/4;padding:18px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #ffffff14}
+.poster small{font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.poster b{font:400 34px/1 Georgia,serif}
+.sub{display:grid;gap:14px}
+pre{margin:0;background:#0d0f15;border:1px solid var(--line);border-radius:10px;padding:12px;font:12px/1.55 ui-monospace,Consolas,monospace;color:#cfd3e0;white-space:pre-wrap;word-break:break-all}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.ok{color:#7ee0c0}.bad{color:#ff9bb8}
+.hint{font-size:12px;color:var(--mut);margin-top:14px}
+kbd{font:11px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:#0d0f15}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Tools · Software design</div>
+  <h1>Gradient Lab</h1>
+</header>
+
+<div class="wrap">
+  <div>
+    <section class="panel">
+      <h2>Colours</h2>
+      <div id="stops"></div>
+      <div class="row"><button class="btn" id="add">Add colour</button><button class="btn" id="shuffle" title="Shortcut: R">Shuffle</button></div>
+      <label for="type">Type</label>
+      <div class="seg" id="type"><button data-v="linear" class="on">Linear</button><button data-v="radial">Radial</button><button data-v="conic">Conic</button></div>
+      <label for="angle">Angle <span id="angleV" class="note"></span></label>
+      <input type="range" id="angle" min="0" max="360" value="135">
+      <label for="blend">Blend <span id="blendV" class="note"></span></label>
+      <input type="range" id="blend" min="0" max="100" value="100">
+      <div class="note">100 is a smooth blend. Lower values make the transitions sharper, down to hard-edged bands at 0.</div>
+    </section>
+
+    <section class="panel">
+      <h2>Presets</h2>
+      <div class="chips" id="presets"></div>
+      <div class="note">The Paramantra preset uses the six colours of the logo mark. Studio Blend and 92° Coffee are placeholders: edit the PRESETS list at the top of the script to match your real palettes.</div>
+    </section>
+  </div>
+
+  <div>
+    <section class="panel">
+      <h2>Preview</h2>
+      <div class="big" id="big"></div>
+      <div class="previews">
+        <div class="card" id="card"><h3>Studio card</h3><p>A sample card with a button on top of your gradient.</p><button class="pbtn" id="pbtn">Get started</button></div>
+        <div class="poster" id="poster"><small>Poster</small><b id="ptitle">Colour is a system</b></div>
+      </div>
+      <div class="note" id="contrast"></div>
+    </section>
+
+    <section class="panel sub">
+      <h2>Export</h2>
+      <pre id="css"></pre>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn pri" id="copy">Copy CSS</button>
+        <button class="btn" id="copyHex">Copy hex list</button>
+        <button class="btn" id="png">Download PNG</button>
+        <button class="btn" id="link">Copy share link</button>
+      </div>
+      <div style="max-width:260px"><label for="size">PNG size</label>
+        <select id="size"><option value="1920x1080">1920 x 1080 (wide)</option><option value="1080x1080">1080 x 1080 (square)</option><option value="1080x1350">1080 x 1350 (portrait)</option><option value="1080x1920">1080 x 1920 (story)</option><option value="2400x3200">2400 x 3200 (poster)</option></select>
+      </div>
+      <div class="note" id="status" role="status"></div>
+    </section>
+    <p class="hint">Shortcuts: <kbd>R</kbd> shuffle colours, <kbd>[</kbd> <kbd>]</kbd> rotate the angle by 15 degrees. Everything runs in your browser; nothing is uploaded.</p>
+  </div>
+</div>
+
+<script>
+(()=>{
+// ---- Paramantra uses the real logo colours. EDIT the placeholders (Studio Blend, 92° Coffee) with your real brand colours ----
+const PRESETS=[
+  {n:'Site spectrum',c:['#7c5cff','#ff4fa3','#ff8a3d','#22d3ee'],a:135},
+  {n:'Studio Blend', c:['#0f172a','#7c5cff','#22d3ee'],a:150},
+  {n:'Paramantra',   c:['#8a61a8','#7bb6df','#a3ca49','#eacc39','#f7902e','#da434b'],a:90},
+  {n:'92° Coffee',   c:['#2b1a12','#8a5a3b','#f1d9b5'],a:140}
+];
+const $=s=>document.querySelector(s);
+const S={stops:[],type:'linear',angle:135,blend:100};
+const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():'#000000';
+const rnd=n=>Math.floor(Math.random()*n);
+
+function setStops(cols){
+  const n=cols.length;
+  S.stops=cols.map((c,i)=>({c,p:Math.round(i/(n-1)*100)}));
+}
+function sorted(){return S.stops.slice().sort((a,b)=>a.p-b.p)}
+// Expand stops according to blend (hardness)
+function expanded(){
+  const st=sorted(), h=1-S.blend/100;   // h = hardness 0..1
+  if(h<=0||st.length<2)return st.map(s=>({c:s.c,p:s.p}));
+  const out=[{c:st[0].c,p:st[0].p}];
+  for(let i=0;i<st.length-1;i++){
+    const a=st[i].p,b=st[i+1].p,m=(a+b)/2,w=(b-a)/2*(1-h);
+    out.push({c:st[i].c,p:m-w},{c:st[i+1].c,p:m+w});
+  }
+  out.push({c:st[st.length-1].c,p:st[st.length-1].p});
+  return out;
+}
+function cssValue(){
+  const stops=expanded().map(s=>`${s.c} ${+s.p.toFixed(1)}%`).join(', ');
+  if(S.type==='linear')return `linear-gradient(${S.angle}deg, ${stops})`;
+  if(S.type==='radial')return `radial-gradient(circle at center, ${stops})`;
+  return `conic-gradient(from ${S.angle}deg at 50% 50%, ${stops})`;
+}
+// ---- canvas rendering (matches CSS semantics) ----
+function paint(ctx,w,h){
+  let g;
+  if(S.type==='linear'){
+    const t=S.angle*Math.PI/180, sx=Math.sin(t), sy=-Math.cos(t);
+    const L=Math.abs(w*sx)+Math.abs(h*sy), cx=w/2, cy=h/2;
+    g=ctx.createLinearGradient(cx-sx*L/2,cy-sy*L/2,cx+sx*L/2,cy+sy*L/2);
+  }else if(S.type==='radial'){
+    g=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.hypot(w/2,h/2));
+  }else if(ctx.createConicGradient){
+    g=ctx.createConicGradient((S.angle-90)*Math.PI/180,w/2,h/2);
+  }else{g=ctx.createLinearGradient(0,0,w,h)}
+  let last=0;
+  for(const s of expanded()){const p=Math.min(1,Math.max(last,s.p/100));g.addColorStop(p,s.c);last=p}
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+}
+// ---- contrast ----
+function lum(c){const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function textColour(){
+  const cols=S.stops.map(s=>s.c);
+  const worst=t=>Math.min(...cols.map(c=>ratio(t,c)));
+  const w=worst('#ffffff'),k=worst('#0a0b0f');
+  return w>=k?{t:'#ffffff',r:w}:{t:'#0a0b0f',r:k};
+}
+
+// ---- UI ----
+function renderStops(){
+  $('#stops').innerHTML=S.stops.map((s,i)=>`
+    <div class="stop">
+      <input type="color" value="${s.c}" data-i="${i}" data-k="c" aria-label="Colour ${i+1}">
+      <input type="range" min="0" max="100" value="${s.p}" data-i="${i}" data-k="p" aria-label="Position of colour ${i+1}">
+      <output>${s.p}%</output>
+      <button class="btn x" data-del="${i}" aria-label="Remove colour ${i+1}" ${S.stops.length<=2?'disabled':''}>x</button>
+    </div>`).join('');
+  $('#add').disabled=S.stops.length>=6;
+}
+function update(){
+  const css=cssValue();
+  ['#big','#card','#poster'].forEach(s=>$(s).style.background=css);
+  const tc=textColour();
+  $('#card').style.color=tc.t;$('#poster').style.color=tc.t;
+  $('#pbtn').style.background=tc.t;$('#pbtn').style.color=tc.t==='#ffffff'?'#0a0b0f':'#ffffff';
+  const ok=tc.r>=4.5;
+  $('#contrast').innerHTML=`Best text colour: <b>${tc.t==='#ffffff'?'white':'near-black'}</b>. Lowest contrast against any stop: <span class="${ok?'ok':'bad'}">${tc.r.toFixed(1)}:1</span> ${ok?'(passes WCAG AA for body text)':'(below 4.5:1, use larger text or adjust the colours)'}`;
+  $('#css').textContent=`background: ${css};`;
+  $('#angleV').textContent=S.angle+'°';$('#blendV').textContent=S.blend;
+  $('#angle').disabled=S.type==='radial';
+  document.querySelectorAll('#type button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.type));
+  history.replaceState(null,'','#'+encodeURIComponent(JSON.stringify({s:S.stops,t:S.type,a:S.angle,b:S.blend})));
+}
+function full(){renderStops();update()}
+function say(t){$('#status').textContent=t}
+
+$('#stops').addEventListener('input',e=>{
+  const i=+e.target.dataset.i,k=e.target.dataset.k;if(isNaN(i))return;
+  S.stops[i][k]=k==='p'?+e.target.value:hex(e.target.value);
+  if(k==='p')e.target.nextElementSibling.textContent=e.target.value+'%';
+  update();
+});
+$('#stops').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b&&S.stops.length>2){S.stops.splice(+b.dataset.del,1);full()}});
+$('#add').onclick=()=>{
+  if(S.stops.length>=6)return;
+  const st=sorted(),last=st[st.length-1];
+  S.stops.push({c:'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0'),p:Math.min(100,last.p)});
+  const n=S.stops.length;S.stops.forEach((s,i)=>s.p=Math.round(i/(n-1)*100));full();
+};
+function shuffle(){
+  const h=rnd(360);
+  const cols=S.stops.map((_,i)=>hsl((h+i*(40+rnd(60)))%360,60+rnd(35),38+rnd(30)));
+  S.stops.forEach((s,i)=>s.c=cols[i]);full();
+}
+function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+$('#shuffle').onclick=shuffle;
+$('#type').onclick=e=>{const b=e.target.closest('button');if(b){S.type=b.dataset.v;update()}};
+$('#angle').oninput=e=>{S.angle=+e.target.value;update()};
+$('#blend').oninput=e=>{S.blend=+e.target.value;update()};
+$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-p="${i}"><i style="background:linear-gradient(90deg,${p.c.join(',')})"></i>${p.n}</button>`).join('');
+$('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=PRESETS[+b.dataset.p];setStops(p.c);S.angle=p.a;S.type='linear';S.blend=100;$('#angle').value=p.a;$('#blend').value=100;full()};
+
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);say(msg)}catch(e){prompt('Copy:',t)}}
+$('#copy').onclick=()=>copy($('#css').textContent,'CSS copied.');
+$('#copyHex').onclick=()=>copy(sorted().map(s=>s.c).join(', '),'Hex colours copied.');
+$('#link').onclick=()=>copy(location.href,'Share link copied. The link contains your colours.');
+$('#png').onclick=()=>{
+  const [w,h]=$('#size').value.split('x').map(Number);
+  const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`gradient-${w}x${h}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say(`Downloaded ${w} x ${h} PNG.`)});
+};
+addEventListener('keydown',e=>{
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.type!=='range')return;
+  if(e.key==='r'||e.key==='R')shuffle();
+  if(e.key==='['){S.angle=(S.angle+345)%360;$('#angle').value=S.angle;update()}
+  if(e.key===']'){S.angle=(S.angle+15)%360;$('#angle').value=S.angle;update()}
+});
+
+// init (from share link if present)
+try{
+  const d=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+  if(Array.isArray(d.s)&&d.s.length>=2&&d.s.length<=6){S.stops=d.s.map(s=>({c:hex(s.c),p:Math.max(0,Math.min(100,+s.p||0))}));S.type=['linear','radial','conic'].includes(d.t)?d.t:'linear';S.angle=+d.a||0;S.blend=Math.max(0,Math.min(100,+d.b));$('#angle').value=S.angle;$('#blend').value=S.blend}
+  else throw 0;
+}catch(e){setStops(PRESETS[0].c);S.angle=PRESETS[0].a}
+full();
+})();
+</script>
+</body>
+</html>

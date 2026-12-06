@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brand · Paramantra glass logo · 3D</title>
+<link rel="stylesheet" href="common.css">
+<style>:root{--bg:#05060a;--g:linear-gradient(90deg,#8a61a8,#7bb6df,#a3ca49,#eacc39,#f7902e,#da434b)}
+.drop{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#05060acc;border:3px dashed #7bb6df;color:#fff;font:600 14px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.drop.on{display:grid}
+.msg{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:600 12px ui-monospace,Consolas,monospace;color:var(--tx);z-index:7;opacity:0;transition:opacity .3s;pointer-events:none}
+.msg.on{opacity:1}
+input[type=file]{display:none}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div class="hud">
+  <div class="eyebrow">3D · Brand</div>
+  <h1>Paramantra glass</h1>
+  <p>The Paramantra mark and wordmark extruded in frosted glass, with a band of brand-colour light passing behind it.</p>
+</div>
+<div class="top-right"><a class="back" href="index.html">All scenes</a><label class="btn" for="file" id="load" tabindex="0">Load my SVG</label><input id="file" type="file" accept=".svg,image/svg+xml"><button class="btn" id="shot">Save PNG</button></div>
+<div class="panel">
+  <button class="btn on" id="sweep">Light sweep</button>
+  <button class="btn on" id="frost">Frosted</button>
+  <button class="btn on" id="brand">Brand colour</button>
+  <button class="btn on" id="word">Wordmark</button>
+  <button class="btn on" id="sway">Sway</button>
+</div>
+<div class="tip">Drag to orbit, scroll to zoom. Drop your own SVG anywhere, or replace assets/paramantra-logo.svg.</div>
+<div class="msg" id="msg"></div>
+<div class="drop" id="drop">Drop an SVG to turn it into glass</div>
+
+<script type="module">
+import {THREE,stage,canvasTex} from './common.js';
+import {SVGLoader} from './vendor/SVGLoader.js';
+const S=stage({bg:'#05060a',pos:[0,.2,8.6],target:[0,0,0],autoRotate:0,minD:3,maxD:16,exposure:1.05,env:1.1,fov:36,maxPolar:Math.PI*.6});
+const {scene,renderer}=S;
+const $=s=>document.querySelector(s);
+const msg=t=>{const m=$('#msg');m.textContent=t;m.classList.add('on');clearTimeout(msg.t);msg.t=setTimeout(()=>m.classList.remove('on'),3200)};
+
+// ---- backdrop: opaque, so the glass has something to refract. A brand-colour band scrolls across it. ----
+const band=canvasTex(2048,512,(g,w,h)=>{
+  g.fillStyle='#07080e';g.fillRect(0,0,w,h);
+  g.strokeStyle='#ffffff12';g.lineWidth=2;for(let x=0;x<=w;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(let y=0;y<=h;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+  const off=document.createElement('canvas');off.width=w;off.height=h;const o=off.getContext('2d');
+  const bx=w*.5,bw=w*.2;const gr=o.createLinearGradient(bx-bw/2,0,bx+bw/2,0);
+  ['#8a61a8','#7bb6df','#a3ca49','#eacc39','#f7902e','#da434b'].forEach((c,i)=>gr.addColorStop(i/5,c));
+  o.fillStyle=gr;o.fillRect(0,0,w,h);
+  o.globalCompositeOperation='destination-in';const m=o.createLinearGradient(bx-bw/2-w*.07,0,bx+bw/2+w*.07,0);
+  m.addColorStop(0,'#0000');m.addColorStop(.3,'#000d');m.addColorStop(.7,'#000d');m.addColorStop(1,'#0000');o.fillStyle=m;o.fillRect(0,0,w,h);
+  g.globalAlpha=1;g.drawImage(off,0,0);
+},true);
+band.wrapS=THREE.RepeatWrapping;band.repeat.set(1,1);
+const bg=new THREE.Mesh(new THREE.PlaneGeometry(26,13),new THREE.MeshBasicMaterial({map:band,toneMapped:false}));
+bg.position.set(0,0,-1.6);scene.add(bg);
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,5,6);scene.add(key);
+const rim=new THREE.PointLight(0x9fd0ff,18,14);rim.position.set(-4,2,3);scene.add(rim);
+const glow=new THREE.PointLight(0xffffff,26,9);glow.position.set(0,0,-.6);scene.add(glow);
+
+// ---- the logo: every <path> of the SVG becomes one extruded glass part ----
+const holder=new THREE.Group();scene.add(holder);
+let parts=[];
+const mats={};
+function glassMat(col,isWord){
+  const lum=.2126*col.r+.7152*col.g+.0722*col.b;
+  const tint=isWord||lum<.12?new THREE.Color('#e8eef8'):col.clone();
+  const m=new THREE.MeshPhysicalMaterial({color:tint,metalness:0,roughness:.3,transmission:isWord?.8:.94,thickness:.9,ior:1.45,
+    attenuationColor:tint,attenuationDistance:isWord?4:1.6,clearcoat:1,clearcoatRoughness:.1,specularIntensity:1,envMapIntensity:isWord?2.6:1.5,emissive:isWord?new THREE.Color('#1b2030'):tint.clone().multiplyScalar(.28),transparent:false});
+  m.userData={brandColor:tint.clone(),isWord};
+  return m;
+}
+function build(svgText){
+  while(holder.children.length)holder.remove(holder.children[0]);parts=[];
+  const data=new SVGLoader().parse(svgText);
+  const box=new THREE.Box3();const items=[];
+  for(const p of data.paths){
+    const fill=p.userData&&p.userData.style&&p.userData.style.fill;if(!fill||fill==='none')continue;
+    const shapes=SVGLoader.createShapes(p);if(!shapes.length)continue;
+    items.push({col:new THREE.Color(p.color),shapes,id:p.userData.node&&p.userData.node.id||''});
+  }
+  if(!items.length)throw new Error('No filled shapes found in this SVG');
+  // normalise: width 7 world units, centred, y flipped (SVG y points down)
+  for(const it of items)for(const s of it.shapes){for(const pt of s.getPoints())box.expandByPoint(new THREE.Vector3(pt.x,pt.y,0))}
+  const size=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
+  const k=7/Math.max(size.x,size.y*2.4);
+  const unit=Math.min(size.x,size.y*3);
+  for(const it of items){
+    const lum=.2126*it.col.r+.7152*it.col.g+.0722*it.col.b;
+    const isWord=it.id==='wordmark'||lum<.12||it.shapes.length>3;
+    const depth=(isWord?.55:1)*unit*.028;
+    const geo=new THREE.ExtrudeGeometry(it.shapes,{depth,bevelEnabled:true,bevelThickness:unit*.006,bevelSize:unit*.006,bevelSegments:4,curveSegments:14});
+    geo.translate(-ctr.x,-ctr.y,-depth/2);
+    const mesh=new THREE.Mesh(geo,glassMat(it.col,isWord));
+    mesh.scale.set(k,-k,k);mesh.userData.word=isWord;holder.add(mesh);parts.push(mesh);
+  }
+  apply();
+}
+function apply(){
+  const frosted=$('#frost').classList.contains('on'),brand=$('#brand').classList.contains('on'),word=$('#word').classList.contains('on');
+  for(const m of parts){
+    const mat=m.material;mat.roughness=frosted?.34:.04;mat.attenuationDistance=brand?(mat.userData.isWord?4:1.6):1e3;
+    mat.color.copy(brand?mat.userData.brandColor:new THREE.Color('#eef3fb'));mat.attenuationColor.copy(mat.color);
+    m.visible=!(m.userData.word&&!word);
+  }
+}
+async function load(url){
+  try{const t=await (await fetch(url)).text();build(t)}catch(e){console.warn(e);msg('Could not load assets/paramantra-logo.svg. Use Load my SVG instead.')}
+}
+load('assets/paramantra-logo.svg');
+
+// ---- own SVG: file picker or drop anywhere (works without a server) ----
+async function fromFile(f){
+  if(!f)return;
+  try{build(await f.text());msg('Loaded '+f.name)}catch(e){msg('That SVG has no filled shapes. Convert text to outlines first.')}
+}
+$('#file').onchange=e=>fromFile(e.target.files[0]);
+$('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+let dc=0;
+addEventListener('dragenter',e=>{e.preventDefault();dc++;$('#drop').classList.add('on')});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$('#drop').classList.remove('on')}});
+addEventListener('drop',e=>{e.preventDefault();dc=0;$('#drop').classList.remove('on');fromFile(e.dataTransfer.files[0])});
+
+// ---- controls ----
+const tog=(id,fn)=>{$(id).onclick=()=>{$(id).classList.toggle('on');fn&&fn($(id).classList.contains('on'))}};
+tog('#sweep',on=>{$('#sweep').textContent=on?'Light sweep':'Light static'});
+tog('#frost',on=>{$('#frost').textContent=on?'Frosted':'Clear';apply()});
+tog('#brand',on=>{$('#brand').textContent=on?'Brand colour':'White glass';apply()});
+tog('#word',()=>apply());
+tog('#sway');
+$('#shot').onclick=()=>S.shot('paramantra-glass');
+
+// ---- motion ----
+let T=0;
+S.onFrame((dt)=>{
+  T+=dt;
+  const sweep=$('#sweep').classList.contains('on'),sway=$('#sway').classList.contains('on')&&!S.reduce;
+  if(sweep&&!S.reduce)band.offset.x=((T*.07)%1);
+  const bx=(((.5-band.offset.x)%1+1)%1-.5)*26;
+  // the point light follows the band so the glass edges pick up its colour
+  glow.position.x=THREE.MathUtils.clamp(bx,-9,9);
+  glow.color.setHSL(((T*.06)%1),.65,.7);
+  holder.rotation.y=sway?Math.sin(T*.35)*.32:holder.rotation.y*.9;
+  holder.rotation.x=sway?Math.sin(T*.27)*.05:holder.rotation.x*.9;
+});
+window.__logo={get parts(){return parts.length},get visible(){return parts.filter(p=>p.visible).length},build,band};
+</script>
+</body>
+</html>

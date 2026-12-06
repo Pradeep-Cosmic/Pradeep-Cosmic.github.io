@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vault · A safecracking game</title>
+<style>
+:root{--bg:#8fd3ff;--panel:#fffaf0;--line:#1b1b2f;--tx:#1b1b2f;--mut:#2f4a6b;--ink:#1b1b2f;--g:#ff6b9d;--hard:4px 4px 0 #1b1b2f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:600 15px/1.5 "Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+main{max-width:520px;margin:0 auto;padding:20px 16px 36px}
+.eyebrow{font:800 11px/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+h1{font:900 46px/1.05 "Arial Black","Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:10px 0 4px;color:#fff;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;background:var(--ink);border-radius:3px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 12px}
+.hud div{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
+.hud small{display:block;font:800 10px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hud b{font:900 18px "Trebuchet MS",system-ui,sans-serif}
+.hud .low{background:#ffd23f}
+.stage{position:relative;padding-top:30px;background:#fff4d6;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:var(--hard)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.instr{position:absolute;left:0;right:0;top:8px;text-align:center;font:800 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);pointer-events:none}
+.instr b{color:#ff3b6b}
+.tumb{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}
+.tumb i{width:28px;height:10px;border-radius:5px;background:#fff;border:2.5px solid var(--ink)}
+.tumb i.done{background:#3ddc84}
+.tumb i.cur{background:#ffd23f}
+.ctl{display:flex;gap:8px;margin-top:12px}
+.btn{padding:14px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;user-select:none;box-shadow:3px 3px 0 var(--ink)}
+.btn.nudge{width:64px;font-size:22px;padding:8px}
+.btn.set{flex:1;background:#ff6b9d;color:#fff}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+#note{min-height:44px;margin-top:14px;color:var(--ink);font-size:14px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+#note.bad{background:#ffe08a}
+#note.ok{background:#b8f2c9}
+.overlay{position:absolute;inset:0;background:#fff4d6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+.overlay[hidden]{display:none}
+.overlay h2{font:900 30px "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:0;letter-spacing:.02em;color:#ff6b9d;text-shadow:2px 2px 0 var(--ink)}
+.overlay p{margin:0;color:var(--ink);max-width:34ch;font-size:14px}
+.overlay .btn{padding:12px 28px;background:#3a86ff;color:#fff;margin-top:8px}
+.foot{margin-top:18px;font-size:12px;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Heist 02 · Private vault</div>
+  <h1>Vault</h1>
+
+  <div class="hud">
+    <div><small>Level</small><b id="hL">1</b></div>
+    <div id="hTbox"><small>Time</small><b id="hT">0</b></div>
+    <div><small>Score</small><b id="hS">0</b></div>
+    <div><small>Best</small><b id="hB">0</b></div>
+  </div>
+
+  <div class="stage">
+    <div class="instr" id="instr"></div>
+    <canvas id="cv" width="640" height="640" aria-label="Safe dial"></canvas>
+    <div class="overlay" id="ov">
+      <h2 id="ovT">Vault</h2>
+      <p id="ovP"></p>
+      <button class="btn" id="ovB">Begin</button>
+    </div>
+  </div>
+
+  <div class="tumb" id="tumb"></div>
+
+  <div class="ctl">
+    <button class="btn nudge" id="bL" aria-label="Turn left one step">&#8249;</button>
+    <button class="btn set" id="bSet">Set tumbler</button>
+    <button class="btn nudge" id="bR" aria-label="Turn right one step">&#8250;</button>
+  </div>
+  <div id="note"></div>
+
+  <p class="foot">Drag the dial, or use the arrow keys (A / D). Each tumbler must be approached from the stated direction. Turn slowly: the resistance reading fades when you spin fast. Space or Enter sets the tumbler. A wrong set costs 6 seconds.</p>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'), cx=cv.getContext('2d'), W=cv.width, C=W/2;
+const KEY='vault.v1';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let best=0; try{best=+localStorage.getItem(KEY)||0}catch(e){}
+
+const wrap=v=>((v%100)+100)%100;
+const circ=(a,b)=>{const d=Math.abs(wrap(a)-wrap(b));return Math.min(d,100-d)};
+
+const G={mode:'idle',level:1,score:0,tum:[],idx:0,pos:0,lastDir:0,time:0,speed:0,flash:0,flashCol:'#fff',sound:true};
+let ac=null;
+function tone(f,d,v,type){
+  if(!G.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type=type||'square';o.frequency.value=f;
+    g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);
+  }catch(e){}
+}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+function note(t,cls){const n=$('#note');n.textContent=t;n.className=cls||''}
+
+function startLevel(){
+  const n=Math.min(2+G.level,6);
+  let prev=Math.floor(Math.random()*100);
+  G.tum=[];
+  for(let i=0;i<n;i++){
+    let t;do{t=Math.floor(Math.random()*100)}while(circ(t,prev)<18);
+    G.tum.push({t,dir:i%2===0?1:-1});prev=t;
+  }
+  G.idx=0;G.lastDir=0;G.speed=0;
+  G.time=30+n*14;
+  G.mode='play';
+  $('#ov').hidden=true;
+  buildTumb();
+  updHud();
+  note('Listen for resistance. Turn slowly.');
+}
+function buildTumb(){
+  $('#tumb').innerHTML=G.tum.map((_,i)=>`<i class="${i<G.idx?'done':i===G.idx?'cur':''}"></i>`).join('');
+}
+function updHud(){
+  $('#hL').textContent=G.level;
+  $('#hT').textContent=Math.max(0,Math.ceil(G.time));
+  $('#hS').textContent=G.score;
+  $('#hB').textContent=best;
+  $('#hTbox').className=G.time<=15&&G.mode==='play'?'low':'';
+  const t=G.tum[G.idx];
+  $('#instr').innerHTML=G.mode==='play'&&t?`Tumbler ${G.idx+1} of ${G.tum.length} · turn <b>${t.dir>0?'right':'left'}</b>`:'';
+}
+
+function nudge(d){
+  if(G.mode!=='play')return;
+  moveBy(d,true);
+}
+function moveBy(d,stepped){
+  const before=Math.round(G.pos);
+  G.pos=wrap(G.pos+d);
+  if(Math.abs(d)>.02)G.lastDir=d>0?1:-1;
+  if(!stepped)G.speedInst=(G.speedInst||0)+Math.abs(d);
+  if(Math.round(G.pos)!==before){
+    const t=G.tum[G.idx];
+    const near=circ(G.pos,t.t)<=1&&G.lastDir===t.dir;
+    if(near){tone(220,.09,.05,'triangle');buzz(14)}
+    else tone(1400+Math.random()*80,.012,.012);
+  }
+}
+
+function setTumbler(){
+  if(G.mode!=='play')return;
+  const t=G.tum[G.idx], d=circ(G.pos,t.t);
+  if(G.lastDir!==t.dir){
+    note(`The tumbler will not bind. Turn ${t.dir>0?'right':'left'} to approach it.`,'bad');
+    flash('#ffffff');tone(120,.15,.05,'sawtooth');return;
+  }
+  if(d<=1){
+    G.idx++;G.lastDir=0;
+    G.score+=25;
+    flash('#3ddc84');tone(520,.08,.07,'triangle');setTimeout(()=>tone(780,.14,.07,'triangle'),90);buzz(30);
+    if(G.idx>=G.tum.length){levelDone();return}
+    note('Tumbler set. Reverse direction for the next one.','ok');
+    buildTumb();updHud();
+  }else{
+    G.time-=6;G.lastDir=0;
+    flash('#ffd23f');tone(90,.25,.08,'sawtooth');buzz(60);
+    note('Not there. Six seconds lost.','bad');
+    updHud();
+  }
+}
+function flash(c){G.flash=1;G.flashCol=c}
+
+function levelDone(){
+  const bonus=Math.round(G.time*10);
+  G.score+=bonus;
+  G.mode='between';
+  if(G.score>best){best=G.score;try{localStorage.setItem(KEY,best)}catch(e){}}
+  updHud();
+  overlay(`Vault ${G.level} open`,`${Math.ceil(G.time)}s left on the clock, worth ${bonus} points. The next vault has ${Math.min(3+G.level,6)} tumblers.`,'Next vault',()=>{G.level++;startLevel()});
+}
+function fail(){
+  G.mode='over';
+  if(G.score>best){best=G.score;try{localStorage.setItem(KEY,best)}catch(e){}}
+  updHud();
+  overlay('Alarm','Security is on the way. You reached vault '+G.level+' with '+G.score+' points.','Try again',()=>{G.level=1;G.score=0;startLevel()});
+}
+function overlay(t,p,b,fn){$('#ovT').textContent=t;$('#ovP').textContent=p;$('#ovB').textContent=b;$('#ovB').onclick=fn;$('#ov').hidden=false}
+
+// ---------- drawing ----------
+const TAU=Math.PI*2;
+function draw(){
+  cx.clearRect(0,0,W,W);
+  const t=G.tum[G.idx];
+  let p=0;
+  if(G.mode==='play'&&t){
+    const d=circ(G.pos,t.t);
+    const dirOk=G.lastDir===t.dir;
+    const slow=Math.max(.08,1-G.speed/40);
+    p=dirOk?Math.pow(Math.max(0,1-d/20),1.7)*slow:.04*Math.random();
+    G.p=(G.p||0)*.7+p*.3;
+  }else G.p=(G.p||0)*.9;
+  const glow=G.p||0;
+
+  // outer housing (flat teal safe door, ink outline)
+  const R=C-62; // smaller so the ring and gauge never clip on phones
+  const INK='#1b1b2f';
+  cx.save();cx.translate(C,C-14);
+  cx.fillStyle='#2ec4b6';cx.beginPath();cx.arc(0,0,R+22,0,TAU);cx.fill();
+  cx.lineWidth=5;cx.strokeStyle=INK;cx.stroke();
+
+  // resistance ring (solid pink, grows and brightens as you get close)
+  cx.globalAlpha=.25+glow*.75;
+  cx.lineWidth=4+glow*9;cx.strokeStyle='#ff6b9d';
+  cx.beginPath();cx.arc(0,0,R+10,0,TAU);cx.stroke();
+  cx.globalAlpha=1;
+
+  // dial face (rotates)
+  cx.save();cx.rotate(G.pos/100*TAU);
+  cx.fillStyle='#fff4d6';cx.beginPath();cx.arc(0,0,R-12,0,TAU);cx.fill();
+  cx.strokeStyle=INK;cx.lineWidth=4;cx.stroke();
+  for(let k=0;k<100;k++){
+    const a=-k/100*TAU, major=k%10===0, mid=k%5===0;
+    const r1=R-14, r2=R-14-(major?24:mid?16:9);
+    cx.strokeStyle=major?INK:mid?'#2f4a6b':'#7d93b3';
+    cx.lineWidth=major?3.4:1.6;
+    cx.beginPath();cx.moveTo(Math.sin(a)*r1,-Math.cos(a)*r1);cx.lineTo(Math.sin(a)*r2,-Math.cos(a)*r2);cx.stroke();
+    if(major){
+      cx.save();cx.rotate(a);cx.translate(0,-(R-62));
+      cx.fillStyle=INK;cx.font='900 22px "Trebuchet MS",system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+      cx.fillText(String(k),0,0);cx.restore();
+    }
+  }
+  cx.restore();
+  // hub
+  cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(0,0,R*.36,0,TAU);cx.fill();
+  cx.strokeStyle=INK;cx.lineWidth=4;cx.stroke();
+  cx.fillStyle=INK;cx.font='900 44px "Trebuchet MS",system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillText(String(Math.round(wrap(G.pos))%100).padStart(2,'0'),0,2);
+  cx.fillStyle='#8a5a00';cx.font='800 12px "Trebuchet MS",system-ui,sans-serif';
+  cx.fillText(G.lastDir>0?'RIGHT':G.lastDir<0?'LEFT':'-',0,40);
+
+  // fixed index marker
+  cx.fillStyle='#ff3b6b';cx.strokeStyle=INK;cx.lineWidth=3.5;
+  cx.beginPath();cx.moveTo(0,-R-26);cx.lineTo(-12,-R-5);cx.lineTo(12,-R-5);cx.closePath();cx.fill();cx.stroke();
+
+  // flash
+  if(G.flash>0){
+    cx.globalAlpha=G.flash*.4;cx.fillStyle=G.flashCol;
+    cx.beginPath();cx.arc(0,0,R+22,0,TAU);cx.fill();cx.globalAlpha=1;
+    G.flash=Math.max(0,G.flash-(reduce?1:.06));
+  }
+  cx.restore();
+
+  // resistance gauge
+  const gw=W-120, gx=60, gy=W-26;
+  cx.fillStyle='#fff';cx.fillRect(gx,gy,gw,10);
+  cx.fillStyle='#ff6b9d';cx.fillRect(gx,gy,gw*Math.min(1,glow),10);
+  cx.strokeStyle=INK;cx.lineWidth=3;cx.strokeRect(gx,gy,gw,10);
+  cx.fillStyle=INK;cx.font='800 11px "Trebuchet MS",system-ui,sans-serif';cx.textAlign='left';
+  cx.fillText('RESISTANCE',gx,gy-8);
+}
+
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  // speed estimate (numbers per second), decays when idle
+  G.speed=G.speed*.85+((G.speedInst||0)/Math.max(dt,.001))*.15;
+  G.speedInst=0;
+  if(G.mode==='play'){
+    G.time-=dt;
+    if(G.time<=0){G.time=0;updHud();fail()}
+    else if(Math.floor(G.time*2)!==G._lt){G._lt=Math.floor(G.time*2);updHud()}
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+let drag=null;
+const ang=e=>{const r=cv.getBoundingClientRect();const x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return Math.atan2(x,-y)};
+cv.addEventListener('pointerdown',e=>{if(G.mode!=='play')return;cv.setPointerCapture(e.pointerId);drag=ang(e)});
+cv.addEventListener('pointermove',e=>{
+  if(drag==null)return;
+  const a=ang(e);let d=a-drag;
+  if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;
+  drag=a;
+  moveBy(d/TAU*100);
+});
+const up=()=>{drag=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+addEventListener('keydown',e=>{
+  if(e.repeat&&(e.key===' '||e.key==='Enter'))return;
+  if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();nudge(e.shiftKey?.4:1)}
+  else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();nudge(e.shiftKey?-.4:-1)}
+  else if(e.key===' '||e.key==='Enter'){
+    if(G.mode==='play'){e.preventDefault();setTumbler()}
+  }
+});
+$('#bSet').onclick=setTumbler;
+const hold=(el,d)=>{let iv;const go=()=>nudge(d);
+  el.addEventListener('pointerdown',e=>{e.preventDefault();go();iv=setInterval(go,90)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearInterval(iv)));};
+hold($('#bL'),-1);hold($('#bR'),1);
+
+// start screen
+updHud();
+overlay('Vault','A private safe. Find each combination number by feel: the resistance ring brightens as you approach a tumbler, but only when you turn the correct way.','Begin',()=>{G.level=1;G.score=0;startLevel()});
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

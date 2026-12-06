@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story · Designer's desk · 3D</title>
+<link rel="stylesheet" href="common.css">
+<style>:root{--bg:#ffe9c7;--panel:#fffaf0ec;--line:#e0c9a0;--tx:#2a1e12;--mut:#7a6247;--g:linear-gradient(90deg,#f7902e,#eacc39,#a3ca49,#7bb6df,#8a61a8)}.btn{background:#fff}.btn.pri{color:#fff;background:#f7902e}.btn.on{background:#ffe9b0;border-color:#f7902e}.label{background:#fffffff2}.back{background:#fff}.sl input{accent-color:#f7902e}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div class="labels" id="labels"></div>
+<div class="hud">
+  <div class="eyebrow">3D · Story</div>
+  <h1>The designer's desk</h1>
+  <p>An isometric desk that tells the story: a brand board on screen, a gadget half taken apart, a figure, a sketchbook and a coffee going cold.</p>
+</div>
+<div class="top-right"><a class="back" href="index.html">All scenes</a><button class="btn" id="shot">Save PNG</button></div>
+<div class="panel">
+  <button class="btn on" id="bTime">Day</button>
+  <button class="btn on" id="bLamp">Lamp on</button>
+  <label class="sl">Teardown <input type="range" id="ex" min="0" max="100" value="60" aria-label="Explode the gadget"></label>
+  <button class="btn" id="reset">Reset view</button>
+  <button class="btn" id="spin">Auto-rotate</button>
+</div>
+<div class="tip">Drag to orbit · scroll to zoom · click a label to fly to it · Space toggles day and night</div>
+
+<script type="module">
+import {THREE,stage,Labels,canvasTex} from './common.js';
+const S=stage({bg:'#ffe3b8',pos:[14.4,10.9,12.6],target:[-.2,2.4,-3.2],autoRotate:0,minD:5,maxD:44,exposure:1.0,env:.5,fov:20,maxPolar:Math.PI*.49});
+const {scene,camera,controls}=S;
+const $=s=>document.querySelector(s);
+
+// ---- lights ----
+const sun=new THREE.DirectionalLight(0xfff0d6,2.6);sun.position.set(9,14,6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:40});sun.shadow.bias=-.0004;scene.add(sun);
+const hemi=new THREE.HemisphereLight(0xfff4e0,0xc9a37a,.9);scene.add(hemi);
+const lampLight=new THREE.SpotLight(0xffd9a0,0,14,Math.PI/3.4,.6,1.2);lampLight.position.set(2.6,4.6,-4.1);lampLight.target.position.set(1.4,2.3,-3.2);lampLight.castShadow=true;scene.add(lampLight,lampLight.target);
+const screenLight=new THREE.PointLight(0x9fd0ff,0,7);screenLight.position.set(0,3.5,-3.6);scene.add(screenLight);
+
+// ---- helpers ----
+const M=(c,r=.75,extra={})=>new THREE.MeshStandardMaterial({color:c,roughness:r,...extra});
+const B=(w,h,d,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;return o};
+const C=(rt,rb,h,m,x,y,z,seg=24)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o};
+const Sp=(r,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),m);o.position.set(x,y,z);o.castShadow=true;return o};
+const BR=['#8a61a8','#7bb6df','#a3ca49','#eacc39','#f7902e','#da434b'];
+
+// ---- textures ----
+function hexMark(c,cx0,cy0,R,r){const v=(RR,k)=>{const a=(-90+60*k)*Math.PI/180;return [cx0+RR*Math.cos(a),cy0+RR*Math.sin(a)]};
+  const cols=['#8a61a8','#da434b','#f7902e','#eacc39','#a3ca49','#7bb6df'];
+  cols.forEach((col,k)=>{const q=[v(R,k),v(R,(k+1)%6),v(r,(k+1)%6),v(r,k)];c.beginPath();c.moveTo(...q[0]);q.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fillStyle=col;c.fill()})}
+const screenTex=canvasTex(1024,600,(c,w,h)=>{
+  c.fillStyle='#14161f';c.fillRect(0,0,w,h);
+  c.fillStyle='#1d2030';c.fillRect(0,0,w,46);c.fillStyle='#ff5f57';c.beginPath();c.arc(24,23,8,0,7);c.fill();c.fillStyle='#febc2e';c.beginPath();c.arc(50,23,8,0,7);c.fill();c.fillStyle='#28c840';c.beginPath();c.arc(76,23,8,0,7);c.fill();
+  c.fillStyle='#8b90a0';c.font='600 18px system-ui,sans-serif';c.fillText('Brand board · Paramantra',130,30);
+  c.fillStyle='#fff';hexMark(c,230,300,120,72);
+  c.fillStyle='#e8e9ee';c.font='300 64px system-ui,sans-serif';c.fillText('PARAMANTRA',380,300);
+  c.fillStyle='#8b90a0';c.font='600 20px system-ui,sans-serif';c.fillText('Colour system  ·  Logo  ·  Type',384,345);
+  BR.forEach((col,i)=>{c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(384+i*96,390,84,84,14):c.rect(384+i*96,390,84,84);c.fill()});
+  c.fillStyle='#8b90a0';c.font='600 15px ui-monospace,Consolas,monospace';BR.forEach((col,i)=>c.fillText(col,388+i*96,498));
+  const g=c.createLinearGradient(40,0,w-40,0);BR.forEach((col,i)=>g.addColorStop(i/5,col));c.fillStyle=g;c.fillRect(40,540,w-80,10);
+});
+const posterTex=canvasTex(512,640,(c,w,h)=>{c.fillStyle='#fff7e8';c.fillRect(0,0,w,h);hexMark(c,256,260,150,90);c.fillStyle='#484544';c.font='300 54px system-ui,sans-serif';c.textAlign='center';c.fillText('PARAMANTRA',256,520);c.fillStyle='#b8a888';c.font='600 20px system-ui,sans-serif';c.fillText('IDENTITY STUDY',256,560)});
+const sketchTex=canvasTex(512,512,(c,w,h)=>{c.fillStyle='#fffdf6';c.fillRect(0,0,w,h);c.strokeStyle='#2b2f4a';c.lineWidth=3;c.lineCap='round';
+  // gadget thumbnails
+  const box=(x,y,ww,hh)=>{c.strokeRect(x,y,ww,hh)};box(40,50,150,100);box(60,70,40,30);c.beginPath();c.arc(150,100,14,0,7);c.stroke();
+  c.beginPath();c.moveTo(220,70);c.lineTo(330,70);c.lineTo(350,150);c.lineTo(200,150);c.closePath();c.stroke();
+  for(let i=0;i<6;i++){c.beginPath();c.moveTo(60+i*70,230);c.lineTo(100+i*70,200);c.lineTo(140+i*70,230);c.stroke()}
+  c.strokeStyle='#f7902e';c.beginPath();c.moveTo(40,300);c.bezierCurveTo(120,250,200,380,300,300);c.stroke();
+  c.strokeStyle='#7bb6df';c.beginPath();c.moveTo(40,340);c.bezierCurveTo(120,290,200,420,300,340);c.stroke();
+  c.fillStyle='#8a61a8';c.font='italic 22px Georgia,serif';c.fillText('exploded view?',60,430);c.fillText('hex + gradient',300,470)});
+const woodTex=canvasTex(512,512,(c,w,h)=>{for(let i=0;i<14;i++){c.fillStyle=i%2?'#b9814c':'#c78f58';c.fillRect(0,i*37,w,37);c.fillStyle='#00000020';c.fillRect(0,i*37,w,2)}});woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;woodTex.repeat.set(2,2);
+
+// ---- room ----
+const mFloor=new THREE.MeshStandardMaterial({color:0xffffff,map:woodTex,roughness:.7});
+const mWall=M(0xfbe9d0,.95),mTrim=M(0xffffff,.6);
+scene.add(B(12,.3,12,mFloor,0,-.15,0));
+scene.add(B(12,6.4,.3,mWall,0,3.1,-6),B(.3,6.4,12,mWall,-6,3.1,0));
+scene.add(B(12,.25,.34,mTrim,0,.12,-6),B(.34,.25,12,mTrim,-6,.12,0));
+// rug
+scene.add(B(5,.03,3.4,M(0x7bb6df,.95),.6,.02,.4));scene.add(B(4.4,.035,2.8,M(0xfff4d6,.95),.6,.025,.4));
+// poster + window
+const poster=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.1),new THREE.MeshStandardMaterial({map:posterTex,roughness:.6}));poster.position.set(-3.2,4.1,-5.82);poster.receiveShadow=true;scene.add(poster);
+scene.add(B(1.86,2.26,.06,M(0x2a1e12),-3.2,4.1,-5.86));
+const winMat=new THREE.MeshStandardMaterial({color:0xcfeaff,emissive:0xcfeaff,emissiveIntensity:.9,roughness:.2});
+scene.add(B(.08,2.6,3.2,winMat,-5.82,3.6,-1.2,false));
+for(const dz of[-2.8,-1.2,.4])scene.add(B(.14,2.7,.1,mTrim,-5.78,3.6,dz));scene.add(B(.14,.1,3.4,mTrim,-5.78,3.6,-1.2),B(.14,.1,3.4,mTrim,-5.78,2.3,-1.2),B(.14,.1,3.4,mTrim,-5.78,4.9,-1.2));
+// shelf with books + plant
+scene.add(B(3,.12,.7,M(0x8a5a33),2.6,4.6,-5.6));
+[[0x7bb6df,.9],[0xda434b,.7],[0xeacc39,.8],[0xa3ca49,.6],[0x8a61a8,.75]].forEach((b,i)=>scene.add(B(.22,b[1]*1.1,.5,M(b[0]),1.5+i*.26,4.66+b[1]*.55,-5.6)));
+scene.add(C(.28,.2,.4,M(0xf7902e),3.6,4.86,-5.55));const leaf=M(0x3f9e5a);for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.12,.7,8),leaf);l.position.set(3.6+Math.cos(i)*.14,5.3,-5.55+Math.sin(i)*.14);l.rotation.set(Math.sin(i)*.5,0,Math.cos(i)*.5);l.castShadow=true;scene.add(l)}
+// floor plant
+scene.add(C(.5,.4,.8,M(0xda434b),-4.9,.4,-4.9));for(let i=0;i<9;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.16,1.6,8),leaf);const a=i/9*Math.PI*2;l.position.set(-4.9+Math.cos(a)*.3,1.5,-4.9+Math.sin(a)*.3);l.rotation.set(Math.sin(a)*.4,0,-Math.cos(a)*.4);l.castShadow=true;scene.add(l)}
+
+// ---- desk ----
+const wood=M(0xd9a05f,.6),legM=M(0x2b3245,.5);
+scene.add(B(7,.22,2.8,wood,0,2.2,-3.9));
+for(const [x,z] of[[-3.3,-2.7],[3.3,-2.7],[-3.3,-5.1],[3.3,-5.1]])scene.add(B(.2,2.1,.2,legM,x,1.05,z));
+scene.add(B(6.6,.12,2.4,M(0xb9814c,.7),0,1.5,-3.9));
+scene.add(B(1.4,.7,.9,M(0x7bb6df),-2.3,1.0,-4.4));
+// chair
+scene.add(B(1.4,.18,1.4,M(0xda434b,.6),.4,1.55,-1.1),B(1.4,1.5,.16,M(0xda434b,.6),.4,2.4,-.45),C(.08,.08,1.3,M(0x2b3245),.4,.85,-1.1));
+scene.add(C(.6,.6,.08,M(0x2b3245),.4,.06,-1.1,5));
+
+// monitor
+const mon=new THREE.Group();scene.add(mon);
+mon.add(B(2.9,1.75,.14,M(0x1b1d28,.4),0,3.55,-4.7),C(.1,.18,.9,M(0x2b3245,.4),0,2.7,-4.75),B(1,.06,.5,M(0x2b3245,.4),0,2.34,-4.7));
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.68,1.57),new THREE.MeshBasicMaterial({map:screenTex,toneMapped:false}));scr.position.set(0,3.55,-4.62);mon.add(scr);
+// keyboard + mouse
+scene.add(B(1.7,.07,.55,M(0xf4f1ea,.6),-.1,2.35,-3.5),B(.3,.06,.45,M(0xf4f1ea,.6),1.2,2.35,-3.5));
+for(let i=0;i<5;i++)for(let j=0;j<12;j++)scene.add(B(.11,.025,.075,M(0xd7d2c4,.6),-.8+j*.135,2.4,-3.65+i*.1,false));
+
+// ---- gadget: GPS tracker mid-teardown ----
+const gad=new THREE.Group();gad.position.set(2.2,2.31,-3.3);gad.rotation.y=-.35;scene.add(gad);
+const gBase=B(1.5,.14,1.0,M(0xd9dee8,.5),0,.07,0);gad.add(gBase);
+const gBoard=B(1.2,.05,.8,M(0x3ddc84,.5),0,.2,0);gad.add(gBoard);
+for(let i=0;i<3;i++)gBoard.add(B(.2,.05,.14,M(0xfff4d6,.5),-.35+i*.35,.05,-.12));
+const gGps=B(.4,.08,.4,M(0x2b2f4a,.4),-.3,.3,.05);gGps.add(B(.24,.03,.24,M(0xfff4d6,.4),0,.05,0));gad.add(gGps);
+const gBatt=B(.7,.1,.34,M(0x3a86ff,.4),.3,.32,.18);gBatt.add(B(.06,.06,.14,M(0xffd23f,.4),.38,0,0));gad.add(gBatt);
+const gLid=B(1.5,.14,1.0,new THREE.MeshStandardMaterial({color:0x7bb6df,roughness:.2,transparent:true,opacity:.78}),0,.5,0);gad.add(gLid);
+const parts=[[gBoard,.2,.55],[gGps,.3,1.05],[gBatt,.32,1.0],[gLid,.5,1.75]];
+// screws + screwdriver on desk
+for(const [x,z] of[[3.0,-2.9],[3.2,-3.1],[2.9,-2.7]])scene.add(C(.06,.06,.03,M(0xc9ced9,.3),x,2.325,z,12));
+const sd=new THREE.Group();sd.position.set(1.4,2.37,-2.7);sd.rotation.y=.8;sd.add(C(.07,.07,.5,M(0xda434b,.5),0,0,0));sd.children[0].rotation.z=Math.PI/2;const sh=C(.025,.025,.5,M(0xc9ced9,.3),.5,0,0);sh.rotation.z=Math.PI/2;sd.add(sh);scene.add(sd);
+
+// ---- figure (original dark-fantasy hero, chibi) ----
+const fig=new THREE.Group();fig.position.set(-2.7,2.31,-3.5);fig.scale.setScalar(.8);scene.add(fig);
+const skin=M(0xf1d6c4,.6),coat=M(0x1b1d2e,.5),hair=M(0x0e0f18,.5);
+fig.add(C(.5,.55,.1,M(0x2b3245,.4),0,.05,0));
+const body=C(.34,.42,.9,coat,0,.62,0);fig.add(body);
+fig.add(Sp(.38,skin,0,1.4,0));
+for(let i=0;i<7;i++){const h=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,6),hair);const a=-1.2+i*.4;h.position.set(Math.sin(a)*.3,1.72,Math.cos(a)*.1-.05);h.rotation.set(-.3,0,-a*.5);h.castShadow=true;fig.add(h)}
+fig.add(Sp(.36,hair,0,1.52,-.08));
+const eyeM=new THREE.MeshBasicMaterial({color:0xb36cff});for(const x of[-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),eyeM);e.position.set(x,1.4,.33);fig.add(e)}
+const blade=B(.06,.9,.03,M(0xdfe6f5,.2),.42,.7,.1);blade.rotation.z=-.5;fig.add(blade);
+const aura=new THREE.PointLight(0xb36cff,0,3);aura.position.set(0,1,0);fig.add(aura);
+// ---- sketchbook + pencil ----
+const sk=new THREE.Group();sk.position.set(-.9,2.33,-2.9);sk.rotation.y=.25;scene.add(sk);
+sk.add(B(1.1,.04,1.0,M(0xf7902e,.6),-.57,0,0),B(1.1,.04,1.0,M(0xf7902e,.6),.57,0,0));
+const pageM=new THREE.MeshStandardMaterial({map:sketchTex,roughness:.9});
+const pg=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.92),pageM);pg.rotation.x=-Math.PI/2;pg.position.set(-.55,.025,0);pg.receiveShadow=true;sk.add(pg);
+sk.add(B(1.0,.015,.92,M(0xfffdf6,.9),.55,.025,0));
+const pen=C(.03,.03,.8,M(0xeacc39,.5),.2,.05,.7);pen.rotation.z=Math.PI/2;pen.rotation.y=.4;sk.add(pen);
+// ---- mug + steam ----
+const mug=new THREE.Group();mug.position.set(-1.9,2.31,-2.7);scene.add(mug);
+mug.add(C(.28,.25,.42,M(0xffffff,.3),0,.21,0),C(.24,.24,.02,M(0x4a2b18,.3),0,.41,0));
+const handle=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,8,16,Math.PI),M(0xffffff,.3));handle.position.set(.3,.22,0);handle.rotation.z=-Math.PI/2;mug.add(handle);
+const steam=[];for(let i=0;i<9;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4,depthWrite:false}));m.userData={p:i/9};mug.add(m);steam.push(m)}
+// ---- desk lamp ----
+const lamp=new THREE.Group();lamp.position.set(2.9,2.31,-4.5);scene.add(lamp);
+lamp.add(C(.3,.34,.1,M(0x2b3245,.4),0,.05,0));const a1=C(.04,.04,1.3,M(0x2b3245,.4),0,.7,0);lamp.add(a1);
+const a2=C(.04,.04,1.1,M(0x2b3245,.4),-.35,1.28,0);a2.rotation.z=.9;lamp.add(a2);
+const head=new THREE.Mesh(new THREE.ConeGeometry(.3,.5,20,1,true),new THREE.MeshStandardMaterial({color:0xf7902e,roughness:.4,side:THREE.DoubleSide}));head.position.set(-.8,1.45,0);head.rotation.z=1.0;head.castShadow=true;lamp.add(head);
+const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),new THREE.MeshBasicMaterial({color:0x555555}));bulb.position.set(-.72,1.35,0);lamp.add(bulb);
+
+// ---- labels ----
+const L=new Labels(S,$('#labels'));
+const anchors={};
+function pin(key,obj,txt,dy=.9){const a=new THREE.Object3D();a.position.copy(obj.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0,dy,0));scene.add(a);anchors[key]=a;L.add(a,txt,()=>focus(key))}
+pin('screen',scr,'Brand board',1.1);pin('gadget',gad,'Gadget mid-teardown',1.9);pin('figure',fig,'Collectible figure',1.5);pin('sketch',sk,'Sketchbook',.4);pin('mug',mug,'Coffee',1.1);pin('lamp',lamp,'Desk lamp',2);
+// ---- camera fly-to ----
+const home={pos:camera.position.clone(),tgt:controls.target.clone()};
+let tw=null;
+function focus(key){const a=anchors[key];if(!a)return;const t=a.position.clone();t.y-=.6;const dir=camera.position.clone().sub(controls.target).normalize();tw={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:t,toP:t.clone().add(dir.multiplyScalar(9))}}
+$('#reset').onclick=()=>{tw={t:0,fromP:camera.position.clone(),fromT:controls.target.clone(),toT:home.tgt,toP:home.pos}};
+// ---- controls ----
+let day=true,lampOn=true;
+function applyLight(){
+  scene.background.set(day?'#ffe3b8':'#0f1020');sun.intensity=day?2.6:.12;hemi.intensity=day?.9:.18;S.renderer.toneMappingExposure=day?1:1.25;
+  winMat.emissiveIntensity=day?.9:.04;winMat.emissive.set(day?0xcfeaff:0x203050);
+  lampLight.intensity=lampOn?(day?30:90):0;bulb.material.color.set(lampOn?0xfff1c0:0x555555);
+  screenLight.intensity=day?0:14;aura.intensity=day?0:6;
+  $('#bTime').textContent=day?'Day':'Night';$('#bTime').classList.toggle('on',day);$('#bLamp').textContent=lampOn?'Lamp on':'Lamp off';$('#bLamp').classList.toggle('on',lampOn);
+}
+$('#bTime').onclick=()=>{day=!day;applyLight()};
+$('#bLamp').onclick=()=>{lampOn=!lampOn;applyLight()};
+let spin=false;$('#spin').onclick=()=>{spin=!spin;controls.autoRotate=spin&&!S.reduce;controls.autoRotateSpeed=.8;$('#spin').classList.toggle('on',spin)};
+$('#shot').onclick=()=>S.shot('designers-desk');
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();day=!day;applyLight()}});
+let ex=.6;$('#ex').oninput=e=>{ex=+e.target.value/100};
+applyLight();
+// ---- motion ----
+let T=0,exCur=.6;
+S.onFrame(dt=>{
+  T+=dt;exCur+=(ex-exCur)*Math.min(1,dt*6);
+  for(const [m,y0,y1] of parts)m.position.y=y0+(y1-y0)*exCur;gLid.rotation.z=exCur*.1;gGps.rotation.y=exCur*.3;
+  fig.position.y=2.31+Math.sin(T*1.6)*.015;fig.rotation.y=Math.sin(T*.4)*.25;
+  for(const s of steam){const p=(s.userData.p+T*.18)%1;s.position.set(Math.sin(p*9+s.userData.p*6)*.08,.5+p*1.1,Math.cos(p*7)*.06);s.scale.setScalar(.5+p*1.2);s.material.opacity=.38*(1-p)}
+  if(tw){tw.t=Math.min(1,tw.t+dt*1.4);const k=tw.t<.5?2*tw.t*tw.t:1-Math.pow(-2*tw.t+2,2)/2;controls.target.lerpVectors(tw.fromT,tw.toT,k);camera.position.lerpVectors(tw.fromP,tw.toP,k);if(tw.t>=1)tw=null}
+});
+window.__desk={get day(){return day},get lamp(){return lampOn},get explode(){return exCur},parts,gLid,fig,get tween(){return !!tw},anchors};
+</script>
+</body>
+</html>

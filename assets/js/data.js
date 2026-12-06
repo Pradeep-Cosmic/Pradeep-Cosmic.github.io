@@ -33,23 +33,43 @@ window.PK_DATA = {
         { t: 'Nike store concept', d: 'A sneaker store concept for desktop and mobile, with a customise-your-shoe carousel over a burst of colour.', a: 'web', g: 4, img: '/img/web/nike-concept-1.webp', gal: ['/img/web/nike-concept-1.webp', '/img/web/nike-concept-2.webp', '/img/web/nike-concept-3.webp'] },
         { t: 'Athletic brand concept', d: 'A bold sports landing page concept built on strong typography and energy.', a: 'web', g: 3, img: '/img/web/athletic-1.webp', gal: ['/img/web/athletic-1.webp'] }
       ] },
-    { k: 'software', t: 'Software design', s: 'Tools, dashboards and IoT', a: 'signal', g: 2,
-      intro: 'Software and hardware I design and build myself, from circuit boards to dashboards.',
+    { k: 'software', t: 'Software design', s: 'Tools, dashboards and IoT', a: 'signal', g: 2, cover: '/img/software/rcgps-live-1.webp',
+      intro: 'Software and hardware I design and build myself, from circuit boards to dashboards and small browser tools you can try right here.',
       projects: [
-        { t: 'RC GPS mobile app', d: 'The companion app for a vehicle GPS tracker I built from the circuit board up: live map, speed, battery and geofence alerts.', a: 'signal', g: 2, img: '/img/software/rcgps-1.webp', gal: ['/img/software/rcgps-1.webp'] }
+        { t: 'RC GPS mobile app', d: 'The companion app for a vehicle GPS tracker I built from the circuit board up: live map, speed, battery and geofence alerts.', a: 'signal', g: 2, img: '/img/software/rcgps-1.webp', gal: ['/img/software/rcgps-1.webp'] },
+        { t: 'RC GPS live map', case: '/play/tools/rc-gps-live/', d: 'The live dashboard for the tracker: a demo drive, geofence and signal-loss alerts, GPX export and replay. Try it in the browser.', a: 'signal', g: 3, img: '/img/software/rcgps-live-1.webp' },
+        { t: 'RepoPack', case: '/play/tools/repopack/', d: 'Packs a project folder into one AI-ready file: leaves out junk and .env files, hides API keys and shows the token cost. Runs entirely in the browser.', a: 'signal', g: 1, img: '/img/software/repopack-1.webp' },
+        { t: 'Gradient Lab', case: '/play/tools/gradient-lab/', d: 'A gradient generator with live card, button and poster previews, brand presets and one-click CSS.', a: 'signal', g: 4, img: '/img/software/gradient-lab-1.webp' },
+        { t: 'Mockup Frame', case: '/play/tools/mockup-frame/', d: 'Drop in a screenshot and get a presentation mockup in a phone, laptop or browser frame, ready to download.', a: 'signal', g: 2, img: '/img/software/mockup-frame-1.webp' }
       ] },
     { k: 'game', t: 'Game design', s: 'Game UI, characters and worlds', a: 'game', g: 1, cover: '/img/game/pulse-1.webp',
-      intro: 'Game interfaces, characters and worlds, including a game you can actually play.',
+      intro: 'Game interfaces, characters and worlds, and five games you can play right here in the browser.',
       projects: [
-        { t: 'Pulse', case: '/play/pulse/', d: 'A beat-driven browser game with two modes: Rhythm (tap as rings hit the circle) and Orbit Hop (hop between orbits, dodging satellites). Synthesised music and sound, runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' }
+        { t: 'Overload', case: '/case-studies/overload/', d: 'Survive a workday in three minutes: an arcade roguelite where you clear pings, emails and meetings, pick upgrades and leave with a creative prompt. Case study and playable game.', a: 'game', g: 2, img: '/img/game/overload-1.webp', gal: ['/img/game/overload-1.webp', '/img/game/overload-2.webp', '/img/game/overload-3.webp'] },
+        { t: 'Pulse', case: '/play/pulse/', d: 'A beat-driven browser game with two modes: Rhythm (tap as rings hit the circle) and Orbit Hop (hop between orbits, dodging satellites). Synthesised music and sound, runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
+        { t: 'The Heist Trilogy', case: '/play/games/', d: 'Three short games, one heist: break a code in Cipher, feel for the combination in Vault, slip past guards in Nightshift. Each plays in under ten minutes.', a: 'game', g: 3, img: '/img/game/heist-1.webp', gal: ['/img/game/heist-1.webp', '/img/game/heist-2.webp', '/img/game/heist-3.webp', '/img/game/heist-4.webp'] },
+        { t: 'Reassemble', case: '/play/games/reassemble.html', d: 'A calm repair puzzle: put three gadgets back together on the bench, with less help each time.', a: 'game', g: 4, img: '/img/game/reassemble-1.webp' }
       ] },
     { k: 'video', t: 'Video and motion', s: 'Edits, motion graphics, AI video', a: 'video', g: 3,
-      intro: 'Edits, motion graphics and AI-assisted video.', cover: '/img/video/ews-f1-1.webp',
+      intro: 'Edits, motion graphics and AI-assisted video. Most films here are drawn entirely in code, picture and sound.', cover: '/img/video/ews-f1-1.webp',
       projects: [
-        { t: 'East-West Seed F1 watermelon', case: '/img/video/ews-f1.mp4', d: 'A fitness-themed ad for Red Velvet F1 watermelon seeds, cutting from a workout to the fruit itself.', a: 'video', g: 2, img: '/img/video/ews-f1-1.webp' }
+        { t: 'East-West Seed F1 watermelon', case: '/img/video/ews-f1.mp4', d: 'A fitness-themed ad for Red Velvet F1 watermelon seeds, cutting from a workout to the fruit itself.', a: 'video', g: 2, img: '/img/video/ews-f1-1.webp' },
+        { t: 'Heist Trilogy teaser', case: '/img/video/heist-teaser.mp4', d: 'A 30-second game teaser: three acts, seven seconds each in its own colours, then the three games come together.', a: 'video', g: 3, img: '/img/video/heist-teaser-1.webp' },
+        { t: "Designer's desk, day to night", case: '/img/video/designers-desk.mp4', d: 'One working day at the desk in thirty seconds, from 8 AM sun to city lights, then the gadget comes apart in labelled layers.', a: 'video', g: 4, img: '/img/video/designers-desk-1.webp' },
+        { t: 'RepoPack explainer', case: '/img/video/repopack-explainer.mp4', d: 'A four-step product explainer: junk out, secrets hidden, tokens counted, one clean file copied.', a: 'video', g: 1, img: '/img/video/repopack-explainer-1.webp' },
+        { t: 'Gradient Lab and Mockup Frame promo', case: '/img/video/tools-promo.mp4', d: 'Two small tools, each shown doing its one job, cut to a synthesised beat.', a: 'video', g: 2, img: '/img/video/tools-promo-1.webp' },
+        { t: 'Leadline concept ad', case: '/img/video/leadline.mp4', d: 'A concept ad for a fictional SEO and CRM product in clean 2D motion: a search brings a visitor in and the CRM keeps every lead in order.', a: 'video', g: 3, img: '/img/video/leadline-1.webp' }
       ] },
     { k: '3d', t: '3D design', s: 'Product renders and 3D scenes', a: 'cube', g: 4,
-      intro: 'Product renders and 3D scenes.', projects: [] },
+      intro: 'Interactive 3D scenes built in Three.js. Open any of them to orbit, zoom and play with the lights.', cover: '/img/3d/designers-desk-1.webp',
+      projects: [
+        { t: "The designer's desk", case: '/play/3d/designers-desk.html', d: 'An isometric desk that tells a story: a brand board on screen, a gadget mid-teardown, a sketchbook and a coffee going cold. Day, night and an exploded view.', a: 'cube', g: 4, img: '/img/3d/designers-desk-1.webp' },
+        { t: 'Paramantra glass logo', case: '/play/3d/paramantra-glass.html', d: 'The Paramantra mark and wordmark extruded in frosted glass, with a band of brand-colour light sweeping behind it.', a: 'cube', g: 1, img: '/img/3d/paramantra-glass-1.webp' },
+        { t: 'RC GPS tracker, exploded', case: '/play/3d/gps-exploded.html', d: 'The tracker I built, taken apart layer by layer with each part labelled, from lid to base.', a: 'cube', g: 2, img: '/img/3d/rcgps-exploded-1.webp' },
+        { t: 'Pulse arcade cabinet', case: '/play/3d/arcade-cabinet.html', d: 'A retro cabinet for my Pulse game, with a live screen, joystick and buttons.', a: 'cube', g: 3, img: '/img/3d/arcade-cabinet-1.webp' },
+        { t: 'Family house', case: '/play/3d/real-estate.html', d: 'One model, two views: the exterior with garden and roof, and an interior cutaway to walk the rooms.', a: 'cube', g: 2, img: '/img/3d/house-1.webp' },
+        { t: 'Isle of Embers', case: '/play/3d/game-map.html', d: 'A game world map: a procedural island with landmarks, plus a flat map view.', a: 'cube', g: 4, img: '/img/3d/isle-of-embers-1.webp' }
+      ] },
     { k: 'packaging', t: 'Packaging', s: 'Cartons, cans and pouches', a: 'dieline', g: 3, cover: '/img/packaging/92-coffee-4.webp',
       intro: 'Packaging that works on the shelf and in the hand, from cartons and cans to pouches and merch.',
       projects: [

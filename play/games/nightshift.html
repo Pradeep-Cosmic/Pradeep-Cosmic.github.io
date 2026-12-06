@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nightshift · A stealth game</title>
+<style>
+:root{--bg:#2d2a7a;--panel:#fffaf0;--line:#1b1b2f;--tx:#fff;--mut:#cfcdf5;--ink:#1b1b2f;--g:#ffd23f;--hard:4px 4px 0 #1b1b2f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:600 15px/1.5 "Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:980px;margin:0 auto;padding:18px 14px 32px}
+.eyebrow{font:800 11px/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#ffd23f}
+h1{font:900 46px/1.05 "Arial Black","Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:10px 0 4px;color:#ff9ad5;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;background:#ffd23f;border:2px solid var(--ink);border-radius:4px}
+.hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 12px}
+.chip{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:5px 12px;font:800 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;color:#4b4a78;box-shadow:3px 3px 0 var(--ink)}
+.chip b{color:var(--ink);font-weight:900}
+.meter{flex:1;min-width:140px;height:16px;background:#fff;border:3px solid var(--ink);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#ff4b4b;transition:width .06s linear}
+.spacer{flex:1}
+.btn{padding:9px 14px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 11px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;user-select:none;box-shadow:3px 3px 0 var(--ink)}
+.btn.on{background:#3ddc84}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.stage{position:relative;border:4px solid var(--ink);border-radius:18px;overflow:hidden;background:#4b4bb0;box-shadow:var(--hard)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
+.overlay{position:absolute;inset:0;background:#2d2a7af2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+.overlay[hidden]{display:none}
+.overlay h2{font:900 32px "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:0;letter-spacing:.02em;color:#ffd23f;text-shadow:3px 3px 0 var(--ink)}
+.overlay p{margin:0;color:#fff;max-width:46ch;font-size:14px}
+.overlay .btn{padding:12px 28px;background:#ff4b8b;color:#fff;margin-top:8px}
+.rank{font:900 14px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#3ddc84}
+.foot{margin-top:14px;font-size:12px;color:var(--mut)}
+#hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:900 11px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:2px 2px 0 var(--ink);pointer-events:none;opacity:0;transition:opacity .25s}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Heist 03 · After hours</div>
+  <h1>Nightshift</h1>
+
+  <div class="hud">
+    <div class="chip">Level <b id="hL">1</b> · <span id="hN"></span></div>
+    <div class="chip">Time <b id="hT">0.0</b></div>
+    <div class="chip">Drive <b id="hD">not taken</b></div>
+    <div class="meter" title="Alert"><i id="hA"></i></div>
+    <button class="btn" id="bShade" title="Hold still in the shadows (Space / Shift)">Shadow</button>
+    <button class="btn" id="bRestart">Restart</button>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div id="hint"></div>
+    <div class="overlay" id="ov">
+      <h2 id="ovT">Nightshift</h2>
+      <div class="rank" id="ovR"></div>
+      <p id="ovP"></p>
+      <button class="btn" id="ovB">Begin</button>
+    </div>
+  </div>
+
+  <p class="foot">Move with WASD or arrow keys, or press and hold anywhere on the floor on touch screens. Hold Space or Shift (or toggle Shadow) to move slowly and stay half as visible. Take the drive, then reach the exit. Guards see in a cone, and walls block their view.</p>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'), cx=cv.getContext('2d'), W=960, H=540;
+const KEY='nightshift.v1';
+let rec={};try{rec=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const saveRec=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}};
+
+const OUTER=[[0,0,W,20],[0,H-20,W,20],[0,0,20,H],[W-20,0,20,H]];
+// Guard: pts = waypoints (loop), sp = speed, wait = pause at each point, sweep = {amp,rate} for stationary
+const LEVELS=[
+ {name:'Lobby',start:[70,270],drive:[470,190],exit:[910,270],
+  walls:[[300,20,20,190],[300,330,20,190],[620,20,20,150],[620,290,20,230],[430,260,60,60]],
+  guards:[
+   {pts:[[360,90],[580,90],[580,450],[360,450]],sp:62,wait:.7},
+   {pts:[[720,90],[720,450]],sp:58,wait:1.0,pingpong:true}
+  ]},
+ {name:'Server floor',start:[60,480],drive:[560,450],exit:[905,470],
+  walls:[[200,20,20,250],[200,370,20,150],[440,150,20,370],[680,20,20,260],[680,380,20,140],[500,330,120,20]],
+  guards:[
+   {pts:[[270,100],[270,460],[390,460],[390,100]],sp:64,wait:.5},
+   {pts:[[500,180],[640,180],[640,300],[500,300]],sp:60,wait:.6},
+   {pts:[[820,150]],sp:0,base:Math.PI/2,sweep:{amp:.8,rate:.8},range:230}
+  ]},
+ {name:'Vault floor',start:[60,490],drive:[470,280],exit:[905,270],
+  walls:[[320,20,20,200],[320,320,20,200],[600,20,20,160],[600,280,20,240],[20,250,210,20],[400,160,140,20],[400,380,140,20],[760,190,20,160]],
+  guards:[
+   {pts:[[90,80],[270,80],[270,450],[90,450]],sp:62,wait:.6},
+   {pts:[[360,70],[570,70],[570,470],[360,470]],sp:66,wait:.4},
+   {pts:[[480,470]],sp:0,base:-Math.PI/2,sweep:{amp:1.1,rate:.55},range:200},
+   {pts:[[670,90],[900,90],[900,450],[670,450]],sp:64,wait:.5}
+  ]}
+];
+
+// ---------- geometry ----------
+function segsOf(rects){const s=[];for(const[r0,r1,w,h]of rects){s.push([r0,r1,r0+w,r1],[r0+w,r1,r0+w,r1+h],[r0+w,r1+h,r0,r1+h],[r0,r1+h,r0,r1])}return s}
+function rayHit(ox,oy,dx,dy,s,max){
+  const x3=s[0],y3=s[1],x4=s[2],y4=s[3];
+  const den=dx*(y3-y4)-dy*(x3-x4);if(Math.abs(den)<1e-9)return max;
+  const t=((x3-ox)*(y3-y4)-(y3-oy)*(x3-x4))/den;
+  const u=((ox-x3)*dy-(oy-y3)*dx)/den;
+  return(t>=0&&u>=0&&u<=1&&t<max)?t:max;
+}
+function cast(ox,oy,a,max,segs){const dx=Math.cos(a),dy=Math.sin(a);let m=max;for(const s of segs)m=rayHit(ox,oy,dx,dy,s,m);return m}
+function los(ax,ay,bx,by,segs){
+  const d=Math.hypot(bx-ax,by-ay);if(d<1)return true;
+  return cast(ax,ay,Math.atan2(by-ay,bx-ax),d,segs)>=d-.5;
+}
+const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+
+// ---------- state ----------
+const P={x:0,y:0,r:8};
+let L,walls,segs,guards,G={mode:'idle',level:0,t:0,drive:false,alert:0,sightings:0,seen:false,maxAlert:0,shade:false,hint:0};
+const keys={};
+let ptr=null;
+
+function load(i){
+  const lv=LEVELS[i];L=lv;G.level=i;
+  walls=OUTER.concat(lv.walls);segs=segsOf(walls);
+  P.x=lv.start[0];P.y=lv.start[1];
+  guards=lv.guards.map(g=>({
+    pts:g.pts,i:0,x:g.pts[0][0],y:g.pts[0][1],a:g.base??0,face:g.base??0,sp:g.sp,wait:g.wait||0,w:0,dir:1,
+    pp:!!g.pingpong,sweep:g.sweep||null,base:g.base??0,range:g.range||160,fov:.95,ph:Math.random()*6
+  }));
+  if(guards.length&&guards[0].pts.length>1){for(const g of guards){const n=g.pts[1]||g.pts[0];g.face=g.a=Math.atan2(n[1]-g.y,n[0]-g.x)}}
+  G.t=0;G.drive=false;G.alert=0;G.sightings=0;G.seen=false;G.maxAlert=0;G.mode='play';
+  $('#ov').hidden=true;
+  $('#hL').textContent=i+1;$('#hN').textContent=lv.name;
+  updHud();
+}
+function updHud(){
+  $('#hT').textContent=G.t.toFixed(1);
+  $('#hD').textContent=G.drive?'taken':'not taken';
+  $('#hA').style.width=Math.min(100,G.alert*100)+'%';
+}
+
+// ---------- update ----------
+function collide(nx,ny){
+  // axis separated circle vs rect
+  let x=P.x,y=P.y;
+  const hit=(cx_,cy_)=>{for(const[a,b,w,h]of walls){const px=Math.max(a,Math.min(cx_,a+w)),py=Math.max(b,Math.min(cy_,b+h));if((cx_-px)**2+(cy_-py)**2<P.r*P.r)return true}return false};
+  if(!hit(nx,y))x=nx; if(!hit(x,ny))y=ny;
+  P.x=x;P.y=y;
+}
+function moveGuard(g,dt,t){
+  if(g.sweep){g.face=g.base+Math.sin(t*g.sweep.rate+g.ph)*g.sweep.amp;g.a=g.face;if(g.pts.length<2)return}
+  if(g.pts.length<2)return;
+  if(g.w>0){g.w-=dt;
+    // look around while paused
+    g.face=g.a+Math.sin(t*3+g.ph)*.5;return}
+  const tgt=g.pts[g.i];
+  const dx=tgt[0]-g.x,dy=tgt[1]-g.y,d=Math.hypot(dx,dy);
+  if(d<3){
+    g.w=g.wait;
+    if(g.pp){g.i+=g.dir;if(g.i>=g.pts.length||g.i<0){g.dir*=-1;g.i+=2*g.dir}}
+    else g.i=(g.i+1)%g.pts.length;
+    return;
+  }
+  const want=Math.atan2(dy,dx);
+  g.a+=Math.max(-3.5*dt,Math.min(3.5*dt,angDiff(want,g.a)));
+  g.face=g.a;
+  const step=Math.min(d,g.sp*dt);
+  g.x+=dx/d*step;g.y+=dy/d*step;
+}
+function visibleBy(g,shade){
+  const d=Math.hypot(P.x-g.x,P.y-g.y);
+  const R=g.range*(shade?.58:1);
+  if(d>R)return 0;
+  if(Math.abs(angDiff(Math.atan2(P.y-g.y,P.x-g.x),g.face))>g.fov/2)return 0;
+  if(!los(g.x,g.y,P.x,P.y,segs))return 0;
+  return 1-d/R*0.55;
+}
+function update(dt){
+  if(G.mode!=='play')return;
+  G.t+=dt;
+  // input
+  let mx=0,my=0;
+  if(keys.ArrowLeft||keys.a)mx--;if(keys.ArrowRight||keys.d)mx++;
+  if(keys.ArrowUp||keys.w)my--;if(keys.ArrowDown||keys.s)my++;
+  if(ptr){const dx=ptr.x-P.x,dy=ptr.y-P.y,d=Math.hypot(dx,dy);if(d>8){mx=dx/d;my=dy/d}}
+  const shade=!!(keys.Shift||keys[' ']||G.shade);
+  G.shadeNow=shade;
+  const m=Math.hypot(mx,my);
+  if(m>0){const sp=(shade?62:132)*dt;collide(P.x+mx/m*sp,P.y+my/m*sp)}
+  for(const g of guards)moveGuard(g,dt,G.t);
+
+  // detection
+  let v=0;for(const g of guards)v=Math.max(v,visibleBy(g,shade));
+  if(v>0){
+    G.alert+=dt*(.7+v*1.6);
+    if(!G.seen){G.sightings++;G.seen=true}
+  }else{G.alert=Math.max(0,G.alert-dt*.55);if(G.alert<.05)G.seen=false}
+  G.maxAlert=Math.max(G.maxAlert,G.alert);
+  if(G.alert>=1){caught();return}
+
+  // objectives
+  if(!G.drive&&Math.hypot(P.x-L.drive[0],P.y-L.drive[1])<16){G.drive=true;hint('Drive secured. Get out.')}
+  const ex=L.exit;
+  if(Math.abs(P.x-ex[0])<22&&Math.abs(P.y-ex[1])<34){
+    if(G.drive){complete();return}else hint('Take the drive first');
+  }
+  if(G.hint>0)G.hint-=dt; else $('#hint').style.opacity=0;
+  updHud();
+}
+function hint(t){const h=$('#hint');h.textContent=t;h.style.opacity=1;G.hint=1.8}
+function caught(){
+  G.mode='over';updHud();
+  overlay('Spotted','Security locked the floor down. Stay out of the cones, hold still in the shadows, and watch the guards\' timing.','','Try again',()=>load(G.level));
+}
+function complete(){
+  G.mode='done';updHud();
+  const rank=G.sightings===0?'Ghost':G.sightings<=2?'Shadow':'Operative';
+  const key='L'+G.level, prev=rec[key];
+  const ord={Ghost:0,Shadow:1,Operative:2};
+  if(!prev||G.t<prev.t)rec[key]={t:+G.t.toFixed(1),rank:prev&&ord[prev.rank]<ord[rank]?prev.rank:rank};
+  else if(ord[rank]<ord[prev.rank])prev.rank=rank;
+  saveRec();
+  const best=rec[key];
+  const last=G.level>=LEVELS.length-1;
+  overlay(last?'Floor cleared':'Level clear',`Rank ${rank}. ${G.t.toFixed(1)} seconds, ${G.sightings} sighting${G.sightings===1?'':'s'}. Best on this floor: ${best.t}s (${best.rank}).`,rank,last?'Play again':'Next floor',()=>load(last?0:G.level+1));
+}
+function overlay(t,p,r,b,fn){$('#ovT').textContent=t;$('#ovP').textContent=p;$('#ovR').textContent=r;$('#ovB').textContent=b;$('#ovB').onclick=fn;$('#ov').hidden=false}
+
+// ---------- draw ----------
+function draw(){
+  const INK='#1b1b2f';
+  cx.fillStyle='#4b4bb0';cx.fillRect(0,0,W,H);
+  // floor checker (flat tiles)
+  cx.fillStyle='#5555be';
+  for(let x=0;x<W;x+=40)for(let y=0;y<H;y+=40)if(((x+y)/40)%2===0)cx.fillRect(x,y,40,40);
+  if(!L)return;
+
+  // exit door
+  const unlocked=G.drive,ex=L.exit;
+  cx.save();cx.translate(ex[0],ex[1]);
+  cx.fillStyle=unlocked?'#ffd23f':'#8a88d8';cx.fillRect(-18,-30,36,60);
+  cx.strokeStyle=INK;cx.lineWidth=4;cx.strokeRect(-18,-30,36,60);
+  cx.fillStyle=INK;cx.beginPath();cx.arc(8,0,3,0,7);cx.fill();cx.restore();
+
+  // drive
+  if(!G.drive){
+    const pu=1+Math.sin(performance.now()/260)*.18;
+    cx.save();cx.translate(L.drive[0],L.drive[1]);
+    cx.fillStyle='#3ddc84';cx.fillRect(-8*pu,-8*pu,16*pu,16*pu);
+    cx.strokeStyle=INK;cx.lineWidth=3;cx.strokeRect(-8*pu,-8*pu,16*pu,16*pu);cx.restore();
+  }
+
+  // vision cones (flat colour)
+  for(const g of guards){
+    const R=g.range, N=44, pts=[];
+    for(let i=0;i<=N;i++){
+      const a=g.face-g.fov/2+g.fov*i/N;
+      const d=cast(g.x,g.y,a,R,segs);
+      pts.push([g.x+Math.cos(a)*d,g.y+Math.sin(a)*d]);
+    }
+    cx.globalAlpha=.55;cx.fillStyle='#ff9ad5';cx.beginPath();cx.moveTo(g.x,g.y);for(const p of pts)cx.lineTo(p[0],p[1]);cx.closePath();cx.fill();
+    cx.globalAlpha=1;cx.strokeStyle='#ff4b8b';cx.lineWidth=2.5;cx.stroke();
+  }
+
+  // walls (cream blocks, ink outline)
+  for(const[a,b,w,h]of walls){
+    cx.fillStyle='#fff4d6';cx.fillRect(a,b,w,h);
+    cx.strokeStyle=INK;cx.lineWidth=4;cx.strokeRect(a+2,b+2,w-4,h-4);
+  }
+
+  // guards
+  for(const g of guards){
+    cx.save();cx.translate(g.x,g.y);cx.rotate(g.face);
+    cx.fillStyle='#ff4b4b';cx.beginPath();cx.arc(0,0,11,0,7);cx.fill();
+    cx.strokeStyle=INK;cx.lineWidth=3.5;cx.stroke();
+    cx.fillStyle='#fff';cx.beginPath();cx.moveTo(18,0);cx.lineTo(7,-6);cx.lineTo(7,6);cx.closePath();cx.fill();cx.stroke();
+    cx.restore();
+  }
+
+  // player
+  const sh=G.shadeNow;
+  cx.save();cx.translate(P.x,P.y);
+  cx.globalAlpha=sh?.6:1;cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(0,0,sh?7:P.r+2,0,7);cx.fill();
+  cx.strokeStyle=INK;cx.lineWidth=3.5;cx.stroke();
+  cx.restore();
+
+  // alert frame (flat red border that thickens)
+  if(G.alert>0){
+    const t=Math.min(1,G.alert)*34;
+    cx.fillStyle='#ff4b4b';cx.globalAlpha=Math.min(.7,.2+G.alert*.5);
+    cx.fillRect(0,0,W,t);cx.fillRect(0,H-t,W,t);cx.fillRect(0,0,t,H);cx.fillRect(W-t,0,t,H);
+    cx.globalAlpha=1;
+  }
+}
+
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  update(dt);draw();
+  requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+addEventListener('keydown',e=>{
+  const k=e.key.length===1?e.key.toLowerCase():e.key;
+  keys[k]=true;
+  if(k===' '||k.startsWith('Arrow'))e.preventDefault();
+  if(k==='r'&&G.mode!=='idle')load(G.level);
+});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptr=null});
+const toLogical=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr=toLogical(e)});
+cv.addEventListener('pointermove',e=>{if(ptr)ptr=toLogical(e)});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{ptr=null}));
+$('#bShade').onclick=()=>{G.shade=!G.shade;$('#bShade').classList.toggle('on',G.shade)};
+$('#bRestart').onclick=()=>{if(G.mode!=='idle')load(G.level)};
+
+// start
+overlay('Nightshift','The building is empty except for the guards. Take the drive from each floor and reach the exit without being seen. Three floors, each with tighter patrols.','','Begin',()=>load(0));
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC GPS Live Map · Telemetry dashboard</title>
+<meta name="description" content="A live map for an RC GPS tracker: speed, distance, battery, satellites, geofence alerts, GPX export and GPX replay. Runs offline in the browser.">
+<style>
+:root{--bg:#eef4ff;--panel:#fff;--line:#c9d8f2;--ink:#0f1b33;--mut:#4a5e82;--blue:#2f6fed;--blue2:#1d4ed8;--red:#e5484d;--green:#1fa971;--amber:#f59e0b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:18px 14px 36px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--blue)}
+h1{font:400 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:8px 0 4px}
+header p{margin:0;color:var(--mut);max-width:62ch;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.mapwrap{position:relative;overflow:hidden}
+canvas#map{display:block;width:100%;height:auto;aspect-ratio:10/7;touch-action:none;cursor:grab;border-radius:14px}
+canvas#map.drag{cursor:grabbing}
+.badge{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:#ffffffee;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.06em}
+.pill.ok{color:var(--green)}.pill.bad{color:var(--red);border-color:var(--red)}.pill.warn{color:var(--amber)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#f8faff}
+.tile small{display:block;font:700 10px ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.tile b{font:700 22px ui-monospace,Consolas,monospace}
+.tile b i{font:500 12px system-ui;font-style:normal;color:var(--mut);margin-left:3px}
+.sec{padding:0 10px 10px}
+.sec h3{margin:6px 2px 6px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+canvas#chart{width:100%;height:78px;display:block;border:1px solid var(--line);border-radius:10px;background:#f8faff}
+#alerts{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto;font-size:13px}
+#alerts li{display:flex;gap:8px;padding:5px 8px;border-radius:8px;margin-bottom:4px;background:#f8faff;border:1px solid var(--line)}
+#alerts li.bad{background:#fff1f1;border-color:#f2b8ba}#alerts li.warn{background:#fff8e6;border-color:#f3d79a}#alerts li.ok{background:#effaf5;border-color:#b6e6d0}
+#alerts time{font:700 11px ui-monospace,Consolas,monospace;color:var(--mut);min-width:48px;padding-top:1px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 12px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--blue);outline:none}
+.btn.on{background:#dbe8ff;border-color:var(--blue)}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue2)}
+label.sl{display:flex;align-items:center;gap:8px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+label.sl input{accent-color:var(--blue);width:110px}
+input[type=file]{display:none}
+.msg{margin-top:10px;min-height:20px;font:600 12px ui-monospace,Consolas,monospace;color:var(--mut)}
+a.back{color:var(--mut);text-decoration:none;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fff}
+.foot{font-size:12px;color:var(--mut);margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="eyebrow">Tool · Hardware companion</div><h1>RC GPS live map</h1><p>The dashboard for the RC GPS tracker: where the car is, how fast, how far, how much battery is left, and an alert if it leaves the safe area. It runs a demo drive by default, and replays any GPX file from a real tracker.</p></div>
+  <a class="back" href="/work/software/">Portfolio</a>
+</header>
+<div class="grid">
+  <div>
+    <div class="card mapwrap">
+      <canvas id="map" width="1000" height="700" aria-label="Live map of the RC car"></canvas>
+      <div class="badge"><span class="pill" id="pFix">GPS fix</span><span class="pill" id="pMode">Demo drive</span><span class="pill" id="pFence">Fence on</span></div>
+    </div>
+    <div class="card bar">
+      <button class="btn pri" id="bRun">Pause</button>
+      <label class="sl">Speed <input type="range" id="rate" min="1" max="16" value="4" aria-label="Playback speed"><span id="rateV">x4</span></label>
+      <button class="btn on" id="bFollow">Follow</button>
+      <button class="btn on" id="bTrail">Trail</button>
+      <button class="btn on" id="bFence">Geofence</button>
+      <label class="sl">Radius <input type="range" id="rad" min="120" max="520" value="400" aria-label="Geofence radius"><span id="radV">400 m</span></label>
+    </div>
+    <div class="card bar">
+      <button class="btn" id="bGpx">Export GPX</button>
+      <label class="btn" for="file" id="bImp" tabindex="0">Replay a GPX file</label><input id="file" type="file" accept=".gpx,application/gpx+xml,text/xml">
+      <button class="btn" id="bDemo">Back to demo</button>
+      <button class="btn" id="bReset">Reset run</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+  <aside class="card">
+    <div class="tiles">
+      <div class="tile"><small>Speed</small><b id="tSpd">0<i>km/h</i></b></div>
+      <div class="tile"><small>Top speed</small><b id="tMax">0<i>km/h</i></b></div>
+      <div class="tile"><small>Distance</small><b id="tDist">0<i>m</i></b></div>
+      <div class="tile"><small>Run time</small><b id="tTime">0:00</b></div>
+      <div class="tile"><small>Battery</small><b id="tBat">100<i>%</i></b></div>
+      <div class="tile"><small>Satellites</small><b id="tSat">0</b></div>
+    </div>
+    <div class="sec"><h3>Speed, last 60 s</h3><canvas id="chart" width="600" height="156"></canvas></div>
+    <div class="sec"><h3>Alerts</h3><ul id="alerts"><li class="ok"><time>0:00</time><span>Waiting for the first fix.</span></li></ul></div>
+  </aside>
+</div>
+<p class="foot">Drag the map to pan, scroll to zoom. Turning Follow off lets you look around. The demo uses made-up coordinates and a simulated car; a GPX file from your tracker shows the real run instead. Nothing leaves this page.</p>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const cv=$('#map'),cx=cv.getContext('2d'),W=1000,H=700;
+const ch=$('#chart'),cc=ch.getContext('2d');
+const ORIGIN={lat:20.0,lon:78.0},MLAT=111320,MLON=111320*Math.cos(20*Math.PI/180);
+const toLL=(x,y)=>({lat:ORIGIN.lat+(500-y)/MLAT,lon:ORIGIN.lon+(x-500)/MLON});
+// ---- demo world (metres, 0..1000) ----
+const WAY=[[200,700],[300,820],[520,860],[760,800],[860,620],[820,400],[680,260],[470,200],[260,260],[160,420],[180,580]];
+function catmull(p0,p1,p2,p3,t){const t2=t*t,t3=t2*t;return [0,1].map(i=>.5*((2*p1[i])+(-p0[i]+p2[i])*t+(2*p0[i]-5*p1[i]+4*p2[i]-p3[i])*t2+(-p0[i]+3*p1[i]-3*p2[i]+p3[i])*t3))}
+const PATH=[];{const n=WAY.length;for(let i=0;i<n;i++)for(let k=0;k<24;k++)PATH.push(catmull(WAY[(i+n-1)%n],WAY[i],WAY[(i+1)%n],WAY[(i+2)%n],k/24))}
+const CUM=[0];for(let i=1;i<=PATH.length;i++){const a=PATH[i-1],b=PATH[i%PATH.length];CUM.push(CUM[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}
+const LOOP=CUM[PATH.length];
+function at(s){s=((s%LOOP)+LOOP)%LOOP;let lo=0,hi=PATH.length;while(hi-lo>1){const m=(lo+hi)>>1;if(CUM[m]<=s)lo=m;else hi=m}const a=PATH[lo],b=PATH[(lo+1)%PATH.length],f=(s-CUM[lo])/(CUM[lo+1]-CUM[lo]||1);return {x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,h:Math.atan2(b[1]-a[1],b[0]-a[0]),i:lo}}
+function curv(s){const a=at(s-12),b=at(s+12);let d=Math.abs(b.h-a.h);if(d>Math.PI)d=2*Math.PI-d;return d}
+const SHADOW={x:845,y:560,r:80};           // signal shadow (under a bridge)
+const LAKE=[[520,380],[600,350],[680,390],[700,470],[640,540],[560,520],[510,450]];
+const PARKS=[[[60,60],[330,40],[380,160],[200,200],[70,170]],[[700,640],[960,600],[980,760],[780,780]],[[40,780],[120,700],[220,740],[200,860],[60,880]]];
+
+// ---- state ----
+let S;
+function fresh(){S={mode:'demo',t:0,s:0,run:true,rate:4,pos:{x:200,y:700,h:0},rep:{x:200,y:700},v:0,vmax:0,dist:0,bat:100,sats:10,hdop:.9,fix:true,trail:[],samples:[],alerts:[],inside:true,fenceOn:true,fenceR:400,follow:true,showTrail:true,cam:{x:500,y:500,z:.7},speeds:[],lastSample:-1,replay:null,fixLostAt:null,_ac:0};
+  alert_('ok','Run started. Demo drive on made-up coordinates.')}
+function fmt(t){t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function alert_(cls,text){S.alerts.unshift({cls,text,t:S.t});if(S.alerts.length>40)S.alerts.pop();renderAlerts()}
+function renderAlerts(){$('#alerts').innerHTML=S.alerts.slice(0,8).map(a=>`<li class="${a.cls}"><time>${fmt(a.t)}</time><span>${a.text}</span></li>`).join('')}
+const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+const gauss=()=>(rnd()+rnd()+rnd()-1.5)*1.6;
+
+// ---- simulation ----
+function stepDemo(dt){
+  const c=curv(S.s),target=Math.max(3.2,9.5-c*55)+Math.sin(S.t*.7)*.6;S.v+=(target-S.v)*Math.min(1,dt*1.6);
+  S.s+=S.v*dt;const p=at(S.s);S.pos=p;
+  const inShadow=Math.hypot(p.x-SHADOW.x,p.y-SHADOW.y)<SHADOW.r;
+  const prevFix=S.fix;
+  S.sats=inShadow?3:Math.round(10+Math.sin(S.t*.3)*1.5);S.hdop=inShadow?9.4:+(.9+Math.sin(S.t*.4)*.2).toFixed(1);S.fix=S.sats>=4;
+  if(prevFix&&!S.fix){S.fixLostAt=S.t;alert_('warn','GPS fix lost (signal shadow). Showing the last known position.')}
+  if(!prevFix&&S.fix)alert_('ok','GPS fix regained.');
+  if(S.fix){S.rep={x:p.x+gauss(),y:p.y+gauss()}}
+  S.bat=Math.max(0,S.bat-dt*(.03+S.v*.0025));
+}
+function stepReplay(dt){
+  const R=S.replay;if(!R)return;
+  const T=R.pts[R.pts.length-1].t,t=Math.min(S.t,T);
+  let i=R.i;while(i<R.pts.length-2&&R.pts[i+1].t<=t)i++;R.i=i;
+  const a=R.pts[i],b=R.pts[i+1]||a,f=b.t>a.t?(t-a.t)/(b.t-a.t):0;
+  const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;S.pos={x,y,h:Math.atan2(b.y-a.y,b.x-a.x)};S.rep={x,y};
+  S.v=b.t>a.t?Math.hypot(b.x-a.x,b.y-a.y)/(b.t-a.t):0;S.fix=true;S.sats=a.sats||0;S.hdop=0;
+  if(S.t>=T){S.run=false;$('#bRun').textContent='Play';alert_('ok','Replay finished.')}
+}
+function update(dt){
+  if(S.run){const d=dt*S.rate;
+    // sub-step for stable physics at high playback rates
+    const n=Math.ceil(d/.1);for(let k=0;k<n;k++){const sd=d/n;S.t+=sd;if(S.mode==='demo')stepDemo(sd);else stepReplay(sd);post(sd)}}
+  if(S.follow){S.cam.x+=(S.pos.x-S.cam.x)*Math.min(1,dt*5);S.cam.y+=(S.pos.y-S.cam.y)*Math.min(1,dt*5)}
+}
+function post(sd){
+  const lastP=S.trail[S.trail.length-1];
+  if(S.fix&&(!lastP||Math.hypot(S.rep.x-lastP.x,S.rep.y-lastP.y)>2)){if(lastP)S.dist+=Math.hypot(S.rep.x-lastP.x,S.rep.y-lastP.y);S.trail.push({x:S.rep.x,y:S.rep.y})}
+  S.vmax=Math.max(S.vmax,S.v);
+  if(Math.floor(S.t)!==S.lastSample){S.lastSample=Math.floor(S.t);S.samples.push({x:S.rep.x,y:S.rep.y,t:S.t,v:S.v,fix:S.fix});S.speeds.push(S.v*3.6);if(S.speeds.length>240)S.speeds.shift()}
+  // geofence
+  if(S.fenceOn&&S.fix){const out=Math.hypot(S.rep.x-500,S.rep.y-500)>S.fenceR;if(out&&S.inside){S.inside=false;alert_('bad','Left the geofence. Check where the car is.')}if(!out&&!S.inside){S.inside=true;alert_('ok','Back inside the geofence.')}}
+  if(S.mode==='demo'){const b=Math.floor(S.bat);if(b<=20&&!S._lb){S._lb=1;alert_('warn','Battery at 20%. Bring the car home soon.')}if(b<=10&&!S._cb){S._cb=1;alert_('bad','Battery at 10%. Stop the run.')}}
+}
+
+// ---- drawing ----
+const sx=x=>(x-S.cam.x)*S.cam.z*(W/1000)*1.0+W/2,sy=y=>(y-S.cam.y)*S.cam.z*(W/1000)*1.0+H/2;
+function polyFill(pts,fill,stroke){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(sx(p[0]),sy(p[1])):cx.moveTo(sx(p[0]),sy(p[1])));cx.closePath();cx.fillStyle=fill;cx.fill();if(stroke){cx.strokeStyle=stroke;cx.lineWidth=2;cx.stroke()}}
+function draw(){
+  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#f4f8ff';cx.fillRect(0,0,W,H);
+  const z=S.cam.z*(W/1000);
+  // grid: every 100 m
+  cx.strokeStyle='#dbe6fa';cx.lineWidth=1;cx.fillStyle='#8aa0c8';cx.font='600 11px ui-monospace,Consolas,monospace';
+  const gx0=Math.floor((S.cam.x-W/2/z)/100)*100,gx1=S.cam.x+W/2/z,gy0=Math.floor((S.cam.y-H/2/z)/100)*100,gy1=S.cam.y+H/2/z;
+  for(let x=gx0;x<=gx1;x+=100){cx.beginPath();cx.moveTo(sx(x),0);cx.lineTo(sx(x),H);cx.stroke()}for(let y=gy0;y<=gy1;y+=100){cx.beginPath();cx.moveTo(0,sy(y));cx.lineTo(W,sy(y));cx.stroke()}
+  if(S.mode==='demo'){
+    PARKS.forEach(p=>polyFill(p,'#d6f0dc','#b5dfc0'));polyFill(LAKE,'#b9dcff','#8fc2f5');
+    // road
+    cx.lineJoin='round';cx.lineCap='round';cx.beginPath();PATH.forEach((p,i)=>i?cx.lineTo(sx(p[0]),sy(p[1])):cx.moveTo(sx(p[0]),sy(p[1])));cx.closePath();
+    cx.strokeStyle='#bcd0f0';cx.lineWidth=Math.max(11,26*z);cx.stroke();cx.strokeStyle='#ffffff';cx.lineWidth=Math.max(8,20*z);cx.stroke();
+    cx.beginPath();cx.arc(sx(SHADOW.x),sy(SHADOW.y),SHADOW.r*z,0,7);cx.fillStyle='#4a5e8214';cx.fill();cx.setLineDash([6,6]);cx.strokeStyle='#4a5e82';cx.lineWidth=1.5;cx.stroke();cx.setLineDash([]);
+    cx.fillStyle='#4a5e82';cx.font='700 11px ui-monospace,Consolas,monospace';cx.textAlign='center';cx.fillText('SIGNAL SHADOW',sx(SHADOW.x),sy(SHADOW.y)-SHADOW.r*z-6);
+  }
+  // geofence
+  if(S.fenceOn){cx.beginPath();cx.arc(sx(500),sy(500),S.fenceR*z,0,7);cx.fillStyle=S.inside?'#2f6fed0d':'#e5484d12';cx.fill();cx.setLineDash([10,8]);cx.lineWidth=3;cx.strokeStyle=S.inside?'#2f6fed':'#e5484d';cx.stroke();cx.setLineDash([])}
+  // trail
+  if(S.showTrail&&S.trail.length>1){cx.lineJoin='round';cx.lineWidth=4;
+    const n=S.trail.length;for(let i=Math.max(1,n-400);i<n;i++){const a=S.trail[i-1],b=S.trail[i],k=(i-Math.max(1,n-400))/Math.min(400,n);cx.strokeStyle=`rgba(47,111,237,${.15+.85*k})`;cx.beginPath();cx.moveTo(sx(a.x),sy(a.y));cx.lineTo(sx(b.x),sy(b.y));cx.stroke()}}
+  // car
+  const px=sx(S.rep.x),py=sy(S.rep.y);
+  if(S.fix){cx.beginPath();cx.arc(px,py,Math.max(8,(S.hdop*3+3)*z),0,7);cx.fillStyle='#2f6fed26';cx.fill()}
+  else{cx.beginPath();cx.arc(px,py,26,0,7);cx.strokeStyle='#f59e0b';cx.setLineDash([5,5]);cx.lineWidth=3;cx.stroke();cx.setLineDash([])}
+  cx.save();cx.translate(px,py);cx.rotate(S.pos.h);cx.fillStyle=S.fix?'#2f6fed':'#9aa8c2';cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.moveTo(16,0);cx.lineTo(-11,-10);cx.lineTo(-6,0);cx.lineTo(-11,10);cx.closePath();cx.stroke();cx.fill();cx.restore();
+  // scale bar
+  const m=100,wpx=m*z;cx.fillStyle='#0f1b33';cx.fillRect(W-30-wpx,H-34,wpx,4);cx.font='700 12px ui-monospace,Consolas,monospace';cx.textAlign='center';cx.fillText(m+' m',W-30-wpx/2,H-42);
+  // north
+  cx.textAlign='left';cx.fillText('N ↑',16,H-16);
+}
+function updUi(){
+  $('#tSpd').firstChild.nodeValue=(S.v*3.6).toFixed(0);$('#tMax').firstChild.nodeValue=(S.vmax*3.6).toFixed(0);
+  $('#tDist').innerHTML=(S.dist>=1000?(S.dist/1000).toFixed(2)+'<i>km</i>':Math.round(S.dist)+'<i>m</i>');
+  $('#tTime').textContent=fmt(S.t);$('#tBat').firstChild.nodeValue=S.mode==='demo'?Math.round(S.bat):'-';$('#tSat').textContent=S.fix&&S.mode==='replay'?(S.sats||'-'):S.sats;
+  const f=$('#pFix');f.textContent=S.fix?'GPS fix':'No fix';f.className='pill '+(S.fix?'ok':'bad');
+  const e=$('#pFence');e.textContent=!S.fenceOn?'Fence off':S.inside?'Inside fence':'Outside fence';e.className='pill '+(!S.fenceOn?'':S.inside?'ok':'bad');
+  $('#pMode').textContent=S.mode==='demo'?'Demo drive':'GPX replay';
+  // chart
+  cc.clearRect(0,0,600,156);cc.strokeStyle='#dbe6fa';cc.lineWidth=1;for(let i=1;i<4;i++){cc.beginPath();cc.moveTo(0,i*39);cc.lineTo(600,i*39);cc.stroke()}
+  const sp=S.speeds.slice(-60),mx=Math.max(20,...sp);cc.beginPath();sp.forEach((v,i)=>{const x=i/59*600,y=150-v/mx*140;i?cc.lineTo(x,y):cc.moveTo(x,y)});cc.strokeStyle='#2f6fed';cc.lineWidth=3;cc.stroke();cc.lineTo(600,156);cc.lineTo(0,156);cc.fillStyle='#2f6fed1a';cc.fill();
+  cc.fillStyle='#4a5e82';cc.font='700 11px ui-monospace,monospace';cc.fillText(Math.round(mx)+' km/h',6,14);
+}
+
+// ---- controls ----
+$('#bRun').onclick=()=>{S.run=!S.run;$('#bRun').textContent=S.run?'Pause':'Play'};
+$('#rate').oninput=e=>{S.rate=+e.target.value;$('#rateV').textContent='x'+S.rate};
+$('#bFollow').onclick=()=>{S.follow=!S.follow;$('#bFollow').classList.toggle('on',S.follow)};
+$('#bTrail').onclick=()=>{S.showTrail=!S.showTrail;$('#bTrail').classList.toggle('on',S.showTrail)};
+$('#bFence').onclick=()=>{S.fenceOn=!S.fenceOn;$('#bFence').classList.toggle('on',S.fenceOn);if(!S.fenceOn)S.inside=true};
+$('#rad').oninput=e=>{S.fenceR=+e.target.value;$('#radV').textContent=S.fenceR+' m'};
+$('#bReset').onclick=()=>{const m=S.mode,rep=S.replay;const keep={fenceOn:S.fenceOn,fenceR:S.fenceR,rate:S.rate,follow:S.follow,showTrail:S.showTrail};fresh();Object.assign(S,keep);if(m==='replay'&&rep){S.mode='replay';S.replay=rep;rep.i=0;fitReplay();alert_('ok','Replay restarted.')}$('#bRun').textContent='Pause'};
+$('#bDemo').onclick=()=>{const keep={fenceOn:S.fenceOn,fenceR:S.fenceR,rate:S.rate};fresh();Object.assign(S,keep);$('#bRun').textContent='Pause'};
+// pan and zoom
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:S.cam.x,cy:S.cam.y};try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const r=cv.getBoundingClientRect(),z=S.cam.z*(W/1000)*(r.width/W);if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3&&S.follow){S.follow=false;$('#bFollow').classList.remove('on')}S.cam.x=drag.cx-(e.clientX-drag.x)/z;S.cam.y=drag.cy-(e.clientY-drag.y)/z});
+const endDrag=()=>{drag=null;cv.classList.remove('drag')};cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+cv.addEventListener('wheel',e=>{e.preventDefault();S.cam.z=Math.min(3,Math.max(.25,S.cam.z*(e.deltaY<0?1.15:1/1.15)))},{passive:false});
+addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('#bRun').click()}if(e.key==='+'||e.key==='=')S.cam.z=Math.min(3,S.cam.z*1.15);if(e.key==='-')S.cam.z=Math.max(.25,S.cam.z/1.15)});
+
+// ---- GPX ----
+function gpxText(){
+  const pts=S.samples.filter(p=>p.fix);const t0=Date.UTC(2026,11,6,9,0,0);
+  const body=pts.map(p=>{const ll=toLL(p.x,p.y);return `      <trkpt lat="${ll.lat.toFixed(7)}" lon="${ll.lon.toFixed(7)}"><time>${new Date(t0+p.t*1000).toISOString()}</time><extensions><speed>${p.v.toFixed(2)}</speed></extensions></trkpt>`}).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RC GPS Live Map" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>RC GPS run</name></metadata>\n  <trk>\n    <name>RC run ${S.mode==='demo'?'(demo)':'(replay)'}</name>\n    <trkseg>\n${body}\n    </trkseg>\n  </trk>\n</gpx>\n`;
+}
+$('#bGpx').onclick=()=>{
+  if(S.samples.filter(p=>p.fix).length<2){msg('Nothing to export yet. Let the run go for a few seconds.');return}
+  const blob=new Blob([gpxText()],{type:'application/gpx+xml'});api.lastGpx=gpxText();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rc-run.gpx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  msg(`Exported ${S.samples.filter(p=>p.fix).length} track points as rc-run.gpx.`);
+};
+function parseGpx(text){
+  const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror'))throw new Error('That is not a valid GPX file.');
+  const els=[...doc.getElementsByTagName('trkpt')];if(els.length<2)throw new Error('The file has fewer than two track points.');
+  const raw=els.map(e=>({lat:+e.getAttribute('lat'),lon:+e.getAttribute('lon'),time:(e.getElementsByTagName('time')[0]||{}).textContent,sat:+((e.getElementsByTagName('sat')[0]||{}).textContent||0)})).filter(p=>isFinite(p.lat)&&isFinite(p.lon));
+  if(raw.length<2)throw new Error('No usable coordinates were found.');
+  const t0=raw[0].time?Date.parse(raw[0].time):NaN;const lat0=raw[0].lat,lon0=raw[0].lon,ml=111320*Math.cos(lat0*Math.PI/180);
+  return raw.map((p,i)=>{const tt=p.time&&isFinite(t0)?(Date.parse(p.time)-t0)/1000:i;return {x:(p.lon-lon0)*ml,y:-(p.lat-lat0)*MLAT,t:isFinite(tt)?tt:i,sats:p.sat}}).sort((a,b)=>a.t-b.t);
+}
+function fitReplay(){
+  const R=S.replay,xs=R.pts.map(p=>p.x),ys=R.pts.map(p=>p.y);const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const w=Math.max(40,maxx-minx),h=Math.max(40,maxy-miny);S.cam.x=(minx+maxx)/2;S.cam.y=(miny+maxy)/2;S.cam.z=Math.min(3,Math.max(.05,.8*Math.min(1000/w,700/h)));
+}
+function loadGpx(text,name){
+  const pts=parseGpx(text);
+  const keep={fenceOn:false,rate:S.rate,follow:false,showTrail:true,fenceR:S.fenceR};fresh();Object.assign(S,keep);
+  S.mode='replay';S.replay={pts,i:0};S.alerts=[];alert_('ok',`Loaded ${pts.length} points${name?' from '+name:''}.`);fitReplay();
+  $('#bFence').classList.remove('on');$('#bFollow').classList.remove('on');$('#bRun').textContent='Pause';
+  const dur=pts[pts.length-1].t;msg(`Replaying ${pts.length} points over ${fmt(dur)}. Fence is off for imported runs; switch it on to set one around (0,0).`);
+}
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadGpx(await f.text(),f.name)}catch(err){msg(err.message)}e.target.value=''};
+$('#bImp').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+function msg(t){$('#msg').textContent=t}
+
+// ---- loop ----
+let last=performance.now();
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;update(dt);draw();updUi();requestAnimationFrame(frame)}
+fresh();requestAnimationFrame(frame);
+const api={get S(){return S},update,post,draw,fresh,loadGpx,parseGpx,gpxText,lastGpx:null,SHADOW,toLL,LOOP};window.__G=api;
+})();
+</script>
+</body>
+</html>

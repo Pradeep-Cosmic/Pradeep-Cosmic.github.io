@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real estate · House exterior and interior · 3D</title>
+<link rel="stylesheet" href="common.css">
+<style>:root{--bg:#cfe8ff;--panel:#ffffffe6;--line:#b9cbe8;--tx:#10213f;--mut:#4a5e82;--g:linear-gradient(90deg,#1d4ed8,#60a5fa)}.btn{background:#fff}.btn.pri{color:#fff;background:#2563eb}.btn.on{background:#dbe8ff;border-color:#2f6fed}.label{background:#ffffffee}.back{background:#fff}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div class="labels" id="labels"></div>
+<div class="hud">
+  <div class="eyebrow">3D · Real estate</div>
+  <h1>Family house</h1>
+  <p>One model, two views. Switch to the interior cutaway to walk the rooms, or back to the exterior with garden and roof.</p>
+</div>
+<div class="top-right"><a class="back" href="index.html">All scenes</a><button class="btn" id="shot">Save PNG</button></div>
+<div class="panel">
+  <button class="btn on" id="bExt">Exterior</button>
+  <button class="btn" id="bInt">Interior</button>
+  <button class="btn" id="bTime">Day</button>
+  <button class="btn on" id="spin">Auto-rotate</button>
+</div>
+<div class="tip">Drag to orbit · scroll to zoom · Space toggles exterior / interior</div>
+
+<script type="module">
+import {THREE,stage,Labels,canvasTex} from './common.js';
+const S=stage({bg:'#bfe3ff',pos:[11,7,13],target:[0,1.4,0],autoRotate:.5,minD:5,maxD:30,exposure:1.0,fov:40});
+const {scene}=S;
+scene.fog=new THREE.Fog('#bfe3ff',30,70);
+
+// lights
+const sun=new THREE.DirectionalLight(0xfff1d6,2.4);sun.position.set(9,14,8);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50});sun.shadow.bias=-.0004;scene.add(sun);
+const hemi=new THREE.HemisphereLight(0xdff0ff,0x7a9a6a,.7);scene.add(hemi);
+
+// materials
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8});
+const mats={wall:M(0xf6efe2),trim:M(0xffffff),roof:M(0xb5523b),door:M(0x2f6fed),grass:M(0x7bc26b),path:M(0xe8dcc3),
+  wood:new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6,map:canvasTex(512,512,(c,w,h)=>{c.fillStyle='#c9965f';c.fillRect(0,0,w,h);for(let i=0;i<16;i++){c.fillStyle=i%2?'#bd8a53':'#d3a06a';c.fillRect(0,i*32,w,32);c.fillStyle='#00000018';c.fillRect(0,i*32,w,2)}})}),
+  glass:new THREE.MeshStandardMaterial({color:0x9ad4ff,roughness:.1,metalness:.1,emissive:0xffe9a8,emissiveIntensity:0,transparent:true,opacity:.75}),
+  sofa:M(0x2f6fed),sofa2:M(0x1d4ed8),rug:M(0xffd23f),bed:M(0xffffff),blanket:M(0x60a5fa),dark:M(0x2b3245),wood2:M(0x8a5a33),
+  green:M(0x3f9e5a),trunk:M(0x7a5230),fridge:M(0xdfe6f0),counter:M(0xf1f3f7)};
+const B=(w,h,d,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;return o};
+
+// ground
+const ground=new THREE.Mesh(new THREE.CircleGeometry(26,64),mats.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
+scene.add(B(1.6,.04,7,mats.path,0,.0,8));
+for(let i=0;i<9;i++)scene.add(B(.5,.06,.5,mats.trim,i%2?.35:-.35,.02,5.2+i*.7));
+// trees
+function tree(x,z,s=1){const g=new THREE.Group();g.add(B(.3*s,1.3*s,.3*s,mats.trunk,0,.65*s,0));
+  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry((1.2-i*.25)*s,1.5*s,8),mats.green);c.position.y=(1.7+i*.8)*s;c.castShadow=true;g.add(c)}
+  g.position.set(x,0,z);scene.add(g)}
+[[-9,-4,1.2],[-10,3,1],[9.5,-5,1.3],[10,4,1],[-7,10,.9],[8,11,1.1],[-12,-9,1.4],[12,-10,1.3]].forEach(t=>tree(...t));
+// fence
+for(let i=-7;i<=7;i++){if(Math.abs(i)<2)continue;scene.add(B(.12,.8,.12,mats.trim,i*1.2,.4,11.5));}
+scene.add(B(6.8,.1,.08,mats.trim,-5.2,.6,11.5),B(6.8,.1,.08,mats.trim,5.2,.6,11.5));
+
+// house shell
+const house=new THREE.Group();scene.add(house);
+house.add(B(8.6,.3,6.6,mats.trim,0,.1,0));                    // plinth
+house.add(B(8,.05,6,mats.wood,0,.27,0));                      // floor
+house.add(B(8.2,3,.2,mats.wall,0,1.8,-3));                    // back
+house.add(B(.2,3,6,mats.wall,-4,1.8,0));                      // left
+house.add(B(.2,3,6,mats.wall,4,1.8,0));                       // right
+// divider with doorway
+house.add(B(.15,3,2.5,mats.wall,1,1.8,-1.75),B(.15,3,2,mats.wall,1,1.8,2),B(.15,.6,1.5,mats.wall,1,3.3,0));
+// side windows
+for(const sx of[-4.12,4.12])for(const z of[-1.2,1.4]){house.add(B(.06,1.1,1.2,mats.glass,sx,2.1,z,false));house.add(B(.1,1.2,.08,mats.trim,sx,2.1,z-.62),B(.1,1.2,.08,mats.trim,sx,2.1,z+.62),B(.1,.08,1.32,mats.trim,sx,2.68,z),B(.1,.08,1.32,mats.trim,sx,1.53,z))}
+house.add(B(1.5,1.1,.06,mats.glass,-2,2.1,-3.12,false),B(1.5,1.1,.06,mats.glass,2.4,2.1,-3.12,false));
+
+// front wall group (hidden in interior mode)
+const front=new THREE.Group();house.add(front);
+front.add(B(2.9,3,.2,mats.wall,-2.55,1.8,3),B(2.9,3,.2,mats.wall,2.55,1.8,3),B(2.2,.4,.2,mats.wall,0,3.1,3));
+front.add(B(1.2,2.2,.1,mats.door,0,1.4,3.05));front.add(B(.1,.1,.1,mats.trim,.4,1.4,3.14));
+front.add(B(1.5,.08,.45,mats.trim,0,2.58,3.28));
+for(const x of[-2.7,2.7]){front.add(B(1.5,1.1,.06,mats.glass,x,2.1,3.1,false));front.add(B(1.7,.08,.12,mats.trim,x,2.7,3.12),B(1.7,.08,.12,mats.trim,x,1.5,3.12),B(.06,1.2,.12,mats.trim,x,2.1,3.12))}
+// roof group
+const roof=new THREE.Group();scene.add(roof);
+const ang=Math.atan2(2.1,3.3);
+for(const s of[-1,1]){const r=B(8.9,.18,3.9,mats.roof,0,3.55+1.05,s*1.62);r.rotation.x=s*-ang*-1;r.rotation.x=s>0?ang:-ang;roof.add(r)}
+const gable=new THREE.Shape();gable.moveTo(-4.1,3.3);gable.lineTo(4.1,3.3);gable.lineTo(0,3.3);
+roof.children.forEach(r=>{r.position.y=4.45;});
+const chim=B(.7,1.8,.7,mats.dark,-2.8,5,-1);roof.add(chim);
+roof.position.y=-.5;
+// ceiling (interior mode hides)
+const ceil=B(8,.1,6,mats.trim,0,3.3,0);house.add(ceil);
+
+// interior furniture
+const inter=new THREE.Group();house.add(inter);
+const I=(...a)=>inter.add(B(...a));
+// living room (left)
+I(3.2,.02,2.2,mats.rug,-2.3,.3,.4);
+I(2.8,.5,.95,mats.sofa,-2.3,.55,1.9);I(2.8,.7,.25,mats.sofa2,-2.3,1,2.35);I(.25,.65,.95,mats.sofa2,-3.75,.7,1.9);I(.25,.65,.95,mats.sofa2,-.85,.7,1.9);
+I(1.2,.35,.7,mats.wood2,-2.3,.5,.3);
+I(2.4,.5,.5,mats.dark,-2.3,.55,-2.6);I(1.8,1,.08,mats.dark,-2.3,1.5,-2.82);I(1.7,.9,.02,new THREE.MeshStandardMaterial({color:0x111522,emissive:0x1d4ed8,emissiveIntensity:.5}),-2.3,1.5,-2.77,false);
+// kitchen (left back corner along left wall)
+I(.7,.9,2.2,mats.counter,-3.55,.75,-1.5);I(.72,.06,2.25,mats.dark,-3.55,1.23,-1.5);I(.7,1.9,.7,mats.fridge,-3.55,1.25,-2.6);
+I(.9,.9,.9,mats.wood2,-1.2,.75,-.9);
+// bedroom (right)
+I(2.2,.45,2.8,mats.wood2,2.9,.5,-1.3);I(2.1,.3,2.7,mats.bed,2.9,.8,-1.3);I(2.15,.12,1.7,mats.blanket,2.9,1.0,-.9);
+I(.9,.2,.5,mats.trim,2.5,1.0,-2.5);I(.9,.2,.5,mats.trim,3.4,1.0,-2.5);I(2.3,1.2,.1,mats.wood2,2.9,1.2,-2.75);
+I(.5,.5,.5,mats.wood2,1.6,.55,-2.5);I(.5,.5,.5,mats.wood2,4.1-.4,.55,-2.5);
+I(.8,2.3,1.8,mats.wood2,3.45,1.45,1.9);I(1.4,.02,1.2,mats.blanket,2.3,.3,1.4);
+// plant
+{const p=B(.35,.4,.35,mats.wood2,1.4,.5,2.6);inter.add(p);const l=new THREE.Mesh(new THREE.IcosahedronGeometry(.45,0),mats.green);l.position.set(1.4,1.1,2.6);l.castShadow=true;inter.add(l)}
+const lampL=new THREE.PointLight(0xffd9a0,0,9);lampL.position.set(-2.3,2.7,.4);house.add(lampL);
+const lampR=new THREE.PointLight(0xffd9a0,0,9);lampR.position.set(2.8,2.7,-.5);house.add(lampR);
+inter.visible=true;
+
+// labels
+const labels=new Labels(S,document.getElementById('labels'));
+const mk=(x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);house.add(o);return o};
+const extL=[labels.add(mk(0,2.6,3.3),'Front door'),labels.add(mk(0,5.2,0),'Gabled roof'),labels.add(mk(4.3,2,0),'Large side windows')];
+const intL=[labels.add(mk(-2.3,2.1,.4),'Living room'),labels.add(mk(-3.4,2.3,-1.5),'Kitchen'),labels.add(mk(2.9,2.1,-1),'Bedroom')];
+// modes
+let mode='ext',night=false;let moving=0;
+function setMode(m){mode=m;document.getElementById('bExt').classList.toggle('on',m==='ext');document.getElementById('bInt').classList.toggle('on',m==='int');
+  const c=S.controls;if(m==='int'){tgt.set(0,.8,0);camTo.set(6,10,11)}else{tgt.set(0,1.4,0);camTo.set(11,7,13)}moving=1.2}
+const tgt=new THREE.Vector3(0,1.4,0),camTo=new THREE.Vector3(11,7,13);let moveT=0;
+function applyLight(){
+  scene.background.set(night?'#141a33':'#bfe3ff');scene.fog.color.set(night?'#141a33':'#bfe3ff');
+  sun.intensity=night?.25:2.4;sun.color.set(night?0x8aa0ff:0xfff1d6);hemi.intensity=night?.25:.7;
+  mats.glass.emissiveIntensity=night?1.2:0;lampL.intensity=night?22:(mode==='int'?6:0);lampR.intensity=night?22:(mode==='int'?6:0);
+  document.getElementById('bTime').textContent=night?'Night':'Day';}
+document.getElementById('bExt').onclick=()=>setMode('ext');document.getElementById('bInt').onclick=()=>setMode('int');
+document.getElementById('bTime').onclick=()=>{night=!night;applyLight()};
+document.getElementById('spin').onclick=ev=>{const c=S.controls;c.autoRotate=!c.autoRotate;ev.target.classList.toggle('on',c.autoRotate)};
+document.getElementById('shot').onclick=()=>S.shot('house');
+addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();setMode(mode==='ext'?'int':'ext');applyLight()}});
+document.getElementById('bInt').addEventListener('click',applyLight);document.getElementById('bExt').addEventListener('click',applyLight);
+S.onFrame(dt=>{
+  const k=Math.min(1,dt*3);
+  const wantRoof=mode==='int'?8:-.5;roof.position.y+=(wantRoof-roof.position.y)*k;roof.visible=roof.position.y<6;
+  ceil.visible=mode==='ext';front.visible=mode==='ext';
+  extL.forEach(l=>l.on=mode==='ext'?1:0);intL.forEach(l=>l.on=mode==='int'?1:0);
+  if(moving>0){moving-=dt;S.controls.target.lerp(tgt,k);S.camera.position.lerp(camTo,k*.8)}
+});
+applyLight();
+</script>
+</body>
+</html>

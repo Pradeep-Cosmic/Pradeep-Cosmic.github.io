@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RepoPack · Pack a project into one AI-ready file</title>
+<meta name="description" content="Choose a folder, keep out the junk and the secrets, see the token cost, and copy one clean context file for an AI assistant. Everything stays on your computer.">
+<style>
+:root{--bg:#eef4ff;--panel:#fff;--line:#c9d8f2;--ink:#0f1b33;--mut:#4a5e82;--blue:#2f6fed;--blue2:#1d4ed8;--red:#d6343a;--green:#1fa971;--amber:#b7791f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:18px 14px 40px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--blue)}
+h1{font:400 clamp(26px,4vw,38px)/1.1 Georgia,serif;margin:8px 0 4px}
+header p{margin:0;color:var(--mut);max-width:66ch;font-size:13px}
+a.back{color:var(--mut);text-decoration:none;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;margin-top:14px;align-items:start}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.card+.card{margin-top:12px}
+h2{margin:0 0 8px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+#drop{border:2px dashed var(--line);border-radius:12px;padding:18px 12px;text-align:center;background:#f8faff;transition:.15s}
+#drop.over{border-color:var(--blue);background:#e8f0ff}
+#drop b{display:block;font:400 18px Georgia,serif;margin-bottom:4px}
+#drop small{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn:hover,.btn:focus-visible{border-color:var(--blue);outline:none}
+.btn.pri{background:var(--blue);color:#fff;border-color:var(--blue2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}
+label.opt{display:flex;gap:6px;align-items:center;font-size:13px}
+label.opt input{accent-color:var(--blue)}
+select,textarea{font:500 13px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
+textarea{width:100%;resize:vertical}
+#tree{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fbfdff;font:500 12.5px ui-monospace,Consolas,monospace}
+#tree .r{display:flex;gap:6px;align-items:center;padding:3px 8px;border-bottom:1px solid #eef3fc;white-space:nowrap}
+#tree .r:hover{background:#f0f5ff}
+#tree .r .n{flex:1;overflow:hidden;text-overflow:ellipsis}
+#tree .r .t{color:var(--mut);font-size:11.5px}
+#tree .r.d{font-weight:700;cursor:pointer}
+#tree .r input{accent-color:var(--blue)}
+#tree .tw{width:14px;color:var(--mut);display:inline-block;text-align:center}
+.empty{padding:16px;color:var(--mut);text-align:center}
+.meter{height:16px;border-radius:99px;background:#e3ecfb;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}
+.meter.over i{background:var(--red)}.meter.warn i{background:#f59e0b}
+.big{font:700 22px ui-monospace,Consolas,monospace}
+.sub{color:var(--mut);font-size:12.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:#f1f5fd;border:1px solid var(--line);border-radius:99px;padding:2px 9px;font:600 11.5px ui-monospace,Consolas,monospace;color:var(--mut)}
+.warn{border:1px solid #f2b8ba;background:#fff1f1;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}
+.warn.ok{border-color:#b6e6d0;background:#effaf5}
+.warn ul{margin:6px 0 0;padding-left:18px;font:500 12px ui-monospace,Consolas,monospace;max-height:110px;overflow:auto}
+#out{height:340px;font-size:12px;white-space:pre;overflow:auto}
+.msg{min-height:20px;font:600 12px ui-monospace,Consolas,monospace;color:var(--mut);margin-top:8px}
+.foot{font-size:12px;color:var(--mut);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="eyebrow">Tool · Developer</div><h1>RepoPack</h1><p>Pick a project folder and get one clean file to paste into an AI assistant. It leaves out the junk (dependencies, builds, images, lock files), keeps secrets out, and shows what it will cost in tokens before you paste. Nothing is uploaded; it all happens in this page.</p></div>
+  <a class="back" href="/work/software/">Portfolio</a>
+</header>
+<div class="grid">
+  <div>
+    <div class="card">
+      <h2>1 · Choose a project</h2>
+      <div id="drop" tabindex="0" role="button" aria-label="Drop a project folder here"><b>Drop a folder here</b><small>or use the buttons below. Folders you choose are read in the browser only.</small></div>
+      <div class="row">
+        <label class="btn pri" for="pick" tabindex="0" id="pickL">Choose folder</label><input id="pick" type="file" webkitdirectory multiple>
+        <button class="btn" id="sample">Try a sample project</button>
+        <button class="btn" id="clear">Clear</button>
+      </div>
+      <div class="sub" id="stat" style="margin-top:8px">No project loaded yet.</div>
+      <div class="chips" id="skips"></div>
+    </div>
+    <div class="card">
+      <h2>2 · Pick the files</h2>
+      <div class="row" style="margin:0 0 8px"><button class="btn" id="all">Select all</button><button class="btn" id="none">Select none</button><button class="btn" id="trim">Trim to fit budget</button></div>
+      <div id="tree" role="tree" aria-label="Project files"><div class="empty">Files appear here once you load a project.</div></div>
+      <details style="margin-top:10px"><summary class="sub" style="cursor:pointer">More rules to leave files out</summary>
+        <p class="sub" style="margin:6px 0">One pattern per line, like a .gitignore (<code>*.log</code>, <code>docs/</code>, <code>src/legacy/*.js</code>). The project's own .gitignore is used automatically. Rules starting with <code>!</code> are not supported.</p>
+        <textarea id="extra" rows="3" placeholder="*.test.js&#10;docs/"></textarea>
+        <div class="row"><label class="opt">Skip files over <select id="maxkb"><option value="50">50 KB</option><option value="200" selected>200 KB</option><option value="1000">1 MB</option></select></label></div>
+      </details>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>3 · Check the budget</h2>
+      <div class="row" style="margin:0 0 8px;justify-content:space-between"><div><span class="big" id="tok">0</span> <span class="sub">tokens (estimate)</span></div>
+        <label class="opt">Model window <select id="lim"><option value="32000">32k</option><option value="128000" selected>128k</option><option value="200000">200k</option><option value="1000000">1M</option></select></label></div>
+      <div class="meter" id="meter"><i id="bar"></i></div>
+      <div class="sub" id="budTxt" style="margin-top:6px">Load a project to see the cost.</div>
+      <div id="secrets"></div>
+    </div>
+    <div class="card">
+      <h2>4 · Copy the result</h2>
+      <div class="row" style="margin:0 0 8px">
+        <label class="opt">Format <select id="fmt"><option value="md">Markdown</option><option value="xml">XML tags</option><option value="txt">Plain text</option></select></label>
+        <label class="opt"><input type="checkbox" id="optTree" checked> Folder map</label>
+        <label class="opt"><input type="checkbox" id="optSlim"> Trim blank lines</label>
+        <label class="opt"><input type="checkbox" id="optRedact" checked> Hide secrets</label>
+      </div>
+      <textarea id="out" readonly spellcheck="false" aria-label="Packed output" placeholder="The packed file appears here."></textarea>
+      <div class="row"><button class="btn pri" id="copy">Copy to clipboard</button><button class="btn" id="dl">Download file</button></div>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </div>
+</div>
+<p class="foot">Token counts use about four characters per token, so they are a close guide and not an exact figure for any one model. The secret scan looks for common key and token shapes; it is a safety net, so still read what you paste.</p>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const SKIP_DIRS=new Set(['node_modules','.git','.svn','.hg','dist','build','out','.next','.nuxt','.cache','__pycache__','.venv','venv','coverage','vendor','target','.idea','.vscode','.gradle','Pods','.turbo','.parcel-cache']);
+const LOCK=/(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|composer\.lock|Gemfile\.lock|poetry\.lock|Cargo\.lock|bun\.lockb)$/;
+const BIN=/\.(png|jpe?g|gif|webp|ico|bmp|tiff?|pdf|zip|gz|tgz|7z|rar|exe|dll|so|dylib|bin|woff2?|ttf|otf|eot|mp[34]|mov|avi|wav|ogg|webm|class|jar|pyc|o|a|psd|ai|sqlite|db|docx?|xlsx?|pptx?)$/i;
+const ENVF=/(^|\/)\.env(\..+)?$/,ENV_OK=/\.(example|sample|template)$/;
+const GEN=/\.(min\.js|min\.css|map)$/i;
+const LANG={js:'javascript',mjs:'javascript',cjs:'javascript',ts:'typescript',tsx:'tsx',jsx:'jsx',json:'json',html:'html',css:'css',scss:'scss',py:'python',rb:'ruby',go:'go',rs:'rust',java:'java',kt:'kotlin',c:'c',h:'c',cpp:'cpp',cs:'csharp',php:'php',sh:'bash',ps1:'powershell',bat:'bat',md:'markdown',yml:'yaml',yaml:'yaml',toml:'toml',sql:'sql',svelte:'svelte',vue:'vue',xml:'xml',svg:'xml'};
+const SECRETS=[
+ {n:'AWS access key',re:/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g,g:0},
+ {n:'GitHub token',re:/\bgh[pousr]_[A-Za-z0-9]{36,}\b/g,g:0},
+ {n:'Slack token',re:/\bxox[abprs]-[A-Za-z0-9-]{10,}\b/g,g:0},
+ {n:'Google API key',re:/\bAIza[0-9A-Za-z_-]{35}\b/g,g:0},
+ {n:'Stripe live key',re:/\b[sr]k_live_[0-9a-zA-Z]{16,}\b/g,g:0},
+ {n:'Private key block',re:/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,g:0},
+ {n:'JSON web token',re:/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,g:0},
+ {n:'Password or key assignment',re:/\b(?:api[_-]?key|secret|token|passwd|password|auth)[\w-]*\s*[:=]\s*["']([^"'\s]{8,})["']/gi,g:1,skip:/^(x+|\*+|your[-_ ]|<|\$\{|\{\{|changeme|example|placeholder|process\.env)/i}
+];
+let proj={name:'project',entries:[],skippedDir:0},cache=new Map(),lastOut='',findings=[],collapsed=new Set(),busy=0;
+const est=s=>Math.ceil(s.length/4);
+const fmtN=n=>n.toLocaleString('en-US');
+
+// ---- ignore rules ----
+function globRe(g){return g.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*\*/g,'\u0000').replace(/\*/g,'[^/]*').replace(/\?/g,'[^/]').replace(/\u0000/g,'.*')}
+function parseRules(text){
+  const out=[];for(let l of text.split(/\r?\n/)){l=l.trim();if(!l||l[0]==='#'||l[0]==='!')continue;
+    const dirOnly=l.endsWith('/');if(dirOnly)l=l.slice(0,-1);const anch=l[0]==='/';if(anch)l=l.slice(1);const slash=l.includes('/');
+    try{out.push({re:new RegExp('^'+globRe(l)+'$'),dirOnly,anch:anch||slash})}catch(e){}}
+  return out}
+function ruleHit(path,rules){
+  const seg=path.split('/');
+  for(const r of rules){
+    if(!r.anch){for(let i=0;i<seg.length;i++){if(r.dirOnly&&i===seg.length-1)continue;if(r.re.test(seg[i]))return true}}
+    else{for(let i=1;i<=seg.length;i++){if(r.dirOnly&&i===seg.length)continue;if(r.re.test(seg.slice(0,i).join('/')))return true}}}
+  return false}
+function classify(e,rules,maxB){
+  const p=e.path;
+  if(LOCK.test(p))return 'lock file';
+  if(BIN.test(p))return 'binary';
+  if(ENVF.test(p)&&!ENV_OK.test(p))return 'secrets file';
+  if(GEN.test(p))return 'generated';
+  if(ruleHit(p,rules))return 'ignore rule';
+  if(e.size>maxB)return 'too large';
+  if(e.bin)return 'binary';
+  if(e.text!=null&&e.text.length===0)return 'empty';
+  return null}
+
+// ---- loading ----
+function relPath(f){const w=f.webkitRelativePath||f.name;const i=w.indexOf('/');return i>=0?w.slice(i+1):w}
+function rootName(f){const w=f.webkitRelativePath||'';const i=w.indexOf('/');return i>0?w.slice(0,i):null}
+function addEntry(path,size,file){
+  if(path.split('/').some(s=>SKIP_DIRS.has(s))){proj.skippedDir++;return}
+  proj.entries.push({path,size,file,text:null,bin:false,reason:null,sel:false,userSel:undefined,tok:0})}
+async function load(entriesIn,name){
+  proj={name:name||'project',entries:[],skippedDir:0};cache.clear();collapsed.clear();
+  for(const e of entriesIn)addEntry(e.path,e.size,e.file);
+  proj.entries.sort((a,b)=>a.path.localeCompare(b.path));
+  await refresh();
+}
+async function fromFileList(list){
+  const arr=[...list];if(!arr.length)return;
+  const root=rootName(arr[0]);
+  await load(arr.map(f=>({path:relPath(f),size:f.size,file:f})),root);
+}
+async function walk(entry,prefix,acc){
+  if(entry.isFile){await new Promise(r=>entry.file(f=>{acc.push({path:prefix+entry.name,size:f.size,file:f});r()},r));return}
+  if(entry.isDirectory){
+    if(SKIP_DIRS.has(entry.name)){proj._skipCount=(proj._skipCount||0)+1;return}
+    const rd=entry.createReader();let batch;
+    do{batch=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const c of batch)await walk(c,prefix+entry.name+'/',acc)}while(batch.length)}}
+async function fromDrop(items){
+  const ents=[...items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);if(!ents.length)return;
+  const acc=[];let name='project';
+  if(ents.length===1&&ents[0].isDirectory){name=ents[0].name;const rd=ents[0].createReader();let b;do{b=await new Promise(r=>rd.readEntries(r,()=>r([])));for(const c of b)await walk(c,'',acc)}while(b.length)}
+  else{for(const e of ents)await walk(e,'',acc)}
+  await load(acc,name);
+}
+async function readText(e){
+  if(e.text!=null)return e.text;
+  try{const t=await e.file.text();e.text=t;if(t.slice(0,4000).includes('\u0000')){e.bin=true;e.text=''}}catch(x){e.bin=true;e.text=''}
+  return e.text}
+async function refresh(){
+  const my=++busy;
+  const gi=proj.entries.find(e=>e.path==='.gitignore');let giText='';if(gi&&gi.size<100000)giText=await readText(gi);
+  const rules=parseRules(giText+'\n'+$('#extra').value);const maxB=+$('#maxkb').value*1024;
+  for(const e of proj.entries){
+    e.reason=classify(e,rules,maxB);
+    if(!e.reason&&e.text==null){await readText(e);e.reason=classify(e,rules,maxB)}
+    e.tok=e.text?est(e.text):0;
+    e.sel=!e.reason&&(e.userSel!==undefined?e.userSel:true)}
+  if(my!==busy)return;
+  render()}
+
+// ---- tree ----
+function buildTree(){
+  const root={dirs:new Map(),files:[]};
+  for(const e of proj.entries){if(e.reason)continue;const seg=e.path.split('/');let n=root;for(let i=0;i<seg.length-1;i++){if(!n.dirs.has(seg[i]))n.dirs.set(seg[i],{dirs:new Map(),files:[],name:seg[i]});n=n.dirs.get(seg[i])}n.files.push(e)}
+  return root}
+function folderStats(n){let tok=0,sel=0,tot=0;for(const f of n.files){tot++;if(f.sel){sel++;tok+=f.tok}}for(const d of n.dirs.values()){const s=folderStats(d);tok+=s.tok;sel+=s.sel;tot+=s.tot}return {tok,sel,tot}}
+function rowsHtml(n,path,depth,out){
+  for(const [name,d] of [...n.dirs].sort((a,b)=>a[0].localeCompare(b[0]))){
+    const p=path+name+'/',s=folderStats(d),open=!collapsed.has(p);
+    out.push(`<div class="r d" data-dir="${esc(p)}" style="padding-left:${8+depth*16}px" role="treeitem"><span class="tw">${open?'▾':'▸'}</span><input type="checkbox" data-dsel="${esc(p)}" ${s.sel===s.tot?'checked':''} aria-label="Select folder ${esc(name)}"><span class="n">${esc(name)}/</span><span class="t">${fmtN(s.tok)}</span></div>`);
+    if(open)rowsHtml(d,p,depth+1,out)}
+  for(const f of n.files.sort((a,b)=>a.path.localeCompare(b.path))){
+    const nm=f.path.split('/').pop();
+    out.push(`<div class="r" style="padding-left:${8+depth*16+14}px" role="treeitem"><input type="checkbox" data-f="${esc(f.path)}" ${f.sel?'checked':''} aria-label="Select ${esc(f.path)}"><span class="n" title="${esc(f.path)}">${esc(nm)}</span><span class="t">${fmtN(f.tok)}</span></div>`)}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(){
+  const tree=buildTree(),rows=[];rowsHtml(tree,'',0,rows);
+  $('#tree').innerHTML=rows.length?rows.join(''):'<div class="empty">'+(proj.entries.length?'Every file was left out by the rules.':'Files appear here once you load a project.')+'</div>';
+  // dir checkboxes: indeterminate state
+  for(const cb of $('#tree').querySelectorAll('[data-dsel]')){const p=cb.dataset.dsel;const fs=proj.entries.filter(e=>!e.reason&&e.path.startsWith(p));const n=fs.filter(e=>e.sel).length;cb.indeterminate=n>0&&n<fs.length}
+  // skip summary
+  const counts={};for(const e of proj.entries)if(e.reason)counts[e.reason]=(counts[e.reason]||0)+1;
+  if(proj.skippedDir)counts['dependency or build folders']=proj.skippedDir;
+  $('#skips').innerHTML=Object.entries(counts).map(([k,v])=>`<span class="chip">${fmtN(v)} ${esc(k)}</span>`).join('');
+  const used=proj.entries.filter(e=>!e.reason).length;
+  $('#stat').textContent=proj.entries.length||proj.skippedDir?`${esc2(proj.name)}: ${fmtN(used)} usable files of ${fmtN(proj.entries.length+proj.skippedDir)} found.`:'No project loaded yet.';
+  output()}
+const esc2=s=>s;
+function toggleFile(path,v){const e=proj.entries.find(x=>x.path===path);if(e){e.userSel=v;e.sel=v}}
+$('#tree').addEventListener('click',ev=>{
+  const t=ev.target;
+  if(t.dataset&&t.dataset.f!==undefined){toggleFile(t.dataset.f,t.checked);render();return}
+  if(t.dataset&&t.dataset.dsel!==undefined){const p=t.dataset.dsel;for(const e of proj.entries)if(!e.reason&&e.path.startsWith(p)){e.userSel=t.checked;e.sel=t.checked}render();return}
+  const d=t.closest&&t.closest('[data-dir]');if(d){const p=d.dataset.dir;collapsed.has(p)?collapsed.delete(p):collapsed.add(p);render()}});
+$('#all').onclick=()=>{for(const e of proj.entries)if(!e.reason){e.userSel=true;e.sel=true}render()};
+$('#none').onclick=()=>{for(const e of proj.entries)if(!e.reason){e.userSel=false;e.sel=false}render()};
+$('#trim').onclick=()=>{
+  const lim=+$('#lim').value;let guard=0;let n=0;
+  while(est(lastOut)>lim&&guard++<5000){const c=proj.entries.filter(e=>e.sel).sort((a,b)=>b.tok-a.tok)[0];if(!c)break;c.userSel=false;c.sel=false;n++;buildOut()}
+  render();msg(n?`Left out the ${n} largest file${n>1?'s':''} to fit ${fmtN(lim)} tokens.`:'Already within the budget.')};
+
+// ---- secrets ----
+function scan(text){
+  const hits=[];for(const s of SECRETS){s.re.lastIndex=0;let m;while((m=s.re.exec(text))){const val=m[s.g];if(s.skip&&s.skip.test(val)){if(m[0].length===0)s.re.lastIndex++;continue}
+    const line=text.slice(0,m.index).split('\n').length;hits.push({type:s.n,line,val,idx:m.index+(s.g?m[0].indexOf(val):0)});if(m[0].length===0)s.re.lastIndex++}}
+  return hits}
+function redact(text){let t=text;for(const s of SECRETS){t=t.replace(s.re,(m,...a)=>{const val=s.g?a[s.g-1]:m;if(s.skip&&s.skip.test(val))return m;return s.g?m.replace(val,`[REDACTED ${s.n}]`):`[REDACTED ${s.n}]`})}return t}
+
+// ---- output ----
+function fenceFor(t){let n=3;const m=t.match(/`+/g);if(m)n=Math.max(3,...m.map(x=>x.length+1));return '`'.repeat(n)}
+function treeText(files){
+  const lines=[];const seen=new Set();
+  for(const f of files){const seg=f.path.split('/');let acc='';for(let i=0;i<seg.length-1;i++){acc+=seg[i]+'/';if(!seen.has(acc)){seen.add(acc);lines.push('  '.repeat(i)+seg[i]+'/')}}lines.push('  '.repeat(seg.length-1)+seg[seg.length-1])}
+  return lines.join('\n')}
+function buildOut(){
+  const files=proj.entries.filter(e=>e.sel).sort((a,b)=>a.path.localeCompare(b.path));
+  findings=[];for(const f of files){for(const h of scan(f.text))findings.push({path:f.path,...h})}
+  if(!files.length){lastOut='';return lastOut}
+  const fmt=$('#fmt').value,withTree=$('#optTree').checked,slim=$('#optSlim').checked,red=$('#optRedact').checked;
+  const body=f=>{let t=f.text;if(red)t=redact(t);if(slim)t=t.replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n');return t.replace(/\s+$/,'')};
+  let o='';
+  if(fmt==='md'){
+    o=`# ${proj.name}\n\n${files.length} file${files.length>1?'s':''}, packed with RepoPack.\n\n`;
+    if(withTree)o+='## Folder map\n\n```\n'+treeText(files)+'\n```\n\n';
+    o+='## Files\n\n';
+    for(const f of files){const t=body(f),fe=fenceFor(t),ext=f.path.split('.').pop().toLowerCase();o+=`### ${f.path}\n\n${fe}${LANG[ext]||''}\n${t}\n${fe}\n\n`}}
+  else if(fmt==='xml'){
+    o=`<repository name="${esc(proj.name)}" files="${files.length}">\n`;
+    if(withTree)o+='<folder_map>\n'+treeText(files)+'\n</folder_map>\n';
+    for(const f of files)o+=`<file path="${esc(f.path)}">\n<![CDATA[\n${body(f).replace(/\]\]>/g,']]]]><![CDATA[>')}\n]]>\n</file>\n`;
+    o+='</repository>\n'}
+  else{
+    o=`${proj.name} (${files.length} files)\n\n`;
+    if(withTree)o+='FOLDER MAP\n'+treeText(files)+'\n\n';
+    for(const f of files)o+=`===== ${f.path} =====\n${body(f)}\n\n`}
+  lastOut=o;return o}
+function output(){
+  const o=buildOut();
+  $('#out').value=o.length>300000?o.slice(0,300000)+`\n\n... (preview cut here. Copy and Download include the full ${fmtN(o.length)} characters.)`:o;
+  const tk=est(o),lim=+$('#lim').value,pct=tk/lim;
+  $('#tok').textContent=fmtN(tk);const m=$('#meter');m.className='meter'+(pct>1?' over':pct>.8?' warn':'');$('#bar').style.width=Math.min(100,pct*100)+'%';
+  const nSel=proj.entries.filter(e=>e.sel).length;
+  $('#budTxt').textContent=!nSel?(proj.entries.length?'No files selected.':'Load a project to see the cost.'):pct>1?`Over the window by ${fmtN(tk-lim)} tokens. Untick some files or press Trim to fit budget.`:`${Math.round(pct*100)}% of a ${fmtN(lim)} token window, ${fmtN(nSel)} file${nSel>1?'s':''}.`;
+  const sd=$('#secrets');
+  if(!nSel)sd.innerHTML='';
+  else if(findings.length){const red=$('#optRedact').checked;sd.innerHTML=`<div class="warn"><b>${findings.length} possible secret${findings.length>1?'s':''} found.</b> ${red?'They are hidden in the output below.':'Hide secrets is off, so they are in the output.'}<ul>${findings.slice(0,30).map(f=>`<li>${esc(f.path)}:${f.line} · ${esc(f.type)}</li>`).join('')}</ul></div>`}
+  else sd.innerHTML='<div class="warn ok">No secrets found in the selected files.</div>';
+  $('#copy').disabled=$('#dl').disabled=!lastOut}
+for(const id of ['fmt','optTree','optSlim','optRedact','lim'])$('#'+id).addEventListener('change',output);
+$('#extra').addEventListener('input',()=>{clearTimeout(refresh._t);refresh._t=setTimeout(refresh,250)});
+$('#maxkb').addEventListener('change',refresh);
+
+// ---- actions ----
+function msg(t,bad){const m=$('#msg');m.textContent=t;m.style.color=bad?'var(--red)':'var(--mut)'}
+$('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(lastOut);msg(`Copied ${fmtN(est(lastOut))} tokens to the clipboard.`)}
+  catch(e){const t=$('#out');t.value=lastOut;t.select();try{document.execCommand('copy');msg('Copied to the clipboard.')}catch(_){msg('Your browser blocked copying. Select the text and press Ctrl+C.',1)}}};
+$('#dl').onclick=()=>{const ext={md:'md',xml:'xml',txt:'txt'}[$('#fmt').value];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lastOut],{type:'text/plain'}));a.download=`${proj.name.replace(/[^\w.-]+/g,'_')}-packed.${ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);msg('Saved '+a.download+'.')};
+$('#clear').onclick=()=>{proj={name:'project',entries:[],skippedDir:0};cache.clear();$('#extra').value='';render();msg('')};
+$('#pick').onchange=async e=>{await fromFileList(e.target.files);e.target.value=''};
+$('#pickL').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#pick').click()}};
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.items)fromDrop(e.dataTransfer.items)});
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#pick').click()}});
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());
+
+// ---- sample project (works with no folder at all) ----
+const V=(path,text)=>({path,size:text.length,file:{text:()=>Promise.resolve(text)}});
+const SAMPLE=[
+ V('README.md','# Pocket Tracker\n\nA small web app that shows where an RC car is on a map.\n\n## Run\n\n    npm install\n    npm start\n'),
+ V('package.json','{\n  "name": "pocket-tracker",\n  "version": "1.0.0",\n  "scripts": { "start": "node server.js" },\n  "dependencies": { "express": "^4.19.0" }\n}\n'),
+ V('package-lock.json','{"lockfileVersion":3,"packages":{"":{}}}'.repeat(40)),
+ V('.gitignore','node_modules/\n*.log\ntmp/\n.env\n'),
+ V('.env','PORT=3000\nMAPS_API_KEY=AIzaSyA1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q\n'),
+ V('server.js',"const express=require('express');\nconst app=express();\nconst AWS_KEY='AKIAIOSFODNN7EXAMPLE';\n\napp.use(express.static('public'));\napp.get('/api/position',(req,res)=>res.json({lat:20.0,lon:78.0,speed:12}));\napp.listen(process.env.PORT||3000);\n"),
+ V('src/map.js',"export function project(lat,lon,origin){\n  const k=111320;\n  return {x:(lon-origin.lon)*k*Math.cos(origin.lat*Math.PI/180),y:(origin.lat-lat)*k};\n}\n\n\n\nexport function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}\n"),
+ V('src/alerts.js',"const config={password:'hunter2hunter2',token:'your-token-here'};\nexport function leftFence(p,fence){return Math.hypot(p.x-fence.x,p.y-fence.y)>fence.r}\n"),
+ V('public/index.html','<!doctype html><title>Pocket Tracker</title><canvas id="map"></canvas><script type="module" src="/src/map.js"><\/script>\n'),
+ V('public/logo.png','\u0089PNG binary-ish'),
+ V('debug.log','started\nerror: no fix\n'),
+ V('tmp/scratch.txt','scratch'),
+ V('node_modules/express/index.js','module.exports={}'),
+ V('docs/notes.md','# Notes\n\nIdeas for next week.\n')
+];
+$('#sample').onclick=()=>{$('#extra').value='';load(SAMPLE,'pocket-tracker')};
+
+render();
+window.__RP={get proj(){return proj},get entries(){return proj.entries},get out(){return lastOut},get findings(){return findings},load,refresh,fromFileList,scan,redact,est,parseRules,ruleHit,buildOut,output,SAMPLE};
+})();
+</script>
+</body>
+</html>
