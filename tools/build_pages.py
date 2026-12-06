@@ -143,7 +143,9 @@ PROCESS = [
    '/img/case/paramantra/stationery.webp', 'Paramantra stationery set: letterhead, business cards and envelopes', 'Stationery, social and web, all from one system.'),
 ]
 def _pmedia(n, img, alt):
-    return f'<img src="{img}" alt="{alt}" loading="lazy" decoding="async">'
+    tag = f'<img src="{img}" alt="{alt}" loading="lazy" decoding="async">'
+    # the sketch redraws itself (stroke by stroke) from img/process/sketch.svg, see app.js
+    return f'<div class="sk-box">{tag}</div>' if img.endswith('sketch.webp') else tag
 PROCESS_HTML = """<section class="band" id="process"><div class="wrap">
  <div class="sec-head"><h2>How I work</h2><p>Every project starts messy and gets clearer one step at a time. Here is the path, with the Paramantra brand system as the example.</p></div>
  <div class="proc" id="proc">

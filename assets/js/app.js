@@ -187,7 +187,18 @@
   const proc = $('#proc');
   if (proc) {
     const steps = $$('.pr-step'), frames = $$('.pr-frame');
-    const show = i => steps.forEach((s, k) => { const on = k === i; s.classList.toggle('on', on); s.firstElementChild.setAttribute('aria-pressed', on); frames[k].classList.toggle('on', on) });
+    /* the pencil sketch draws itself each time it is shown (static image if motion is reduced) */
+    let skSvg = null;
+    const sketch = box => {
+      if (reduce || !box) return;
+      const play = () => { if (!box.querySelector('svg')) { box.insertAdjacentHTML('beforeend', skSvg); box.querySelector('img').src = '/img/process/sketch-paper.webp' } box.classList.remove('sk-on'); void box.offsetWidth; box.classList.add('sk-on') };
+      if (skSvg) return play();
+      const paper = new Image(); paper.src = '/img/process/sketch-paper.webp';
+      fetch('/img/process/sketch.svg').then(r => r.ok ? r.text() : Promise.reject()).then(t => (paper.decode ? paper.decode().catch(() => {}) : 0).then(() => { skSvg = t; play() })).catch(() => {});
+    };
+    const show = i => { steps.forEach((s, k) => { const on = k === i; s.classList.toggle('on', on); s.firstElementChild.setAttribute('aria-pressed', on); frames[k].classList.toggle('on', on) }); if (frames[i].querySelector('.sk-box') && getComputedStyle(proc.querySelector('.pr-stage')).display !== 'none') sketch(frames[i].querySelector('.sk-box')) };
+    const inl = proc.querySelector('.pr-inline .sk-box');
+    if (inl && 'IntersectionObserver' in window) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && getComputedStyle(inl.parentNode).display !== 'none') { sketch(inl); o.disconnect() } }), { threshold: .4 }).observe(inl);
     steps.forEach((s, i) => { const b = s.firstElementChild; b.addEventListener('click', () => show(i)); b.addEventListener('focus', () => show(i)); if (fine) b.addEventListener('pointerenter', () => show(i)) });
   }
 
