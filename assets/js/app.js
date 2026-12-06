@@ -179,12 +179,20 @@
     requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('open'))); lb.querySelector('.lb-x').focus();
   });
 
+  /* how I work: one stage, five steps */
+  const proc = $('#proc');
+  if (proc) {
+    const steps = $$('.pr-step'), frames = $$('.pr-frame');
+    const show = i => steps.forEach((s, k) => { const on = k === i; s.classList.toggle('on', on); s.firstElementChild.setAttribute('aria-pressed', on); frames[k].classList.toggle('on', on) });
+    steps.forEach((s, i) => { const b = s.firstElementChild; b.addEventListener('click', () => show(i)); b.addEventListener('focus', () => show(i)); if (fine) b.addEventListener('pointerenter', () => show(i)) });
+  }
+
   /* scroll progress and reveal */
   const prog = $('#prog'), rootEl = document.documentElement;
   const aura = document.createElement('div'); aura.className = 'aura'; aura.setAttribute('aria-hidden', 'true'); aura.innerHTML = '<i></i><i></i><i></i><i></i>'; document.body.prepend(aura);
   let spRaf = 0; const setSp = () => { spRaf = 0; const h = rootEl.scrollHeight - innerHeight, v = h > 0 ? (scrollY / h).toFixed(4) : 0; prog.style.setProperty('--sp', v); aura.style.setProperty('--sp', v) };
   addEventListener('scroll', () => { if (!spRaf) spRaf = requestAnimationFrame(setSp) }, { passive: true }); setSp();
-  $$('.sec-head,.traj>div:first-child,.tl li,.row,.foot,.ba,.next,.tools,.others,.sig,.swatch').forEach(el => el.classList.add('rv'));
+  $$('.sec-head,.traj>div:first-child,.tl li,.proc,.pr-more,.row,.foot,.ba,.next,.tools,.others,.sig,.swatch').forEach(el => el.classList.add('rv'));
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' });
     $$('.rv').forEach((el, i) => { if (el.classList.contains('card')) el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el) });
