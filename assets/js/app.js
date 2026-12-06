@@ -57,15 +57,56 @@
     const href = p.case || (p.c ? `/work/${p.c}/` : gal ? gal[0] : '#');
     const im = (src, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="${cls ? '' : esc(p.t)}" loading="lazy" decoding="async"${p.pos ? ` style="object-position:${p.pos}"` : ''}>`;
     const alt = gal && gal.length > 1 && gal[1] !== p.img && !gal[1].includes('-cover') ? gal[1] : '';
-    const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') : ART[p.a]();
+    const isVid = p.case && p.case.endsWith('.mp4');
+    const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') + (isVid ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '') : ART[p.a]();
     return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''}${p.grp ? ` data-grp="${esc(p.grp)}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
   };
 
   /* home page */
   if (page === 'home') {
-    const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
+    const plates = [0, 1, 2, 3, 4, 5].map(i => `<i class="pl" style="--i:${i}"></i>`).join('');
+    const tileHTML = c => { const n = (c.projects || []).length; return `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div><div class="mech" aria-hidden="true">${plates}<div class="bot"><span class="bk">${n ? n + (n > 1 ? ' projects' : ' project') : 'In progress'}</span><b>${esc(c.t)}</b><span>${esc(c.s)}</span><em>Open <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></div></div></div></a>` };
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });
+    /* flying cards: the strip glides and banks, steered by the pointer; swipe on touch */
+    const drift = $('.drift'), track = $('#track');
+    if (drift && track && !reduce) {
+      drift.classList.add('fly');
+      const BASE = -34;
+      let x = 0, v = BASE, target = BASE, half = 1, last = 0, over = false, onTile = false, drag = null, moved = 0, pfx = 0, pfy = 0, fRaf = 0, bank = '', live = true, running = false;
+      const measure = () => { half = (track.scrollWidth + 22) / 2 };
+      const tins = $$('#track .tile-in'), faces = (k, val) => tins.forEach(t => t.style.setProperty(k, val));
+      measure(); addEventListener('resize', measure);
+      drift.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch') return;
+        const r = drift.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * 2 - 1, fy = (e.clientY - r.top) / r.height * 2 - 1;
+        over = true; target = -fx * 300; pfx = fx; pfy = fy;
+        if (!fRaf) fRaf = requestAnimationFrame(() => { fRaf = 0; faces('--fx', pfx.toFixed(2)); faces('--fy', pfy.toFixed(2)) });
+      });
+      drift.addEventListener('pointerleave', () => { over = false; target = BASE; pfx = pfy = 0; faces('--fx', 0); faces('--fy', 0) });
+      track.addEventListener('pointerover', e => { onTile = !!e.target.closest('.tile') });
+      track.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.tile')) onTile = false });
+      drift.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; drag = { x: e.clientX, t: performance.now() }; moved = 0 });
+      addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, now = performance.now(); x += dx; moved += Math.abs(dx); v = dx / Math.max(1, now - drag.t) * 1000; drag = { x: e.clientX, t: now } }, { passive: true });
+      addEventListener('pointerup', () => { if (drag) { drag = null; target = BASE } });
+      addEventListener('pointercancel', () => { drag = null; target = BASE });
+      track.addEventListener('click', e => { if (moved > 8) { e.preventDefault(); moved = 0 } }, true);
+      const tick = now => {
+        const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+        if (!drag) { const goal = onTile ? target * .06 : target; v += (goal - v) * Math.min(1, dt * 3.2); x += v * dt }
+        if (x <= -half) x += half; if (x > 0) x -= half;
+        track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+        /* --bank restyles every tile, so only touch it when it really changes */
+        const b = (Math.round(Math.max(-1, Math.min(1, v / 300)) * 50) / 50).toFixed(2);
+        if (b !== bank) { bank = b; faces('--bank', b) }
+        if (live && !document.hidden) requestAnimationFrame(tick); else { running = false; last = 0 }
+      };
+      const start = () => { if (!running && live && !document.hidden) { running = true; requestAnimationFrame(tick) } };
+      /* rest the strip while it is scrolled out of view or the tab is hidden */
+      if ('IntersectionObserver' in window) new IntersectionObserver(es => { live = es[0].isIntersecting; drift.classList.toggle('off', !live); start() }).observe(drift);
+      document.addEventListener('visibilitychange', start);
+      start();
+    }
     $('#marq').innerHTML = [0, 1].map(() => CATS.map(c => `<span>${esc(c.t)}</span>`).join('')).join('');
     $('#grid').innerHTML = D.featured.map(card).join('');
     $('#tools').innerHTML = D.tools.map(g => `<div class="tgroup"><h4>${esc(g.g)}</h4><div>${g.items.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`).join('');
@@ -133,7 +174,7 @@
   /* scroll progress and reveal */
   const prog = $('#prog'), rootEl = document.documentElement;
   const aura = document.createElement('div'); aura.className = 'aura'; aura.setAttribute('aria-hidden', 'true'); aura.innerHTML = '<i></i><i></i><i></i><i></i>'; document.body.prepend(aura);
-  let spRaf = 0; const setSp = () => { spRaf = 0; const h = rootEl.scrollHeight - innerHeight, v = h > 0 ? (scrollY / h).toFixed(4) : 0; prog.style.setProperty('--sp', v); rootEl.style.setProperty('--sp', v) };
+  let spRaf = 0; const setSp = () => { spRaf = 0; const h = rootEl.scrollHeight - innerHeight, v = h > 0 ? (scrollY / h).toFixed(4) : 0; prog.style.setProperty('--sp', v); aura.style.setProperty('--sp', v) };
   addEventListener('scroll', () => { if (!spRaf) spRaf = requestAnimationFrame(setSp) }, { passive: true }); setSp();
   $$('.sec-head,.traj>div:first-child,.tl li,.row,.foot,.ba,.next,.tools,.others,.sig,.swatch').forEach(el => el.classList.add('rv'));
   if (!reduce && 'IntersectionObserver' in window) {
@@ -145,17 +186,20 @@
   /* pointer effects */
   if (fine && !reduce) {
     const hero = $('.hero');
-    if (hero) hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); hero.style.setProperty('--mx', (e.clientX - r.left) + 'px'); hero.style.setProperty('--my', (e.clientY - r.top) + 'px') });
+    let hRaf = 0, hx = 0, hy = 0;
+    /* the hero glow only shows outside the blend theme; update it at most once a frame */
+    if (hero) hero.addEventListener('pointermove', e => { if (R.classList.contains('blend')) return; const r = hero.getBoundingClientRect(); hx = e.clientX - r.left; hy = e.clientY - r.top; if (!hRaf) hRaf = requestAnimationFrame(() => { hRaf = 0; hero.style.setProperty('--mx', hx + 'px'); hero.style.setProperty('--my', hy + 'px') }) });
     $$('.card').forEach(c => { c.addEventListener('pointermove', e => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; c.style.setProperty('--ry', ((x - .5) * 6).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-(y - .5) * 5).toFixed(2) + 'deg'); c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%') }); c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg') }) });
-    $$('.tile').forEach(t => { const tin = t.firstElementChild; t.addEventListener('pointermove', e => { const b = t.getBoundingClientRect(); tin.style.setProperty('--ry', (((e.clientX - b.left) / b.width - .5) * 16).toFixed(2) + 'deg'); tin.style.setProperty('--rx', (-((e.clientY - b.top) / b.height - .5) * 14).toFixed(2) + 'deg') }); t.addEventListener('pointerleave', () => { tin.style.setProperty('--rx', '0deg'); tin.style.setProperty('--ry', '0deg') }) });
+    $$('.tile').forEach(t => { const tin = t.firstElementChild; t.addEventListener('pointermove', e => { const b = t.getBoundingClientRect(); tin.style.setProperty('--ry', (((e.clientX - b.left) / b.width - .5) * 22).toFixed(2) + 'deg'); tin.style.setProperty('--rx', (-((e.clientY - b.top) / b.height - .5) * 18).toFixed(2) + 'deg') }); t.addEventListener('pointerleave', () => { tin.style.setProperty('--rx', '0deg'); tin.style.setProperty('--ry', '0deg') }) });
     const dock = $('#dock'), dis = $$('#dock .di');
     dock.addEventListener('pointermove', e => dis.forEach(el => { const r = el.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); el.style.transform = `scale(${(1 + .32 * Math.max(0, 1 - d / 110)).toFixed(3)})` }));
     dock.addEventListener('pointerleave', () => dis.forEach(el => el.style.transform = ''));
     $$('.mag').forEach(m => { m.addEventListener('pointermove', e => { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)` }); m.addEventListener('pointerleave', () => m.style.transform = '') });
 
     const cur = $('#cur'), trail = $('#trail'); let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, tx = x, ty = y; R.classList.add('curs');
+    let curRaf = 0;
     addEventListener('pointermove', e => {
-      x = e.clientX; y = e.clientY; cur.classList.add('on'); trail.style.opacity = .7;
+      x = e.clientX; y = e.clientY; cur.classList.add('on'); trail.style.opacity = .7; if (!curRaf) curRaf = requestAnimationFrame(loop);
       const t = e.target.closest('[data-cursor],.card,.tile,.pop.menu a,.others a,.dock,.kbtn,.btn,.ghost,.mail,.back,.next,.crumbs a,input,button');
       let c = 'dot';
       if (t) { if (t.matches('.card')) c = 'view'; else if (t.matches('.tile,.pop.menu a,.next,.others a')) c = 'open'; else if (t.matches('[data-cursor]')) c = t.dataset.cursor === 'ring' ? 'dot' : t.dataset.cursor; else if (t.matches('a,button,.btn,.kbtn,.ghost,.mail,.back,.crumbs a,.dock')) c = 'hand'; }
@@ -164,7 +208,8 @@
       cur.dataset.c = c;
     });
     document.addEventListener('pointerleave', () => { cur.classList.remove('on'); trail.style.opacity = 0 });
-    const loop = () => { cx += (x - cx) * .28; cy += (y - cy) * .28; tx += (x - tx) * .1; ty += (y - ty) * .1; cur.style.transform = `translate(${cx}px,${cy}px)`; trail.style.transform = `translate(${tx}px,${ty}px)`; requestAnimationFrame(loop) }; loop();
+    /* follow the pointer, then sleep once the cursor and trail have caught up */
+    const loop = () => { cx += (x - cx) * .28; cy += (y - cy) * .28; tx += (x - tx) * .1; ty += (y - ty) * .1; cur.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`; trail.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`; curRaf = Math.abs(x - tx) + Math.abs(y - ty) > .3 ? requestAnimationFrame(loop) : 0 };
   }
 
   /* Cmd+K palette */

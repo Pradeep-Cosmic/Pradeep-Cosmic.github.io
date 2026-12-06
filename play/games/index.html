@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Heist Trilogy · Three browser games</title>
+<style>
+:root{--bg:#fff4d6;--ink:#1b1b2f;--hard:5px 5px 0 #1b1b2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 15px/1.5 "Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:48px 18px}
+.eyebrow{font:800 11px/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+h1{font:900 clamp(38px,8vw,58px)/1.02 "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:12px 0 8px;color:#ff4b4b;text-shadow:4px 4px 0 var(--ink)}
+h1::after{content:"";display:block;width:72px;height:7px;margin-top:16px;background:var(--ink);border-radius:4px}
+.lede{max-width:48ch;margin:16px 0 30px}
+a.card{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:18px 20px;margin-bottom:16px;border:4px solid var(--ink);border-radius:18px;color:inherit;text-decoration:none;box-shadow:var(--hard);transition:transform .12s,box-shadow .12s}
+a.card:hover,a.card:focus-visible{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink);outline:none}
+a.card:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.c4{background:#a8f0c0}.c1{background:#ffd23f}.c2{background:#8fd3ff}.c3{background:#ff9ad5}
+.n{display:grid;place-items:center;width:64px;height:64px;border:4px solid var(--ink);border-radius:50%;background:#fff;font:900 13px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.06em;text-align:center;line-height:1.1}
+.kind{font:900 11px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+h2{font:900 26px "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:0 0 2px}
+p{margin:6px 0 0;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow"><a href="/work/game/" style="color:inherit">Portfolio</a> · Three acts · One heist</div>
+  <h1>The Heist Trilogy</h1>
+  <p class="lede">Three short games: a code to break, a safe to open, a building to leave unseen. Plus a bonus: a gadget to put back together. Each plays in under ten minutes, on a phone or a laptop.</p>
+
+  <a class="card c1" href="cipher.html"><span class="n">ACT<br>I</span><div><div class="kind">Deduction</div><h2>Cipher</h2><p>Break a four-symbol key in eight attempts. A new daily puzzle, or unlimited random ones.</p></div></a>
+  <a class="card c2" href="vault.html"><span class="n">ACT<br>II</span><div><div class="kind">Feel and timing</div><h2>Vault</h2><p>Crack the combination by sensing resistance in the dial. Turn slowly, in the right direction.</p></div></a>
+  <a class="card c3" href="nightshift.html"><span class="n">ACT<br>III</span><div><div class="kind">Stealth</div><h2>Nightshift</h2><p>Take the drive and reach the exit across three floors. Guards see in cones; walls block their view.</p></div></a>
+  <a class="card c4" href="reassemble.html"><span class="n">BONUS</span><div><div class="kind">Repair puzzle</div><h2>Reassemble</h2><p>Someone left a gadget in pieces. Put it back together in the right order, and bin the spare screw.</p></div></a>
+</main>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC GPS Tracker · Exploded view</title>
+<link rel="stylesheet" href="common.css">
+<style>:root{--bg:#dce8f8;--panel:#ffffffe0;--line:#b9cbe8;--tx:#0f1b33;--mut:#4a5e82;--g:linear-gradient(90deg,#1d4ed8,#60a5fa)}.sl input{accent-color:#2563eb}.btn{background:#fff}.btn:hover,.btn:focus-visible{border-color:#2f6fed}.btn.pri{color:#fff;background:#2563eb}.btn.on{background:#dbe8ff;border-color:#2f6fed}.label{background:#ffffffe6}.label:hover,.label.sel{border-color:#2563eb}.info small{color:#2563eb}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div class="labels" id="labels"></div>
+<div class="hud">
+  <div class="eyebrow">3D · Hardware</div>
+  <h1>RC GPS tracker</h1>
+  <p>The device taken apart. Drag to orbit, scroll to zoom, click a part for details.</p>
+</div>
+<div class="top-right"><a class="back" href="index.html">All scenes</a><button class="btn" id="shot">Save PNG</button></div>
+<div class="info" id="info" hidden><small id="iK"></small><b id="iT"></b><span id="iD"></span></div>
+<div class="panel">
+  <button class="btn pri" id="toggle">Explode</button>
+  <label class="sl">Explode <input type="range" id="amt" min="0" max="100" value="0"></label>
+  <button class="btn on" id="spin">Auto-rotate</button>
+</div>
+<div class="tip">Space: explode or assemble · 1-6: pick a part · Esc: clear</div>
+
+<script type="module">
+import {THREE,stage,Labels,slab,canvasTex} from './common.js';
+const S=stage({bg:'#dce8f8',pos:[6.2,4.4,8],target:[0,2.1,0],autoRotate:.6,minD:4,maxD:18,exposure:1.05});
+const {scene}=S;
+
+// ---------- lights & floor ----------
+const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(5,9,6);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:25});key.shadow.bias=-.0004;
+scene.add(key);
+const rim=new THREE.PointLight(0x3b82f6,40,20);rim.position.set(-5,3,-4);scene.add(rim);
+const rim2=new THREE.PointLight(0x93c5fd,26,20);rim2.position.set(5,2,-5);scene.add(rim2);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0xf5f9ff,roughness:.5,metalness:.05}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.24,96),new THREE.MeshBasicMaterial({color:0x2f6fed,transparent:true,opacity:.7}));
+ring.rotation.x=-Math.PI/2;ring.position.y=.001;scene.add(ring);
+
+// ---------- materials ----------
+const M={
+  case:new THREE.MeshStandardMaterial({color:0xf4f7fc,roughness:.38,metalness:.05}),
+  caseIn:new THREE.MeshStandardMaterial({color:0xcfdcf0,roughness:.7,metalness:.05}),
+  metal:new THREE.MeshStandardMaterial({color:0xc4c8d6,roughness:.28,metalness:1}),
+  gold:new THREE.MeshStandardMaterial({color:0xdfe7f5,roughness:.3,metalness:1}),
+  black:new THREE.MeshStandardMaterial({color:0x08090c,roughness:.5,metalness:.1}),
+  teal:new THREE.MeshStandardMaterial({color:0x2563eb,roughness:.5,metalness:.2}),
+  ceramic:new THREE.MeshStandardMaterial({color:0xe6eefb,roughness:.45,metalness:.05}),
+  led:new THREE.MeshStandardMaterial({color:0x3b9bff,emissive:0x3b9bff,emissiveIntensity:2.2,roughness:.3}),
+  tan:new THREE.MeshStandardMaterial({color:0x7f9bd0,roughness:.45,metalness:.5}),
+  red:new THREE.MeshStandardMaterial({color:0xc2303a,roughness:.5}),
+  wire:new THREE.MeshStandardMaterial({color:0x111111,roughness:.6})
+};
+const mesh=(g,m,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;return o};
+const box=(w,h,d,m,x,y,z)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z);
+const cyl=(r,h,m,x,y,z,seg=20)=>mesh(new THREE.CylinderGeometry(r,r,h,seg),m,x,y,z);
+
+// ---------- parts ----------
+const parts=[];
+function part(name,sub,desc,baseY,dy,build){
+  const g=new THREE.Group();build(g);g.position.y=baseY;scene.add(g);
+  const p={name,sub,desc,baseY,dy,g};parts.push(p);g.traverse(o=>{if(o.isMesh)o.userData.part=p});return p;
+}
+const W=3.4,D=2.1;
+
+// 1. Base case
+part('Base case','Part 1 · Enclosure','Injection-moulded shell with a recessed tray that holds the battery. Four screw bosses at the corners. Designed to be printed or moulded in graphite ABS.',0,0,g=>{
+  g.add(mesh(slab(W,D,.08,.25),M.case,0,.04,0));
+  const wall=mesh(slab(W,D,.5-.08,.25,{hole:{w:W-.3,d:D-.3,r:.15}}),M.case);wall.position.y=.08+(.5-.08)/2;g.add(wall);
+  for(const sx of[-1,1])for(const sz of[-1,1]){g.add(cyl(.13,.34,M.case,sx*(W/2-.26),.25,sz*(D/2-.26)))}
+  g.add(box(.5,.18,.04,M.caseIn,W/2-.12,.28,0));   // USB-C cut-out shadow
+});
+// 2. Battery
+part('Battery','Part 2 · Power','Single-cell lithium-polymer pouch, 3.7 V. Sits flat under the board so the whole tracker stays slim.',0,.95,g=>{
+  const tex=canvasTex(512,256,(c,w,h)=>{c.fillStyle='#2f6fed';c.fillRect(0,0,w,h);c.fillStyle='#e8f0ff';c.fillRect(0,0,w,12);c.fillStyle='#fff';c.font='700 38px ui-monospace,Consolas,monospace';c.fillText('Li-Po 3.7V',28,100);c.font='500 28px ui-monospace,Consolas,monospace';c.fillText('2000 mAh  7.4 Wh',28,150);c.fillStyle='#ffffffaa';c.font='20px ui-monospace,Consolas,monospace';c.fillText('DO NOT PIERCE',28,215)});
+  const mats=[M.metal,M.metal,new THREE.MeshStandardMaterial({map:tex,roughness:.4,metalness:.15}),M.metal,M.metal,M.metal];
+  g.add(mesh(new THREE.BoxGeometry(2.4,.22,1.25),mats,0,.19,0));
+  g.add(cyl(.018,.7,M.red,-1.55,.19,-.2,8)).children.at(-1).rotation.z=Math.PI/2;
+  g.add(cyl(.018,.7,M.wire,-1.55,.19,.05,8)).children.at(-1).rotation.z=Math.PI/2;
+  g.add(box(.18,.1,.3,M.black,-1.9,.19,-.07));
+});
+// 3. Main board
+part('Main board','Part 3 · Electronics','Four-layer PCB with the microcontroller, motion sensor, charging circuit and USB-C port. Gold pads along the edge are the programming header.',0,1.85,g=>{
+  const trace=canvasTex(1024,576,(c,w,h)=>{c.fillStyle='#1d4ed8';c.fillRect(0,0,w,h);c.strokeStyle='#cfe0ff';c.lineWidth=3;c.lineCap='round';
+    let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+    for(let i=0;i<46;i++){let x=r()*w,y=r()*h;c.beginPath();c.moveTo(x,y);for(let k=0;k<4;k++){if(k%2)x+=(r()-.5)*260;else y+=(r()-.5)*180;c.lineTo(x,y)}c.stroke()}
+    c.fillStyle='#e8f0ff';for(let i=0;i<10;i++)c.fillRect(70+i*26,30,14,34);
+    c.fillStyle='#ffffff55';c.font='20px ui-monospace,Consolas,monospace';c.fillText('RC-GPS REV B',w-230,h-30)});
+  const pcbMats=[M.caseIn,M.caseIn,new THREE.MeshStandardMaterial({map:trace,roughness:.45,metalness:.2}),M.caseIn,M.caseIn,M.caseIn];
+  g.add(mesh(new THREE.BoxGeometry(3,.07,1.7),pcbMats,0,.355,0));
+  g.add(box(.55,.09,.55,M.black,-.75,.435,.35));                 // MCU
+  g.add(box(.3,.07,.3,M.black,.45,.425,-.45));                   // IMU
+  g.add(box(.5,.16,.34,M.metal,1.35,.45,0));                     // USB-C
+  g.add(box(.9,.1,.28,M.black,-.55,.44,-.5));                    // flash / radio
+  for(let i=0;i<6;i++)g.add(cyl(.065,.12,M.tan,-1.2+i*.2,.44,-.05+(i%2)*.12,14));
+  for(let i=0;i<5;i++)g.add(box(.12,.05,.07,M.gold,.2+i*.16,.405,.62));
+  g.add(box(.3,.18,.3,M.caseIn,-1.25,.46,.5));                   // header
+});
+// 4. GPS module
+part('GPS module','Part 4 · Navigation','GNSS receiver with a ceramic patch antenna on top. It needs a clear view of the sky, which is why it sits directly under the lid.',0,2.7,g=>{
+  g.add(box(1.05,.06,1.05,M.teal,0,.42,0));
+  g.add(box(.62,.06,.62,M.metal,-.1,.48,.1));
+  g.add(box(.86,.05,.86,M.ceramic,0,.495,0));
+  g.add(box(.78,.012,.78,M.gold,0,.525,0));
+  g.add(box(.12,.05,.12,M.black,.5,.455,-.5));
+});
+// 5. Lid
+part('Lid','Part 5 · Enclosure','Flat top cover with a status LED and a printed gradient stripe. The ceramic antenna sits right below, so the lid has no metal in this area.',0,3.65,g=>{
+  g.add(mesh(slab(W,D,.1,.25,{bevel:.012}),M.case,0,.55,0));
+  const art=canvasTex(1024,640,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#2f6fed';c.fillRect(70,h-150,w-140,16);c.fillStyle='#0f2a66';c.font='400 64px Georgia,serif';c.fillText('RC GPS',70,h-190);c.fillStyle='#4a6aa8';c.font='600 22px ui-monospace,Consolas,monospace';c.fillText('LIVE LOCATION TRACKER',72,h-100)});
+  const dec=new THREE.Mesh(new THREE.PlaneGeometry(W-.5,(W-.5)*.625),new THREE.MeshStandardMaterial({map:art,transparent:true,roughness:.5}));
+  dec.rotation.x=-Math.PI/2;dec.position.set(0,.6015,0);g.add(dec);
+  g.add(cyl(.07,.03,M.led,1.2,.615,-.75,24));
+  const glow=new THREE.PointLight(0x3b9bff,1.2,2);glow.position.set(1.2,.8,-.75);g.add(glow);
+});
+// 6. Screws
+part('Screws ×4','Part 6 · Hardware','M2 pan-head screws that hold the lid to the base. They thread into the four corner bosses.',0,4.5,g=>{
+  for(const sx of[-1,1])for(const sz of[-1,1]){
+    const s=new THREE.Group();s.add(cyl(.1,.06,M.metal,0,.63,0,24));s.add(cyl(.045,.4,M.metal,0,.4,0,12));
+    s.add(box(.12,.012,.02,M.black,0,.662,0));s.position.set(sx*(W/2-.26),0,sz*(D/2-.26));g.add(s);
+  }
+});
+
+// ---------- explode animation ----------
+let target=0,e=0;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function apply(){for(const p of parts)p.g.position.y=p.baseY+p.dy*ease(e)}
+S.onFrame(dt=>{
+  const prev=e;e+=(target-e)*Math.min(1,dt*3.2);if(Math.abs(target-e)<.001)e=target;
+  if(e!==prev){apply();$amt.value=Math.round(e*100);$toggle.textContent=target>.5?'Assemble':'Explode'}
+  ring.material.opacity=.35+.25*Math.sin(performance.now()/900);
+  labels.items.forEach(it=>it.on=Math.min(1,Math.max(0,(e-.35)/.3)));
+});
+apply();
+
+// ---------- labels & selection ----------
+const labels=new Labels(S,document.getElementById('labels'));
+const anchors=parts.map(p=>{const a=new THREE.Object3D();a.position.set(W/2+.3,.35,0);p.g.add(a);return a});
+let sel=null;
+function select(p){
+  sel=p;
+  parts.forEach(q=>{q.g.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m.emissive&&m!==M.led){m.emissive.setHex(q===p?0x2a5bd7:0x000000);m.emissiveIntensity=q===p?1:m.emissiveIntensity}})}})});
+  labels.items.forEach((it,i)=>it.el.classList.toggle('sel',parts[i]===p));
+  const info=document.getElementById('info');
+  if(!p){info.hidden=true;return}
+  info.hidden=false;document.getElementById('iK').textContent=p.sub;document.getElementById('iT').textContent=p.name;document.getElementById('iD').textContent=p.desc;
+  if(target<.5)target=1;
+}
+parts.forEach((p,i)=>labels.add(anchors[i],`${i+1}  ${p.name}`,()=>select(sel===p?null:p)));
+
+// click to pick in the scene
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+const cvs=S.renderer.domElement;
+cvs.addEventListener('pointerdown',ev=>down={x:ev.clientX,y:ev.clientY});
+cvs.addEventListener('pointerup',ev=>{
+  if(!down||Math.hypot(ev.clientX-down.x,ev.clientY-down.y)>5)return;
+  const r=cvs.getBoundingClientRect();pt.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(pt,S.camera);
+  const hit=ray.intersectObjects(parts.map(p=>p.g),true).find(h=>h.object.userData.part);
+  select(hit?hit.object.userData.part:null);
+});
+
+// ---------- controls ----------
+const $toggle=document.getElementById('toggle'),$amt=document.getElementById('amt');
+$toggle.onclick=()=>{target=target>.5?0:1};
+$amt.oninput=()=>{target=e=$amt.value/100;apply();$toggle.textContent=target>.5?'Assemble':'Explode'};
+document.getElementById('spin').onclick=ev=>{const c=S.controls;c.autoRotate=!c.autoRotate;ev.target.classList.toggle('on',c.autoRotate)};
+document.getElementById('shot').onclick=()=>S.shot('rc-gps-exploded');
+addEventListener('keydown',ev=>{
+  if(ev.key===' '){ev.preventDefault();target=target>.5?0:1}
+  else if(ev.key==='Escape')select(null);
+  else if(ev.key>='1'&&ev.key<='6'){const p=parts[+ev.key-1];select(sel===p?null:p)}
+});
+// open already exploded after a beat so the first impression is the "wow"
+setTimeout(()=>{if(e===0&&target===0)target=1},900);
+</script>
+</body>
+</html>

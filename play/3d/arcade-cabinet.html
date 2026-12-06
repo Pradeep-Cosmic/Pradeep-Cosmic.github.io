@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Arcade Cabinet · 3D</title>
+<link rel="stylesheet" href="common.css">
+<style>:root{--bg:#8fd3ff;--panel:#fff4d6;--line:#1b1b2f;--tx:#1b1b2f;--mut:#2f4a6b;--g:#ffd23f}.btn{background:#fff;border:2px solid #1b1b2f;box-shadow:2px 2px 0 #1b1b2f}.btn.pri{background:#ff4b4b;color:#fff}.btn.on{background:#3ddc84}.btn:hover,.btn:focus-visible{border-color:#1b1b2f;background:#ffd23f}.back{border:2px solid #1b1b2f;background:#fff;color:#1b1b2f}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div class="hud">
+  <div class="eyebrow">3D · Game design</div>
+  <h1>Pulse arcade cabinet</h1>
+  <p>A tiny cartoon-style cabinet. Insert a coin, then use the arrow keys and Z / X (or click the buttons) to hit the beat.</p>
+</div>
+<div class="top-right"><a class="back" href="index.html">All scenes</a><button class="btn" id="shot">Save PNG</button></div>
+<div class="panel">
+  <button class="btn pri" id="coin">Insert coin</button>
+  <button class="btn" id="view3">Front view</button>
+  <button class="btn" id="view34">Three-quarter</button>
+  <label class="btn" for="img" style="cursor:pointer">Use my screenshot</label><input type="file" id="img" accept="image/*" hidden>
+  <button class="btn on" id="spin">Auto-rotate</button>
+</div>
+<div class="tip">Arrows: joystick · Z, X: buttons · Enter: coin</div>
+
+<script type="module">
+import {THREE,stage,canvasTex} from './common.js';
+const S=stage({bg:'#8fd3ff',pos:[4.6,3.2,6],target:[0,1.25,0],autoRotate:.5,minD:3,maxD:14,exposure:1.1,fov:36});
+const {scene}=S;
+
+// ---------- lights, floor ----------
+const key=new THREE.DirectionalLight(0xffffff,1.0);key.position.set(4,8,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});key.shadow.bias=-.0004;scene.add(key);
+const l1=new THREE.PointLight(0xffffff,4,14);l1.position.set(-3.5,2,2);scene.add(l1);
+const l2=new THREE.PointLight(0xffd23f,3,14);l2.position.set(3.5,1.2,-2);scene.add(l2);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(8,64),new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.7,metalness:0}));
+floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const glowRing=new THREE.Mesh(new THREE.RingGeometry(2.3,2.34,96),new THREE.MeshBasicMaterial({color:0x1b1b2f,transparent:true,opacity:.7}));
+glowRing.rotation.x=-Math.PI/2;glowRing.position.y=.002;scene.add(glowRing);
+
+// ---------- cabinet body (side profile extruded across the width) ----------
+const prof=[[-.8,0],[.95,0],[.95,.85],[1.2,.9],[1.2,1.02],[.75,1.12],[.62,2.0],[.72,2.5],[-.8,2.5]];
+const shape=new THREE.Shape();prof.forEach(([z,y],i)=>i?shape.lineTo(z,y):shape.moveTo(z,y));shape.closePath();
+const WIDTH=1.6;
+const body=new THREE.ExtrudeGeometry(shape,{depth:WIDTH-.08,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:3});
+body.translate(0,0,-(WIDTH-.08)/2);
+// side art: caps use world-ish UVs (x=z-profile, y=height)
+const sideArt=canvasTex(1024,1280,(c,w,h)=>{
+  c.fillStyle='#ff4b4b';c.fillRect(0,0,w,h);
+  const cols=['#ffd23f','#ffffff','#3a86ff','#1b1b2f'];
+  cols.forEach((col,i)=>{c.save();c.translate(0,h*.18+i*70);c.rotate(-.5);c.fillStyle=col;c.globalAlpha=1;c.fillRect(-200,0,w*2,34);c.restore()});
+  c.globalAlpha=.25;c.fillStyle='#fff';for(let i=0;i<9;i++){c.beginPath();c.arc(w*.5,h*.62,60+i*58,0,7);c.lineWidth=2;c.strokeStyle='#fff';c.stroke()}
+  c.globalAlpha=1;
+});
+sideArt.wrapS=sideArt.wrapT=THREE.ClampToEdgeWrapping;
+sideArt.repeat.set(1/2.0,1/2.5);sideArt.offset.set(.8/2.0,0);
+const mBody=new THREE.MeshStandardMaterial({color:0xff4b4b,roughness:.55,metalness:0});
+const mSide=new THREE.MeshStandardMaterial({map:sideArt,roughness:.45,metalness:.2});
+const cab=new THREE.Mesh(body,[mSide,mBody]);
+cab.rotation.y=-Math.PI/2;cab.castShadow=true;cab.receiveShadow=true;scene.add(cab);
+
+// helper: place a plane on a profile segment, aligned to it
+function onSeg(a,b,t,w,h,mat,off=.012){
+  const dz=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dz,dy);
+  const phi=Math.atan2(dz,dy);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
+  m.rotation.x=phi;
+  const nz=dy/L,ny=-dz/L;   // outward normal in (z,y)
+  m.position.set(0,a[1]+dy*t+ny*off,a[0]+dz*t+nz*off);
+  scene.add(m);return m;
+}
+const A=prof[5],B=prof[6],C=prof[6],D=prof[7];
+
+// ---------- screen (live canvas) ----------
+const sc=document.createElement('canvas');sc.width=640;sc.height=420;const g=sc.getContext('2d');
+const screenTex=new THREE.CanvasTexture(sc);screenTex.colorSpace=THREE.SRGBColorSpace;screenTex.anisotropy=8;
+const screenMat=new THREE.MeshStandardMaterial({map:screenTex,emissive:0xffffff,emissiveMap:screenTex,emissiveIntensity:1.0,roughness:1,envMapIntensity:0,color:0x000000});
+const screen=onSeg(A,B,.5,1.32,.7,screenMat,.08);
+// bezel
+const bezel=onSeg(A,B,.5,1.46,.84,new THREE.MeshStandardMaterial({color:0x1b1b2f,roughness:.5}),.065);
+const screenLight=new THREE.PointLight(0xffffff,.4,5);screenLight.position.set(0,1.6,1.3);scene.add(screenLight);
+
+// ---------- marquee ----------
+const marq=canvasTex(1024,320,(c,w,h)=>{
+  const gr='#ff4b4b';
+  c.fillStyle='#ffd23f';c.fillRect(0,0,w,h);
+  c.fillStyle='#1b1b2f';c.fillRect(0,h-22,w,22);c.fillRect(0,0,w,14);
+  c.textAlign='center';c.textBaseline='middle';
+  c.font='900 170px "Arial Black",sans-serif';c.lineWidth=14;c.lineJoin='round';c.strokeStyle='#1b1b2f';c.strokeText('PULSE',w/2,h/2-6);c.fillStyle='#ff4b4b';c.fillText('PULSE',w/2,h/2-6);
+  c.font='600 26px ui-monospace,Consolas,monospace';c.fillStyle='#1b1b2f';c.fillText('HIT  THE  BEAT',w/2,h-58);
+});
+const marqMat=new THREE.MeshStandardMaterial({map:marq,emissive:0xffffff,emissiveMap:marq,emissiveIntensity:.9,roughness:1,envMapIntensity:0,color:0x000000});
+onSeg(C,D,.5,1.42,.44,marqMat,.075);
+
+// ---------- control deck: stick + buttons ----------
+const deckA=prof[4],deckB=prof[5];
+const deckAt=t=>({z:deckA[0]+(deckB[0]-deckA[0])*t,y:deckA[1]+(deckB[1]-deckA[1])*t});
+const deckAng=Math.atan2(deckB[1]-deckA[1],deckA[0]-deckB[0]);  // slight rise toward the screen
+const deck=new THREE.Group();const dp=deckAt(.45);deck.position.set(0,dp.y,dp.z);deck.rotation.x=deckAng;scene.add(deck);
+const metal=new THREE.MeshStandardMaterial({color:0xc4c8d6,roughness:.25,metalness:1});
+const stickPivot=new THREE.Group();stickPivot.position.set(-.38,0,0);deck.add(stickPivot);
+const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.2,12),metal);shaft.position.y=.1;stickPivot.add(shaft);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.075,24,16),new THREE.MeshStandardMaterial({color:0xffd23f,roughness:.4,metalness:0,emissive:0x553300,emissiveIntensity:.6}));
+ball.position.y=.23;ball.castShadow=true;stickPivot.add(ball);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(.1,.11,.025,24),metal);base.position.y=.012;stickPivot.add(base);
+function button(x,color){
+  const grp=new THREE.Group();grp.position.set(x,0,.02);deck.add(grp);
+  const rimM=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.02,24),new THREE.MeshStandardMaterial({color:0x07080b,roughness:.4}));rimM.position.y=.01;grp.add(rimM);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.04,24),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.5,roughness:.25}));cap.position.y=.04;grp.add(cap);
+  return {grp,cap,press:0};
+}
+const b1=button(.1,0x3a86ff),b2=button(.34,0xffd23f);
+// coin slot
+const coinPlate=new THREE.Mesh(new THREE.BoxGeometry(.28,.34,.03),new THREE.MeshStandardMaterial({color:0x1b1b2f,roughness:.5,metalness:0}));coinPlate.position.set(.42,.52,.965);scene.add(coinPlate);
+const coinLed=new THREE.Mesh(new THREE.PlaneGeometry(.1,.016),new THREE.MeshBasicMaterial({color:0xffd23f}));coinLed.position.set(.42,.52,.982);scene.add(coinLed);
+const slot=new THREE.Mesh(new THREE.PlaneGeometry(.1,.008),new THREE.MeshBasicMaterial({color:0x000000}));slot.position.set(.42,.6,.982);scene.add(slot);
+const coinLabel=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#ffd23f';c.font='600 22px ui-monospace,Consolas,monospace';c.textAlign='center';c.fillText('INSERT COIN',w/2,38)});
+const cl=new THREE.Mesh(new THREE.PlaneGeometry(.26,.065),new THREE.MeshBasicMaterial({map:coinLabel,transparent:true}));cl.position.set(.42,.42,.982);scene.add(cl);
+// kick plate gradient strip on the front
+const strip=canvasTex(512,32,(c,w,h)=>{c.fillStyle='#ffd23f';c.fillRect(0,0,w,h)});
+const fs=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.04),new THREE.MeshBasicMaterial({map:strip}));fs.position.set(0,.2,.992);scene.add(fs);
+
+// ---------- game on the screen ----------
+const st={on:false,coin:0,t:0,rings:[],score:0,flash:0,flashT:'',combo:0,own:null,lastBeat:0,bpm:84};
+let userImg=null;
+function drawScreen(dt){
+  const w=sc.width,h=sc.height;st.t+=dt;
+  if(userImg){
+    const k=Math.max(w/userImg.naturalWidth,h/userImg.naturalHeight);g.fillStyle='#000';g.fillRect(0,0,w,h);
+    g.drawImage(userImg,(w-userImg.naturalWidth*k)/2,(h-userImg.naturalHeight*k)/2,userImg.naturalWidth*k,userImg.naturalHeight*k);screenTex.needsUpdate=true;return;
+  }
+  g.fillStyle='#2d2a7a';g.fillRect(0,0,w,h);
+  // scanlines
+  if(!st.on){
+    const blink=Math.floor(st.t*1.6)%2===0;
+    g.textAlign='center';g.fillStyle='#ffd23f';g.font='900 74px "Arial Black",sans-serif';g.fillText('PULSE',w/2,150);
+    g.fillStyle='#cfcdf5';g.font='600 18px ui-monospace,Consolas,monospace';g.fillText('HIT THE BEAT',w/2,185);
+    if(blink){g.fillStyle='#ff9ad5';g.font='700 26px ui-monospace,Consolas,monospace';g.fillText('INSERT COIN',w/2,300)}
+    g.fillStyle='#8f8cd8';g.font='16px ui-monospace,Consolas,monospace';g.fillText('HI-SCORE 048210',w/2,380);
+  }else{
+    const cx=w/2,cy=h/2+14,target=92,beat=60/st.bpm;
+    // background pulse
+    const bp=(st.t%beat)/beat;
+    const bg='#3b38a0';g.fillStyle=bg;g.fillRect(0,0,w,h);
+    // spawn a ring each beat
+    const nb=Math.floor(st.t/beat);if(nb!==st.lastBeat){st.lastBeat=nb;st.rings.push({r:230,auto:true,done:false})}
+    // target ring
+    g.lineWidth=4;g.strokeStyle='#e8e9ee';g.beginPath();g.arc(cx,cy,target,0,7);g.stroke();
+    const cols=['#ffd23f','#ffffff','#3a86ff','#1b1b2f'];
+    st.rings.forEach((r,i)=>{
+      r.r-=dt*(230-target)/(beat*2);
+      g.lineWidth=6;g.strokeStyle=cols[(nb+i)%4];g.globalAlpha=Math.min(1,(260-r.r)/60);g.beginPath();g.arc(cx,cy,Math.max(1,r.r),0,7);g.stroke();g.globalAlpha=1;
+      if(r.auto&&!r.done&&r.r<=target+2){r.done=true;st.score+=100;st.combo++;st.flash=1;st.flashT='PERFECT'}
+    });
+    st.rings=st.rings.filter(r=>r.r>target-30);
+    // flash text
+    if(st.flash>0){g.globalAlpha=st.flash;g.textAlign='center';g.fillStyle='#3ddc84';g.font='700 40px ui-monospace,Consolas,monospace';g.fillText(st.flashT,cx,cy+10-(1-st.flash)*30);g.globalAlpha=1;st.flash=Math.max(0,st.flash-dt*2.2)}
+    // HUD
+    g.textAlign='left';g.fillStyle='#cfcdf5';g.font='600 16px ui-monospace,Consolas,monospace';g.fillText('SCORE',24,34);
+    g.fillStyle='#ffffff';g.font='700 28px ui-monospace,Consolas,monospace';g.fillText(String(st.score).padStart(6,'0'),24,64);
+    g.textAlign='right';g.fillStyle='#cfcdf5';g.font='600 16px ui-monospace,Consolas,monospace';g.fillText('COMBO',w-24,34);g.fillStyle='#ffd23f';g.font='700 28px ui-monospace,Consolas,monospace';g.fillText('x'+st.combo,w-24,64);
+  }
+  // vignette + scanlines
+  g.globalAlpha=.12;g.fillStyle='#000';for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);g.globalAlpha=1;
+  screenTex.needsUpdate=true;
+}
+function hit(label){
+  if(!st.on)return;st.score+=label==='PERFECT'?100:50;st.combo++;st.flash=1;st.flashT=label;
+}
+
+// ---------- input ----------
+const keys={};
+const cvs=S.renderer.domElement;
+addEventListener('keydown',e=>{
+  if(e.key.startsWith('Arrow'))e.preventDefault();
+  if(keys[e.key])return;keys[e.key]=true;
+  if(e.key==='Enter'||e.key.toLowerCase()==='c')insertCoin();
+  if(e.key.toLowerCase()==='z'){b1.press=1;hit('PERFECT')}
+  if(e.key.toLowerCase()==='x'){b2.press=1;hit('GOOD')}
+});
+addEventListener('keyup',e=>{keys[e.key]=false;if(e.key.toLowerCase()==='z')b1.press=0;if(e.key.toLowerCase()==='x')b2.press=0});
+// click the 3D buttons
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+cvs.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)return;
+  const r=cvs.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,S.camera);
+  const h=ray.intersectObjects([b1.grp,b2.grp,coinPlate,screen],true)[0];if(!h)return;
+  if(b1.grp.children.includes(h.object)){b1.press=1;hit('PERFECT');setTimeout(()=>b1.press=0,120)}
+  else if(b2.grp.children.includes(h.object)){b2.press=1;hit('GOOD');setTimeout(()=>b2.press=0,120)}
+  else if(h.object===coinPlate)insertCoin();
+});
+function insertCoin(){if(st.on)return;st.on=true;st.t=0;st.lastBeat=0;st.score=0;st.combo=0;document.getElementById('coin').textContent='Powered on';document.getElementById('coin').disabled=true;coinLed.material.color.set(0x3ddc84)}
+document.getElementById('coin').onclick=insertCoin;
+
+document.getElementById('img').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{userImg=im};im.src=URL.createObjectURL(f);
+};
+const go=(p,t)=>{S.controls.autoRotate=false;document.getElementById('spin').classList.remove('on');tween={from:S.camera.position.clone(),to:new THREE.Vector3(...p),t:0};S.controls.target.set(...t)};
+let tween=null;
+document.getElementById('view3').onclick=()=>go([0,1.7,5.6],[0,1.4,0]);
+document.getElementById('view34').onclick=()=>go([4.6,3.2,6],[0,1.25,0]);
+document.getElementById('spin').onclick=e=>{const c=S.controls;c.autoRotate=!c.autoRotate;e.target.classList.toggle('on',c.autoRotate)};
+document.getElementById('shot').onclick=()=>S.shot('pulse-arcade-cabinet');
+
+// ---------- per-frame ----------
+S.onFrame((dt,t)=>{
+  drawScreen(dt);
+  // joystick leans with arrow keys, eases back
+  const tx=((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*.42,tz=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0))*.42;
+  stickPivot.rotation.z+=(-tx-stickPivot.rotation.z)*Math.min(1,dt*14);
+  stickPivot.rotation.x+=(tz-stickPivot.rotation.x)*Math.min(1,dt*14);
+  for(const b of [b1,b2]){b.cap.position.y+=((b.press?.022:.04)-b.cap.position.y)*Math.min(1,dt*30);b.cap.material.emissiveIntensity=b.press?1.6:.5}
+  screenLight.intensity=st.on?3+Math.sin(t*6)*.6:1.2;
+  glowRing.material.opacity=.4+.25*Math.sin(t*1.5);
+  if(tween){tween.t=Math.min(1,tween.t+dt*1.6);const k=tween.t<.5?2*tween.t*tween.t:1-Math.pow(-2*tween.t+2,2)/2;S.camera.position.lerpVectors(tween.from,tween.to,k);if(tween.t>=1)tween=null}
+});
+</script>
+</body>
+</html>
