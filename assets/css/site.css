@@ -59,7 +59,7 @@ main{padding-bottom:120px}
 .tile-in>svg,.card-art>svg,.art>svg{position:absolute;inset:0;width:100%;height:100%}
 .card-art>img,.art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .row .art>img{object-fit:contain;background:var(--tile)}
-.cap{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid var(--line);font-size:13px;line-height:1.3}
+.cap{position:absolute;left:10px;right:10px;bottom:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);font-size:13px;line-height:1.3}
 .cap b{display:block;font-weight:600;font-size:14px}
 .cap span{color:var(--mute)}
 .marq{overflow:hidden;border-block:1px solid var(--line);padding-block:18px}
@@ -279,13 +279,13 @@ html.curs .panel input{cursor:text}
 
 /* ===== colour all the way down: page aura, section accents, glowing cards ===== */
 :root.blend body{background:transparent}
-.aura{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:light-dark(.55,.42)}
+.aura{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict;opacity:light-dark(.55,.42)}
 :root:not(.blend) .aura{display:none}
-.aura i{position:absolute;border-radius:50%;filter:blur(10px);will-change:transform}
-.aura i:nth-child(1){width:60vmax;height:60vmax;left:-18vmax;top:calc(10vh - var(--sp,0)*30vh);background:radial-gradient(closest-side,rgb(124 58 237/.55),transparent)}
-.aura i:nth-child(2){width:52vmax;height:52vmax;right:-16vmax;top:calc(40vh - var(--sp,0)*50vh);background:radial-gradient(closest-side,rgb(236 72 153/.45),transparent)}
-.aura i:nth-child(3){width:46vmax;height:46vmax;left:calc(20vw + var(--sp,0)*30vw);bottom:-22vmax;background:radial-gradient(closest-side,rgb(249 115 22/.38),transparent)}
-.aura i:nth-child(4){width:40vmax;height:40vmax;right:calc(10vw + var(--sp,0)*25vw);top:-14vmax;background:radial-gradient(closest-side,rgb(6 182 212/.38),transparent)}
+.aura i{position:absolute;border-radius:50%;will-change:transform}
+.aura i:nth-child(1){width:60vmax;height:60vmax;left:-18vmax;top:10vh;translate:0 calc(var(--sp,0)*-30vh);background:radial-gradient(closest-side,rgb(124 58 237/.55),transparent)}
+.aura i:nth-child(2){width:52vmax;height:52vmax;right:-16vmax;top:40vh;translate:0 calc(var(--sp,0)*-50vh);background:radial-gradient(closest-side,rgb(236 72 153/.45),transparent)}
+.aura i:nth-child(3){width:46vmax;height:46vmax;left:20vw;translate:calc(var(--sp,0)*30vw) 0;bottom:-22vmax;background:radial-gradient(closest-side,rgb(249 115 22/.38),transparent)}
+.aura i:nth-child(4){width:40vmax;height:40vmax;right:10vw;translate:calc(var(--sp,0)*-25vw) 0;top:-14vmax;background:radial-gradient(closest-side,rgb(6 182 212/.38),transparent)}
 .aura{filter:hue-rotate(calc(var(--sp,0)*40deg))}
 @media(prefers-reduced-motion:no-preference){.aura i:nth-child(1){animation:drift1 24s ease-in-out infinite}.aura i:nth-child(2){animation:drift2 28s ease-in-out infinite}.aura i:nth-child(3){animation:drift1 32s ease-in-out infinite reverse}.aura i:nth-child(4){animation:drift2 26s ease-in-out infinite reverse}}
 
@@ -297,7 +297,7 @@ html.curs .panel input{cursor:text}
 :root.blend .rv.in h2,:root.blend .rv.in>h2{background-position:100% 0}
 
 /* cards: glass surface, gradient ring and coloured glow on hover */
-.card{position:relative;background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.card{position:relative;background:color-mix(in srgb,var(--surface) 88%,transparent)}
 .card::before{content:"";position:absolute;inset:0;z-index:4;border-radius:inherit;padding:1.5px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .5s var(--ease);pointer-events:none}
 .card:hover::before,.card:focus-visible::before{opacity:1}
 .blend .card[data-g='1']{--gc:#7C3AED}.blend .card[data-g='2']{--gc:#2563EB}.blend .card[data-g='3']{--gc:#F97316}.blend .card[data-g='4']{--gc:#14B8A6}
@@ -382,9 +382,14 @@ html.curs .panel input{cursor:text}
 @media (prefers-reduced-motion:reduce){.loop.in path{animation:none;stroke-dasharray:none}.dial .val{stroke-dashoffset:0}.swatch i{transform:none;opacity:1}}
 
 /* ---------- flying cards + transforming hover (home strip) ---------- */
-.drift.fly{touch-action:pan-y;--fx:0;--fy:0}
-.drift.fly .track{animation:none;will-change:transform;--bank:0}
+/* steering values live on each card face and do not inherit, so a change restyles 20 faces, not every node in the strip */
+@property --fx{syntax:'<number>';inherits:false;initial-value:0}
+@property --fy{syntax:'<number>';inherits:false;initial-value:0}
+@property --bank{syntax:'<number>';inherits:false;initial-value:0}
+.drift.fly{touch-action:pan-y}
+.drift.fly .track{animation:none;will-change:transform}
 .drift.fly .tile{transform-style:preserve-3d;animation:fly 6s ease-in-out infinite;animation-delay:calc(var(--d,0) * -1s)}
+.drift.fly.off .tile{animation-play-state:paused}
 .drift.fly .tile:nth-child(3n+1){--d:1.3;animation-duration:6.6s}
 .drift.fly .tile:nth-child(3n+2){--d:3.1;animation-duration:5.4s}
 .drift.fly .tile:nth-child(3n){--d:4.4;animation-duration:7.2s}
