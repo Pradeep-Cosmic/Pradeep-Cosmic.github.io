@@ -29,7 +29,6 @@ window.PK_DATA = {
         { t: 'Mentor Match', d: 'A friendly, conversion-focused landing page for 1-on-1 online maths tutoring.', a: 'web', g: 4, img: '/img/web/mentor-match-1.webp', gal: ['/img/web/mentor-match-1.webp', '/img/web/mentor-match-2.webp', '/img/web/mentor-match-3.webp'] },
         { t: 'The Nest School', d: 'A UX audit and recommendations for a school enrolment landing page.', a: 'web', g: 1, img: '/img/web/nest-school-1-cover.webp', gal: ['/img/web/nest-school-1.webp'] },
         { t: 'OG Online Game', case: '/case-studies/og-online-game/', d: 'A landing page for a multiplayer gaming community, with a bold illustrated hero of a phone, headset and controller.', a: 'web', g: 1, img: '/img/web/og-1.webp', gal: ['/img/web/og-1.webp', '/img/web/og-2.webp'] },
-        { t: 'RC GPS tracker dashboard', d: 'A live fleet-tracking dashboard built from the ground up: route map, speed and battery stats, and recent trips.', a: 'web', g: 2, img: '/img/web/rcgps-1.webp', gal: ['/img/web/rcgps-1.webp'] },
         { t: 'Nike store concept', d: 'A sneaker store concept for desktop and mobile, with a customise-your-shoe carousel over a burst of colour.', a: 'web', g: 4, img: '/img/web/nike-concept-1.webp', gal: ['/img/web/nike-concept-1.webp', '/img/web/nike-concept-2.webp', '/img/web/nike-concept-3.webp'] },
         { t: 'Athletic brand concept', d: 'A bold sports landing page concept built on strong typography and energy.', a: 'web', g: 3, img: '/img/web/athletic-1.webp', gal: ['/img/web/athletic-1.webp'] }
       ] },
@@ -66,7 +65,6 @@ window.PK_DATA = {
       projects: [
         { t: "The designer's desk", case: '/play/3d/designers-desk.html', d: 'An isometric desk with a brand board on screen, a gadget mid-teardown and a coffee going cold. Day, night and exploded views.', a: 'cube', g: 4, img: '/img/3d/designers-desk-1.webp' },
         { t: 'Paramantra glass logo', case: '/play/3d/paramantra-glass.html', d: 'The Paramantra mark and wordmark extruded in frosted glass, with a band of brand-colour light sweeping behind it.', a: 'cube', g: 1, img: '/img/3d/paramantra-glass-1.webp' },
-        { t: 'RC GPS tracker, exploded', case: '/play/3d/gps-exploded.html', d: 'The tracker I built, taken apart layer by layer with each part labelled, from lid to base.', a: 'cube', g: 2, img: '/img/3d/rcgps-exploded-1.webp' },
         { t: 'Pulse arcade cabinet', case: '/play/3d/arcade-cabinet.html', d: 'A retro cabinet for my Pulse game, with a live screen, joystick and buttons.', a: 'cube', g: 3, img: '/img/3d/arcade-cabinet-1.webp' },
         { t: 'Family house', case: '/play/3d/real-estate.html', d: 'One model, two views: the exterior with garden and roof, and an interior cutaway to walk the rooms.', a: 'cube', g: 2, img: '/img/3d/house-1.webp' },
         { t: 'Isle of Embers', case: '/play/3d/game-map.html', d: 'A game world map: a procedural island with landmarks, plus a flat map view.', a: 'cube', g: 4, img: '/img/3d/isle-of-embers-1.webp' }
