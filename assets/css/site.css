@@ -533,3 +533,17 @@ html.curs .panel input{cursor:text}
 @media(prefers-reduced-motion:reduce){.pr-frame,.pr-step::before,.pr-d{transition:none}}
 /* intro sits under the heading, like About me */
 #process .sec-head{display:block;margin-bottom:32px}#process .sec-head p{margin-top:14px;max-width:56ch;font-size:clamp(17px,1.5vw,19px)}
+/* pencil sketch that draws itself */
+.sk-box{position:relative;width:100%;height:100%}
+.pr-inline .sk-box{height:auto;border-radius:16px;overflow:hidden}
+.pencil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pr-inline .sk-box img{border-radius:16px}
+.pencil .pd{stroke-dasharray:1 1;stroke-dashoffset:1}
+.pencil .pf{opacity:0}
+.pencil .pt{clip-path:inset(-10px 100% -10px -10px)}
+.sk-on .pencil .pd{animation:skDraw .7s cubic-bezier(.45,0,.2,1) forwards;animation-delay:var(--d,0s)}
+.sk-on .pencil .pf{animation:skFade .5s ease forwards;animation-delay:var(--d,0s)}
+.sk-on .pencil .pt{animation:skWrite .8s cubic-bezier(.4,0,.3,1) forwards;animation-delay:var(--d,0s)}
+@keyframes skDraw{to{stroke-dashoffset:0}}
+@keyframes skFade{to{opacity:1}}
+@keyframes skWrite{to{clip-path:inset(-10px -10px -10px -10px)}}
