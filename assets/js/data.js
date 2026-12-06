@@ -44,7 +44,10 @@ window.PK_DATA = {
         { t: 'Pulse', case: '/play/pulse/', d: 'A beat-driven browser game with two modes: Rhythm (tap as rings hit the circle) and Orbit Hop (hop between orbits, dodging satellites). Synthesised music and sound, runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' }
       ] },
     { k: 'video', t: 'Video and motion', s: 'Edits, motion graphics, AI video', a: 'video', g: 3,
-      intro: 'Edits, motion graphics and AI-assisted video.', projects: [] },
+      intro: 'Edits, motion graphics and AI-assisted video.', cover: '/img/video/ews-f1-1.webp',
+      projects: [
+        { t: 'East-West Seed F1 watermelon', case: '/img/video/ews-f1.mp4', d: 'A fitness-themed ad for Red Velvet F1 watermelon seeds, cutting from a workout to the fruit itself.', a: 'video', g: 2, img: '/img/video/ews-f1-1.webp' }
+      ] },
     { k: '3d', t: '3D design', s: 'Product renders and 3D scenes', a: 'cube', g: 4,
       intro: 'Product renders and 3D scenes.', projects: [] },
     { k: 'packaging', t: 'Packaging', s: 'Cartons, cans and pouches', a: 'dieline', g: 3, cover: '/img/packaging/92-coffee-4.webp',
