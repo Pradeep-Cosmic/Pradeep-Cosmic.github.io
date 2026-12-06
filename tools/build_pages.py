@@ -9,6 +9,10 @@ import json, re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 data_js = (ROOT / 'assets/js/data.js').read_text()
+import hashlib
+def ver(rel):  # short content hash, so browsers fetch a changed file instead of a cached one
+    return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
+V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js')}
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
 
 SITE = 'Pradeep | Visual Designer'
@@ -69,7 +73,7 @@ def page(title, desc, body_attrs, main, path):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v={V['css/site.css']}">
 </head>
 <body {body_attrs}>
 <div class="prog" id="prog"></div><div class="trail" id="trail"></div><div class="cur" id="cur"></div>
@@ -77,9 +81,9 @@ def page(title, desc, body_attrs, main, path):
 {TOP}
 {main}
 {DOCK}
-<script src="/assets/js/art.js"></script>
-<script src="/assets/js/data.js"></script>
-<script src="/assets/js/app.js"></script>
+<script src="/assets/js/art.js?v={V['js/art.js']}"></script>
+<script src="/assets/js/data.js?v={V['js/data.js']}"></script>
+<script src="/assets/js/app.js?v={V['js/app.js']}"></script>
 </body>
 </html>
 """
