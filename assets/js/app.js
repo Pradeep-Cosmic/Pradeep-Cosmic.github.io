@@ -58,6 +58,10 @@
   });
   $('#dock').classList.add('labels');
 
+  /* tall or square artwork (posters, phones, carousels) is framed from the top, so headlines are not cropped */
+  const frame = i => { if (i.tagName === 'IMG' && !i.style.objectPosition && i.closest('.card-art,.cs-img') && i.naturalWidth && i.naturalWidth / i.naturalHeight < 1.15) i.style.objectPosition = '50% 0' };
+  document.addEventListener('load', e => frame(e.target), true);
+  addEventListener('load', () => $$('.card-art>img,.cs-img>img').forEach(i => i.complete && frame(i)));
   /* small helpers for page content */
   const card = p => {
     const c = catBy(p.c) || {};
@@ -67,7 +71,7 @@
     const alt = gal && gal.length > 1 && gal[1] !== p.img && !gal[1].includes('-cover') ? gal[1] : '';
     const isVid = p.case && p.case.endsWith('.mp4');
     const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') + (isVid ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '') : ART[p.a]();
-    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''}${p.grp ? ` data-grp="${esc(p.grp)}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
+    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''}${p.grp ? ` data-grp="${esc(p.grp)}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}${isVid ? ' vid' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
   };
 
   /* home page */

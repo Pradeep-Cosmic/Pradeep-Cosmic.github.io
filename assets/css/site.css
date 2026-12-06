@@ -513,3 +513,12 @@ html.curs .panel input{cursor:text}
 @media(prefers-reduced-motion:no-preference){.pr-frame.on .pr-sketch .hexl path{animation:prDraw 1.6s var(--ease) both}.pr-frame.on .pr-sketch .hexl path:nth-child(2){animation-delay:.12s}.pr-frame.on .pr-sketch .hexl path:nth-child(3){animation-delay:.24s}.pr-frame.on .pr-sketch .hexl path:nth-child(4){animation-delay:.36s}.pr-frame.on .pr-sketch .hexl path:nth-child(5){animation-delay:.48s}.pr-frame.on .pr-sketch .hexl path:nth-child(6){animation-delay:.6s}}
 @keyframes prDraw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.pr-frame,.pr-step::before{transition:none}}
+
+/* ---------- aligned project cards: every card in a grid has the same shape ---------- */
+.grid>.card{display:flex;flex-direction:column}
+.grid>.card>.card-meta{flex:1;display:flex;flex-direction:column}
+.card-meta h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;text-overflow:ellipsis}
+.card-meta p{line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;min-height:4.5em}
+/* films keep their own 16:9 frame so titles burnt into the poster are not cut off */
+.card-art.vid{aspect-ratio:16/9}
+.cs b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
