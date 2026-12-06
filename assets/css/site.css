@@ -497,53 +497,38 @@ html.curs .panel input{cursor:text}
 
 /* how I work: five steps beside one stage that swaps on hover, focus or tap */
 .proc{display:grid;gap:28px}
-@media(min-width:900px){.proc{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:56px;align-items:start}}
-.pr-steps{list-style:none;margin:0;padding:0}
-.pr-step{position:relative;border-top:1px solid var(--line)}
+@media(min-width:900px){.proc{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:56px;align-items:stretch}}
+.pr-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.pr-step{position:relative;flex:1 1 auto;border-top:1px solid var(--line)}
 .pr-step:last-child{border-bottom:1px solid var(--line)}
 .pr-step::before{content:"";position:absolute;left:0;top:-1px;height:2px;width:100%;background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
 .pr-step.on::before{transform:scaleX(1)}
-.pr-step button{appearance:none;background:none;border:0;margin:0;font:inherit;color:inherit;text-align:left;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;width:100%;padding:20px 4px;cursor:pointer}
+.pr-step button{appearance:none;background:none;border:0;margin:0;font:inherit;color:inherit;text-align:left;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:baseline;column-gap:12px;width:100%;padding:18px 0;cursor:pointer}
 .pr-step button:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:8px}
-.pr-n{font:500 13px/1.9 var(--mono);color:var(--mute);letter-spacing:.04em}
-.pr-t b{display:block;font-size:clamp(19px,1.8vw,23px);font-weight:600;letter-spacing:-.02em;color:var(--mute);transition:color .4s}
-.pr-t span{display:block;color:var(--mute);font-size:15px;max-width:44ch;opacity:.75;transition:opacity .4s}
-.pr-step.on .pr-t b,.pr-step:hover .pr-t b{color:var(--ink)}
-.pr-step.on .pr-t span{opacity:1}
-.pr-step.on .pr-n{color:var(--a)}
+.pr-n{font:500 14px var(--mono);color:var(--a);letter-spacing:.04em}
+.pr-t b{display:block;font-size:clamp(19px,1.8vw,23px);line-height:1.25;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.pr-d{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease)}
+.pr-d>span{overflow:hidden;color:var(--mute);font-size:15px;max-width:46ch}
+.pr-step.on .pr-d{grid-template-rows:1fr}
+.pr-step.on .pr-d>span{padding-top:6px}
 :root.blend .pr-step.on .pr-n{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pr-stage{position:relative;aspect-ratio:4/3;border-radius:24px;overflow:hidden;background:var(--tile);border:1px solid var(--line);display:none}
-@media(min-width:900px){.pr-stage{display:block;position:sticky;top:96px}}
+.pr-stage{position:relative;aspect-ratio:4/3;align-self:stretch;border-radius:24px;overflow:hidden;background:var(--tile);border:1px solid var(--line);display:none}
+@media(min-width:900px){.pr-stage{display:block}}
 .pr-frame{position:absolute;inset:0;margin:0;opacity:0;transform:scale(1.03);transition:opacity .6s var(--ease),transform .9s var(--ease);pointer-events:none}
 .pr-frame.on{opacity:1;transform:none}
-.pr-frame img,.pr-frame svg{display:block;width:100%;height:100%;object-fit:cover}
+.pr-frame img{display:block;width:100%;height:100%;object-fit:cover}
 .pr-frame figcaption{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-radius:14px;background:rgb(12 12 16/.8);color:#f3f2f7;font-size:14px;line-height:1.4}
-.pr-frame figcaption .pr-n{color:#c4b5fd;flex:none}
-.pr-inline{display:none;margin:0 0 20px 58px}
-.pr-inline img,.pr-inline svg{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--tile)}
-.pr-inline figcaption{color:var(--mute);font-size:13px;margin-top:8px}
-@media(max-width:899px){.pr-inline{display:block}.pr-step button{cursor:default}.pr-t b{color:var(--ink)}.pr-t span{opacity:1}.pr-step::before{transform:scaleX(1)}}
-@media(max-width:560px){.pr-inline{margin-left:0}}
+.pr-frame figcaption .pr-n{color:#c4b5fd;-webkit-text-fill-color:#c4b5fd;background:none;flex:none}
+.pr-inline{display:none;margin:4px 0 24px}
+.pr-inline img{display:block;width:100%;aspect-ratio:4/3;height:auto;object-fit:cover;border-radius:16px;border:1px solid var(--line);background:var(--tile)}
+.pr-inline figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+@media(max-width:899px){
+ .pr-inline{display:block}
+ .pr-step button{grid-template-columns:minmax(0,1fr);row-gap:6px;cursor:default;padding:20px 0 14px}
+ .pr-d{grid-template-rows:1fr}.pr-d>span{padding-top:6px}
+ .pr-step::before{transform:scaleX(1)}
+}
 .pr-more{display:inline-block;margin-top:22px;color:var(--a);font-weight:500;text-decoration:none}
 .pr-more:hover{text-decoration:underline;text-underline-offset:4px}
-/* construction sketch */
-.pr-sketch .gridl path{stroke:var(--line);fill:none}
-.pr-sketch .rough *{fill:none;stroke:var(--mute);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pr-sketch .x path{stroke:#EC4899;stroke-width:2.5;stroke-linecap:round;opacity:.7}
-.pr-sketch .cons *{fill:none;stroke:var(--mute);stroke-opacity:.45;stroke-dasharray:6 6}
-.pr-sketch .hexl path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:0}
-.pr-sketch .ring{fill:none;stroke:#F97316;stroke-width:3;stroke-dasharray:10 7;stroke-linecap:round}
-.pr-sketch .note text{font:500 17px var(--mono);fill:var(--mute)}
-.pr-sketch .note path{fill:none;stroke:var(--mute);stroke-width:1.6}
-@media(prefers-reduced-motion:no-preference){.pr-frame.on .pr-sketch .hexl path{animation:prDraw 1.6s var(--ease) both}.pr-frame.on .pr-sketch .hexl path:nth-child(2){animation-delay:.12s}.pr-frame.on .pr-sketch .hexl path:nth-child(3){animation-delay:.24s}.pr-frame.on .pr-sketch .hexl path:nth-child(4){animation-delay:.36s}.pr-frame.on .pr-sketch .hexl path:nth-child(5){animation-delay:.48s}.pr-frame.on .pr-sketch .hexl path:nth-child(6){animation-delay:.6s}}
-@keyframes prDraw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){.pr-frame,.pr-step::before{transition:none}}
-
-/* ---------- aligned project cards: every card in a grid has the same shape ---------- */
-.grid>.card{display:flex;flex-direction:column}
-.grid>.card>.card-meta{flex:1;display:flex;flex-direction:column}
-.card-meta h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;text-overflow:ellipsis}
-.card-meta p{line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;min-height:4.5em}
-/* films keep their own 16:9 frame so titles burnt into the poster are not cut off */
-.card-art.vid{aspect-ratio:16/9}
-.cs b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.pr-frame,.pr-step::before,.pr-d{transition:none}}
+@media(min-width:900px){#process .sec-head{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:0 56px;align-items:end}#process .sec-head p{max-width:52ch}}
