@@ -19,7 +19,7 @@ window.PK_DATA = {
         { t: 'Land Lords', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing in Indian cities.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp', gal: ['/img/app/land-lords-1.webp', '/img/app/land-lords-2.webp'] },
         { t: 'Let go', d: 'An end-to-end car buying, selling and documentation flow with payments and instant invoices.', a: 'app', g: 3, img: '/img/app/let-go-1.webp', gal: ['/img/app/let-go-1.webp'] },
         { t: 'Link', case: '/case-studies/link/', d: 'A messaging app that connects people across languages, with an infinity-loop mark, an AI assistant and live translation.', a: 'app', g: 1, img: '/img/app/link-1.webp', gal: ['/img/app/link-1.webp', '/img/app/link-2.webp', '/img/brand/link-2.webp', '/img/brand/link-1.webp'] },
-        { t: 'Miro Transit', d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'app', g: 3, img: '/img/brand/miro-2.webp', gal: ['/img/brand/miro-2.webp', '/img/brand/miro-1.webp'] }
+        { t: 'Miro Transit', wip: 1, d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'app', g: 3, img: '/img/brand/miro-2.webp', gal: ['/img/brand/miro-2.webp', '/img/brand/miro-1.webp'] }
       ] },
     { k: 'web', t: 'Web design', s: 'Landing pages and UX audits', a: 'web', g: 4, cover: '/img/web/homeabroad-1.webp',
       intro: 'Landing pages and websites that build trust and drive sign-ups, plus UX audits of existing sites.',
