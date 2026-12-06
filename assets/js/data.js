@@ -18,7 +18,7 @@ window.PK_DATA = {
       projects: [
         { t: 'Land Lords', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing in Indian cities.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp', gal: ['/img/app/land-lords-1.webp', '/img/app/land-lords-2.webp'] },
         { t: 'Let go', d: 'An end-to-end car buying, selling and documentation flow with payments and instant invoices.', a: 'app', g: 3, img: '/img/app/let-go-1.webp', gal: ['/img/app/let-go-1.webp'] },
-        { t: 'Link', case: '/case-studies/link/', d: 'A messaging app that connects people across languages: an infinity-loop mark, then a dark-mode-first app with an AI assistant and live translation.', a: 'app', g: 1, img: '/img/app/link-1.webp', gal: ['/img/app/link-1.webp', '/img/app/link-2.webp', '/img/brand/link-2.webp', '/img/brand/link-1.webp'] },
+        { t: 'Link', case: '/case-studies/link/', d: 'A messaging app that connects people across languages, with an infinity-loop mark, an AI assistant and live translation.', a: 'app', g: 1, img: '/img/app/link-1.webp', gal: ['/img/app/link-1.webp', '/img/app/link-2.webp', '/img/brand/link-2.webp', '/img/brand/link-1.webp'] },
         { t: 'Miro Transit', d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'app', g: 3, img: '/img/brand/miro-2.webp', gal: ['/img/brand/miro-2.webp', '/img/brand/miro-1.webp'] }
       ] },
     { k: 'web', t: 'Web design', s: 'Landing pages and UX audits', a: 'web', g: 4, cover: '/img/web/homeabroad-1.webp',
@@ -36,35 +36,35 @@ window.PK_DATA = {
     { k: 'software', t: 'Software design', s: 'Tools, dashboards and IoT', a: 'signal', g: 2, cover: '/img/software/repopack-1.webp',
       intro: 'Software and hardware I design and build myself, from circuit boards to dashboards and small browser tools you can try right here.',
       projects: [
-        { t: 'RepoPack', case: '/play/tools/repopack/', d: 'Packs a project folder into one AI-ready file: leaves out junk and .env files, hides API keys and shows the token cost. Runs entirely in the browser.', a: 'signal', g: 1, img: '/img/software/repopack-1.webp' },
+        { t: 'RepoPack', case: '/play/tools/repopack/', d: 'Packs a project folder into one AI-ready file: skips junk and .env files, hides API keys, counts tokens. Runs in the browser.', a: 'signal', g: 1, img: '/img/software/repopack-1.webp' },
         { t: 'Gradient Lab', case: '/play/tools/gradient-lab/', d: 'A gradient generator with live card, button and poster previews, brand presets and one-click CSS.', a: 'signal', g: 4, img: '/img/software/gradient-lab-1.webp' },
         { t: 'Mockup Frame', case: '/play/tools/mockup-frame/', d: 'Drop in a screenshot and get a presentation mockup in a phone, laptop or browser frame, ready to download.', a: 'signal', g: 2, img: '/img/software/mockup-frame-1.webp' }
       ] },
     { k: 'game', t: 'Game design', s: 'Game UI, characters and worlds', a: 'game', g: 1, cover: '/img/game/pulse-1.webp',
       intro: 'Game interfaces, characters and worlds, and five games you can play right here in the browser.',
       projects: [
-        { t: 'Overload', case: '/case-studies/overload/', d: 'Survive a workday in three minutes: an arcade roguelite where you clear pings, emails and meetings, pick upgrades and leave with a creative prompt. Case study and playable game.', a: 'game', g: 2, img: '/img/game/overload-1.webp', gal: ['/img/game/overload-1.webp', '/img/game/overload-2.webp', '/img/game/overload-3.webp'] },
-        { t: 'Pulse', case: '/play/pulse/', d: 'A beat-driven browser game with two modes: Rhythm (tap as rings hit the circle) and Orbit Hop (hop between orbits, dodging satellites). Synthesised music and sound, runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
-        { t: 'The Heist Trilogy', case: '/play/games/', d: 'Three short games, one heist: break a code in Cipher, feel for the combination in Vault, slip past guards in Nightshift. Each plays in under ten minutes.', a: 'game', g: 3, img: '/img/game/heist-1.webp', gal: ['/img/game/heist-1.webp', '/img/game/heist-2.webp', '/img/game/heist-3.webp', '/img/game/heist-4.webp'] },
+        { t: 'Overload', case: '/case-studies/overload/', d: 'Survive a workday in three minutes: an arcade roguelite of pings, emails and meetings. Case study and playable game.', a: 'game', g: 2, img: '/img/game/overload-1.webp', gal: ['/img/game/overload-1.webp', '/img/game/overload-2.webp', '/img/game/overload-3.webp'] },
+        { t: 'Pulse', case: '/play/pulse/', d: 'A beat-driven browser game with two modes, Rhythm and Orbit Hop, and synthesised music. Runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
+        { t: 'The Heist Trilogy', case: '/play/games/', d: 'Three short games, one heist: break a code in Cipher, find the combination in Vault, slip past guards in Nightshift.', a: 'game', g: 3, img: '/img/game/heist-1.webp', gal: ['/img/game/heist-1.webp', '/img/game/heist-2.webp', '/img/game/heist-3.webp', '/img/game/heist-4.webp'] },
         { t: 'Reassemble', case: '/play/games/reassemble.html', d: 'A calm repair puzzle: put three gadgets back together on the bench, with less help each time.', a: 'game', g: 4, img: '/img/game/reassemble-1.webp' }
       ] },
     { k: 'video', t: 'Video and motion', s: 'Edits, motion graphics, AI video', a: 'video', g: 3,
       intro: 'Edits, motion graphics and AI-assisted video. Most films here are drawn entirely in code, picture and sound.', cover: '/img/video/ews-f1-1.webp',
       projects: [
         { t: 'East-West Seed F1 watermelon', case: '/img/video/ews-f1.mp4', d: 'A fitness-themed ad for Red Velvet F1 watermelon seeds, cutting from a workout to the fruit itself.', a: 'video', g: 2, img: '/img/video/ews-f1-1.webp' },
-        { t: 'Overload trailer', case: '/img/video/overload-trailer.mp4', d: 'A 30-second game trailer: the clock strikes nine, the inbox attacks, an upgrade is picked, the all-hands meeting is beaten and the shift is survived.', a: 'video', g: 1, img: '/img/video/overload-trailer-1.webp' },
+        { t: 'Overload trailer', case: '/img/video/overload-trailer.mp4', d: 'A 30-second game trailer: the clock strikes nine, the inbox attacks, and the shift is survived.', a: 'video', g: 1, img: '/img/video/overload-trailer-1.webp' },
         { t: '92° Coffee, Heavy mornings', case: '/img/video/92-coffee-ad.mp4', d: 'An AI-assisted concept ad for 92° Coffee: a rainy morning, a slow pour at exactly 92°, and a cup shared with her father.', a: 'video', g: 3, img: '/img/video/92-coffee-ad-1.webp' },
-        { t: 'Crumb & Co. bakery', case: '/img/video/crumb-and-co-ad.mp4', d: 'An AI-assisted concept ad for a fictional neighbourhood bakery, cut like live action from generated photographs, with a soft piano score.', a: 'video', g: 4, img: '/img/video/crumb-and-co-ad-1.webp' },
+        { t: 'Crumb & Co. bakery', case: '/img/video/crumb-and-co-ad.mp4', d: 'An AI-assisted concept ad for a fictional bakery, cut like live action from generated photos, with a soft piano score.', a: 'video', g: 4, img: '/img/video/crumb-and-co-ad-1.webp' },
         { t: 'Heist Trilogy teaser', case: '/img/video/heist-teaser.mp4', d: 'A 30-second game teaser: three acts, seven seconds each in its own colours, then the three games come together.', a: 'video', g: 3, img: '/img/video/heist-teaser-1.webp' },
         { t: "Designer's desk, day to night", case: '/img/video/designers-desk.mp4', d: 'One working day at the desk in thirty seconds, from 8 AM sun to city lights, then the gadget comes apart in labelled layers.', a: 'video', g: 4, img: '/img/video/designers-desk-1.webp' },
         { t: 'RepoPack explainer', case: '/img/video/repopack-explainer.mp4', d: 'A four-step product explainer: junk out, secrets hidden, tokens counted, one clean file copied.', a: 'video', g: 1, img: '/img/video/repopack-explainer-1.webp' },
-        { t: 'Gradient Lab and Mockup Frame promo', case: '/img/video/tools-promo.mp4', d: 'Two small tools, each shown doing its one job, cut to a synthesised beat.', a: 'video', g: 2, img: '/img/video/tools-promo-1.webp' },
-        { t: 'Leadline concept ad', case: '/img/video/leadline.mp4', d: 'A concept ad for a fictional SEO and CRM product in clean 2D motion: a search brings a visitor in and the CRM keeps every lead in order.', a: 'video', g: 3, img: '/img/video/leadline-1.webp' }
+        { t: 'Gradient Lab + Mockup Frame', case: '/img/video/tools-promo.mp4', d: 'Two small tools, each shown doing its one job, cut to a synthesised beat.', a: 'video', g: 2, img: '/img/video/tools-promo-1.webp' },
+        { t: 'Leadline concept ad', case: '/img/video/leadline.mp4', d: 'A concept ad for a fictional SEO and CRM product in clean 2D motion: a search brings a visitor in, the CRM keeps every lead.', a: 'video', g: 3, img: '/img/video/leadline-1.webp' }
       ] },
     { k: '3d', t: '3D design', s: 'Product renders and 3D scenes', a: 'cube', g: 4,
       intro: 'Interactive 3D scenes built in Three.js. Open any of them to orbit, zoom and play with the lights.', cover: '/img/3d/designers-desk-1.webp',
       projects: [
-        { t: "The designer's desk", case: '/play/3d/designers-desk.html', d: 'An isometric desk that tells a story: a brand board on screen, a gadget mid-teardown, a sketchbook and a coffee going cold. Day, night and an exploded view.', a: 'cube', g: 4, img: '/img/3d/designers-desk-1.webp' },
+        { t: "The designer's desk", case: '/play/3d/designers-desk.html', d: 'An isometric desk with a brand board on screen, a gadget mid-teardown and a coffee going cold. Day, night and exploded views.', a: 'cube', g: 4, img: '/img/3d/designers-desk-1.webp' },
         { t: 'Paramantra glass logo', case: '/play/3d/paramantra-glass.html', d: 'The Paramantra mark and wordmark extruded in frosted glass, with a band of brand-colour light sweeping behind it.', a: 'cube', g: 1, img: '/img/3d/paramantra-glass-1.webp' },
         { t: 'RC GPS tracker, exploded', case: '/play/3d/gps-exploded.html', d: 'The tracker I built, taken apart layer by layer with each part labelled, from lid to base.', a: 'cube', g: 2, img: '/img/3d/rcgps-exploded-1.webp' },
         { t: 'Pulse arcade cabinet', case: '/play/3d/arcade-cabinet.html', d: 'A retro cabinet for my Pulse game, with a live screen, joystick and buttons.', a: 'cube', g: 3, img: '/img/3d/arcade-cabinet-1.webp' },
