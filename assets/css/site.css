@@ -155,6 +155,16 @@ h3{font-size:19px;letter-spacing:-.01em;font-weight:600;margin:0 0 4px}
 .di:hover .tip,.di:focus-visible .tip{opacity:1}
 .sep{width:1px;align-self:stretch;margin:6px 4px;background:var(--line)}
 @media(max-width:520px){.di{width:40px;height:40px}.dock{gap:2px;padding:6px}.di.k{display:none}.tip{display:none}}
+/* dock labels: a short word under every icon, so nobody has to guess (tooltips stay for the longer names) */
+.dock.labels .di{width:auto;min-width:50px;height:52px;padding:6px 6px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.dock.labels .di svg{width:20px;height:20px;flex:none}
+.dl{font:500 10.5px/1 var(--sans);letter-spacing:.01em;color:var(--mute);white-space:nowrap;transition:color .2s}
+.dock.labels .di:hover .dl,.dock.labels .di.on .dl{color:var(--ink)}
+.dock.labels .di.on::after{bottom:-3px}
+.dock.labels .sep{margin:8px 3px}
+@media(max-width:520px){.dock.labels .di.k{display:none}.dock.labels{gap:0;padding:5px}.dock.labels .di{min-width:46px;height:50px;padding:5px 3px 4px}.dl{font-size:10px}}
+@media(max-width:360px){.dock.labels .di{min-width:40px}.dl{font-size:9.5px}}
+@media(hover:none),(max-width:520px){.kbtn kbd{display:none}}
 .pop{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 32px));padding:16px;border-radius:22px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--line);box-shadow:0 24px 60px -20px rgb(0 0 0/.45);z-index:60}
 .pop h4{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--mute)}
 .pop.menu{width:min(380px,calc(100% - 32px));padding:8px;max-height:70vh;overflow:auto}
