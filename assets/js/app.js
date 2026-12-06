@@ -132,7 +132,7 @@
     const c = catBy(document.body.dataset.cat);
     $('#catArt').dataset.g = c.g; $('#catArt').innerHTML = c.cover ? `<img src="${c.cover}" alt="${esc(c.t)} work" decoding="async" fetchpriority="high">` : ART[c.a]();
     $('#grid').innerHTML = c.projects.length ? c.projects.map(p => card(Object.assign({ c: '' }, p))).join('')
-      : (() => { const plan = { software: ['RC GPS tracker dashboard', 'RC GPS mobile app', 'Fleet alerts and trip history'], video: ['Studio Blend opener loop', '92° Coffee product film', 'PulseLeaf smartwatch launch', 'Dogsee Chew pack shot', 'Hellios logo reveal'], game: ['Game UI and HUD concepts', 'Character sheets', 'World and level mood boards'], '3d': ['Product renders', 'Packaging in 3D', 'Icon and object collages'] }[c.k] || [];
+      : (() => { const plan = { software: ['Product tools', 'Dashboards', 'Browser utilities'], video: ['Studio Blend opener loop', '92° Coffee product film', 'PulseLeaf smartwatch launch', 'Dogsee Chew pack shot', 'Hellios logo reveal'], game: ['Game UI and HUD concepts', 'Character sheets', 'World and level mood boards'], '3d': ['Product renders', 'Packaging in 3D', 'Icon and object collages'] }[c.k] || [];
           return `<div class="empty"><div class="empty-orb" aria-hidden="true"></div><p class="kick">In the studio</p><h3>New ${esc(c.t.toLowerCase())} work is on its way</h3><p>Here's what's being made right now.</p>${plan.length ? `<ul>${plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}<a class="btn" href="/work/brand/">See brand work meanwhile →</a></div>` })();
     if (!c.projects.length) $('#grid').style.display = 'block';
     const grps = [...new Set(c.projects.map(p => p.grp).filter(Boolean))];
