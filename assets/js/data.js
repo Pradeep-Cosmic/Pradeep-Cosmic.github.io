@@ -33,11 +33,9 @@ window.PK_DATA = {
         { t: 'Nike store concept', d: 'A sneaker store concept for desktop and mobile, with a customise-your-shoe carousel over a burst of colour.', a: 'web', g: 4, img: '/img/web/nike-concept-1.webp', gal: ['/img/web/nike-concept-1.webp', '/img/web/nike-concept-2.webp', '/img/web/nike-concept-3.webp'] },
         { t: 'Athletic brand concept', d: 'A bold sports landing page concept built on strong typography and energy.', a: 'web', g: 3, img: '/img/web/athletic-1.webp', gal: ['/img/web/athletic-1.webp'] }
       ] },
-    { k: 'software', t: 'Software design', s: 'Tools, dashboards and IoT', a: 'signal', g: 2, cover: '/img/software/rcgps-live-1.webp',
+    { k: 'software', t: 'Software design', s: 'Tools, dashboards and IoT', a: 'signal', g: 2, cover: '/img/software/repopack-1.webp',
       intro: 'Software and hardware I design and build myself, from circuit boards to dashboards and small browser tools you can try right here.',
       projects: [
-        { t: 'RC GPS mobile app', d: 'The companion app for a vehicle GPS tracker I built from the circuit board up: live map, speed, battery and geofence alerts.', a: 'signal', g: 2, img: '/img/software/rcgps-1.webp', gal: ['/img/software/rcgps-1.webp'] },
-        { t: 'RC GPS live map', case: '/play/tools/rc-gps-live/', d: 'The live dashboard for the tracker: a demo drive, geofence and signal-loss alerts, GPX export and replay. Try it in the browser.', a: 'signal', g: 3, img: '/img/software/rcgps-live-1.webp' },
         { t: 'RepoPack', case: '/play/tools/repopack/', d: 'Packs a project folder into one AI-ready file: leaves out junk and .env files, hides API keys and shows the token cost. Runs entirely in the browser.', a: 'signal', g: 1, img: '/img/software/repopack-1.webp' },
         { t: 'Gradient Lab', case: '/play/tools/gradient-lab/', d: 'A gradient generator with live card, button and poster previews, brand presets and one-click CSS.', a: 'signal', g: 4, img: '/img/software/gradient-lab-1.webp' },
         { t: 'Mockup Frame', case: '/play/tools/mockup-frame/', d: 'Drop in a screenshot and get a presentation mockup in a phone, laptop or browser frame, ready to download.', a: 'signal', g: 2, img: '/img/software/mockup-frame-1.webp' }

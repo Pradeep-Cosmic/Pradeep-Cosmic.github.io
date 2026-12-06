@@ -5,15 +5,17 @@ Content (projects, categories, tools) lives in assets/js/data.js, so most
 edits never need this script. Re-run it only when the page layout, header,
 dock or footer markup changes, or when a category is added or removed.
 """
-import json, re, pathlib
+import json, re, pathlib, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 data_js = (ROOT / 'assets/js/data.js').read_text()
 import hashlib
 def ver(rel):  # short content hash, so browsers fetch a changed file instead of a cached one
     return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
-V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js')}
+V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js', 'js/stats.js')}
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
+# category cover used on its link preview card (the Pulse cover is too dark to read at preview size)
+COVERS = {**dict(re.findall(r"\{ k: '([^']+)', t: '[^']+'.*?cover: '([^']+)'", data_js, re.S)), 'game': '/img/game/overload-1.webp'}
 
 SITE = 'Pradeep | Visual Designer'
 OG_HOME = 'Pradeep | Designer'  # Pradeep's own share title for the home page
@@ -57,7 +59,34 @@ DOCK = f"""<nav class="dock" id="dock" aria-label="Main">
 
 TOP = """<header class="band top"><div class="wrap"><button class="kbtn" type="button" data-k-open>Search <kbd>⌘K</kbd></button></div></header>"""
 
-def page(title, desc, body_attrs, main, path):
+URL = 'https://pradeep-cosmic.github.io'
+CARDS = []  # link preview images to render with tools/og/render.js
+
+def share_tags(title, desc, path, slug, kick, imgs, pos='center', card_title=None, grad=None):
+    """Open Graph and Twitter card tags, plus a cards.json entry for the 1200 x 630 preview image."""
+    CARDS.append(dict(slug=slug, kick=kick, title=card_title or title.split(' | ')[0], titleGrad=grad, desc=desc, imgs=imgs, pos=pos))
+    url = URL + '/' + re.sub(r'index\.html$', '', path)
+    e = lambda x: html.escape(x, quote=True)
+    img = f'{URL}/assets/og/{slug}.jpg'
+    return f"""<link rel="canonical" href="{url}">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(title)}: link preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{e(title)}">
+<meta name="twitter:description" content="{e(desc)}">
+<meta name="twitter:image" content="{img}">"""
+
+STATS = f'<script src="/assets/js/stats.js?v={V["js/stats.js"]}" defer></script>'
+
+def page(title, desc, body_attrs, main, path, og):
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -65,9 +94,7 @@ def page(title, desc, body_attrs, main, path):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta property="og:title" content="{OG_HOME if path == 'index.html' else title}">
-<meta property="og:description" content="{desc}">
-<meta property="og:type" content="website">
+{share_tags(OG_HOME if path == 'index.html' else title, desc, path, **og)}
 <meta name="color-scheme" content="light dark">
 {HYDRATE}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -84,12 +111,59 @@ def page(title, desc, body_attrs, main, path):
 <script src="/assets/js/art.js?v={V['js/art.js']}"></script>
 <script src="/assets/js/data.js?v={V['js/data.js']}"></script>
 <script src="/assets/js/app.js?v={V['js/app.js']}"></script>
+{STATS}
 </body>
 </html>
 """
     out = ROOT / path
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
+
+
+# "How I work" section on the home page (Paramantra as the worked example)
+def _hexp(cx, cy, r):
+    import math
+    pts = [(cx + r * math.cos(math.radians(k * 60 - 90)), cy + r * math.sin(math.radians(k * 60 - 90))) for k in range(6)]
+    return ''.join(f'<path d="M{cx} {cy}L{pts[k][0]:.1f} {pts[k][1]:.1f}L{pts[(k + 1) % 6][0]:.1f} {pts[(k + 1) % 6][1]:.1f}Z"/>' for k in range(6))
+SKETCH = (
+  '<svg class="pr-sketch" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Construction sketch: rough mark explorations and the hexagon built from six triangles on a circle grid">'
+  '<rect width="800" height="600" fill="var(--tile)"/>'
+  '<g class="gridl"><path d="M0 40H800M0 80H800M0 120H800M0 160H800M0 200H800M0 240H800M0 280H800M0 320H800M0 360H800M0 400H800M0 440H800M0 480H800M0 520H800M0 560H800M40 0V600M80 0V600M120 0V600M160 0V600M200 0V600M240 0V600M280 0V600M320 0V600M360 0V600M400 0V600M440 0V600M480 0V600M520 0V600M560 0V600M600 0V600M640 0V600M680 0V600M720 0V600M760 0V600"/></g>'
+  '<g class="rough"><circle cx="110" cy="120" r="46"/><circle cx="110" cy="120" r="22"/><path d="M80 210l30-52 30 52z" transform="translate(0 90)"/><path d="M70 395h80M110 355v80"/><rect x="72" y="400" width="76" height="76" rx="18" transform="rotate(8 110 438)"/></g>'
+  '<g class="x"><path d="M60 70l100 100M160 70L60 170M60 250l100 100M160 250L60 350"/></g>'
+  '<g class="cons"><circle cx="470" cy="260" r="200"/><circle cx="470" cy="260" r="160"/><circle cx="470" cy="260" r="60"/><path d="M230 260H710M470 20V500M300 90l340 340M640 90L300 430"/></g>'
+  '<g class="hexl">' + _hexp(470, 260, 160) + '</g>'
+  '<circle class="ring" cx="470" cy="260" r="186"/>'
+  '<g class="note"><text x="250" y="60">six pieces, one shape</text><text x="545" y="505">keep the centre open</text><path d="M560 488c-20-20-40-60-56-150"/></g>'
+  '</svg>')
+PROCESS = [
+  ('01', 'Listen first', "I start with questions, not pixels. Who is this for, what needs to change, and what would make the client proud to show it off?",
+   '/img/case/paramantra/business-areas.webp', 'Paramantra guide page mapping business areas to customer journeys with coloured hexagons', 'Paramantra: mapping every team to a customer journey before drawing anything.'),
+  ('02', 'Dig around', "Competitors, references, old files, the corners nobody asked me to look at. I collect far more than I use, because the odd find is usually the useful one.",
+   '/img/case/paramantra/photography.webp', 'Hexagon-cropped photography mood board: textures, an eye, a shell and a nebula', 'Building the photography mood: texture, light and cosmic detail.'),
+  ('03', 'Sketch wide', "Lots of rough directions, fast and a little ugly on purpose. Grids, shapes and half ideas, so the good one has some competition.",
+   None, None, 'Construction: six triangles on a circle grid became the hexagon.'),
+  ('04', 'Refine', "Fewer options, sharper details. Spacing, colour, type and the small rules that make everything hold together.",
+   '/img/case/paramantra/lumen-band.webp', 'The nine-colour Lumen Band with colour codes for each business function', 'The Lumen Band: one colour for every business function.'),
+  ('05', 'Hand it over', "Final files plus a guide anyone can follow, so the work still looks right long after it leaves my desk.",
+   '/img/case/paramantra/stationery.webp', 'Paramantra stationery set: letterhead, business cards and envelopes', 'Stationery, social and web, all from one system.'),
+]
+def _pmedia(n, img, alt):
+    return SKETCH if img is None else f'<img src="{img}" alt="{alt}" loading="lazy" decoding="async">'
+PROCESS_HTML = """<section class="band" id="process"><div class="wrap">
+ <div class="sec-head"><h2>How I work</h2><p>Every project starts messy and gets clearer one step at a time. Here is the path, with the Paramantra brand system as the example.</p></div>
+ <div class="proc" id="proc">
+  <ol class="pr-steps">""" + ''.join(
+    f'\n   <li class="pr-step{" on" if i == 0 else ""}" data-i="{i}"><button type="button" aria-controls="pr-f{i}" aria-pressed="{"true" if i == 0 else "false"}"><span class="pr-n">{n}</span><span class="pr-t"><b>{t}</b><span>{d}</span></span></button><figure class="pr-inline">{_pmedia(n, img, alt)}<figcaption>{cap}</figcaption></figure></li>'
+    for i, (n, t, d, img, alt, cap) in enumerate(PROCESS)) + """
+  </ol>
+  <div class="pr-stage" aria-live="polite">""" + ''.join(
+    f'<figure id="pr-f{i}" class="pr-frame{" on" if i == 0 else ""}">{_pmedia(n, img, alt)}<figcaption><span class="pr-n">{n}</span>{cap}</figcaption></figure>'
+    for i, (n, t, d, img, alt, cap) in enumerate(PROCESS)) + """</div>
+ </div>
+ <a class="pr-more" href="/case-studies/paramantra/">See the full Paramantra case study →</a>
+</div></section>
+"""
 
 HOME = """<main>
 <section class="band hero" id="signal" data-cursor="ring"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
@@ -106,6 +180,7 @@ HOME = """<main>
  <div class="grid" id="grid"></div>
 </div></section>
 
+""" + PROCESS_HTML + """
 <section class="band" id="about"><div class="wrap traj">
  <div><h2>About me</h2><p class="lede" style="margin-top:14px">This portfolio spans different points in my growth. Some pieces are recent, others are earlier work. I keep that range visible on purpose, because progress is part of the craft.</p>
   <div class="tools" id="tools"></div></div>
@@ -142,7 +217,32 @@ CASE = """<main>
 <section class="band"><div class="wrap story">
  <div class="row"><div><p class="kick">The brief</p><h2>One brand for every team</h2><p>Paramantra needed a single identity that works everywhere, from business cards to social media, across sales, marketing, HR and every other team.</p></div><div class="art" id="a1"></div></div>
  <div class="row"><div><p class="kick">The idea</p><h2>Six colours, one hexagon</h2><p>The hexagon mark is built from six interlocking colours, standing for connected, intelligent systems. The nine-colour Lumen Band gives each business function its own colour.</p><div class="band9" id="band9"></div></div><div class="art" id="a2"></div></div>
- <div class="row"><div><p class="kick">The system</p><h2>Rules that keep it consistent</h2><p>The guide covers typography, photography style, iconography and messaging pillars, and a master slide template gives the marketing team ready-made decks.</p></div><div class="art" id="a3"></div></div>
+ <div class="row"><div><p class="kick">The system</p><h2>Rules that keep it consistent</h2><p>Metropolis sets the headlines and Helvetica carries body text and screens. Photography is mostly black and white, with colour used only on purpose. The voice is written down too: intelligent, customisable and human, with clear lists of what the brand says and what it never says. A master slide template gives the marketing team ready-made decks.</p></div><div class="art" id="a3"></div></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <div class="challenge">
+  <div><p class="kick">The challenge</p><h2>One CRM, many teams, seven countries</h2><p class="sub">Paramantra serves more than 6,500 users in over 30 industries, from real estate to healthcare. The brand had to look the same in every team and country, and still feel intelligent and human rather than like generic enterprise software.</p></div>
+  <dl class="stats">
+   <div><dt>Users</dt><dd>6,500+</dd></div>
+   <div><dt>Industries</dt><dd>30+</dd></div>
+   <div><dt>Countries</dt><dd>7</dd></div>
+  </dl>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <p class="kick">The Lumen Band</p>
+ <h2>A colour for every team</h2>
+ <p class="sub">Most brand guides stop at a logo and a palette. Here each colour has a job: it belongs to one part of the business, so a sales deck and an HR letter both feel like Paramantra, and you can still tell them apart at a glance.</p>
+ <ul class="teams">
+  <li style="--c:#494444"><i></i><b>Core Grey</b><span>Legal, admin and operations</span><p>Neutral and precise. Quiet, but it signals trust in contracts and compliance.</p><code>#494444</code></li>
+  <li style="--c:#8b60a8"><i></i><b>Pivotal Purple</b><span>Marketing</span><p>Creative strategy and storytelling. Bold, but refined.</p><code>#8B60A8</code></li>
+  <li style="--c:#f7902f"><i></i><b>Touchpoint Orange</b><span>Customer experience</span><p>Friendly and responsive, warm at every step of the customer journey.</p><code>#F7902F</code></li>
+  <li style="--c:#f0cb32"><i></i><b>Culture Yellow</b><span>Human resources</span><p>Optimism and belonging, from onboarding to growth.</p><code>#F0CB32</code></li>
+  <li style="--c:#da424b"><i></i><b>Signal Red</b><span>Sales</span><p>Momentum and urgency. Assertive and built to convert.</p><code>#DA424B</code></li>
+ </ul>
+ <p class="sub teams-note">Five of the nine colours. The others cover functions such as finance, in green.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -197,8 +297,9 @@ MINI = [
     metrics=[('Product', 'Link, messaging'), ('Scope', 'Logo, brand and app UI'), ('Typefaces', '2', 2), ('Promises on day one', '4', 4)],
     hero=('/img/brand/link-2.webp', 'Link logo with the line "Link up your connection, Sync up the world" beside a phone showing the chat list', 'center'),
     rows=[('The mark', 'An infinity loop that talks', 'The loop never ends, and its right side opens into a speech bubble. A blue to purple gradient carries the same idea into the app, the type sheet and every screen.', '/img/brand/link-1.webp', 'Link logo: an infinity loop ending in a speech bubble', LOOP),
-          ('The app', 'Chat without a language barrier', 'Linky, the built-in assistant, translates a message as it arrives, so a note in Japanese reads in English with one tap. Linky also has its own tab and sits at the top of the chat list as "Ask Linky".', '/img/app/link-2.webp', 'Link chat screen translating a Japanese message', ''),
-          ('Trust', 'Privacy up front', 'The welcome screen leads with four promises before anything else: AI-powered conversations, privacy first, end-to-end encryption and personalised protection with screen lock and biometrics.', '/img/app/link-1.webp', 'Link welcome screen listing four features', '<div class="swatch"><i style="background:#3B82F6"></i><i style="background:#6366F1"></i><i style="background:#A855F7"></i><i style="background:#0B0B0F"></i></div>')],
+          ('The app', 'Chat without a language barrier', 'Linky, the built-in assistant, translates a message as it arrives, so a note in Japanese reads in English with one tap. The bottom bar gives each habit its own tab: Stories, Discover for communities, Chat, Call and Linky, a full AI workspace. Linky also sits in the search bar at the top, so help is always one tap away without leaving the chat.', '/img/app/link-2.webp', 'Link chat screen translating a Japanese message', ''),
+          ('Trust', 'Privacy up front', 'The welcome screen leads with four promises before anything else: AI-powered conversations, privacy first, end-to-end encryption and personalised protection with screen lock and biometrics.', '/img/app/link-1.webp', 'Link welcome screen listing four features', ''),
+          ('The system', 'Type and colour, each with a job', 'Inter handles the interface, where text is small and dense. Roboto carries the messages themselves and reads well across languages. Four bright accents, Fantasia, Krishna, Extreme Blue and Cerulean, sit on deep dark backgrounds, so the app feels lively but stays easy on the eyes at night.', '/img/brand/link-3.webp', 'Link type sheet: Roboto and Inter on a blue to purple gradient', '<div class="swatch"><i style="background:#A855F7" title="Fantasia"></i><i style="background:#4F46E5" title="Krishna"></i><i style="background:#2A3DBD" title="Extreme Blue"></i><i style="background:#06B6D4" title="Cerulean"></i></div>')],
     gal=[('/img/brand/link-2', 'Launch visual'), ('/img/brand/link-1', 'The mark'), ('/img/brand/link-3', 'Typography: Roboto and Inter'), ('/img/app/link-1', 'Welcome screen'), ('/img/app/link-2', 'Chat with live translation')], gdir='',
     next=('/case-studies/og-online-game/', 'OG Online Game')),
   dict(slug='og-online-game', cat='web', catt='Web design', t='OG Online Game landing page',
@@ -266,11 +367,42 @@ def cat_main(k, t, s, intro):
 <section class="band"><div class="wrap"><div class="sec-head"><h2>More work</h2></div><div class="others" id="others"></div></div></section>
 </main>"""
 
-page(SITE, "Pradeep is a visual designer from Chennai working across brand identity, UI/UX, packaging and print.", 'data-page="home" data-nav="home"', HOME, 'index.html')
-page(f'Paramantra brand system | {SITE}', 'A complete brand system for a global CRM company, from logo construction to tone of voice.', 'data-page="case" data-nav="case"', CASE, 'case-studies/paramantra/index.html')
-page(f'Case studies | {SITE}', 'Short case studies of brand, packaging and app design projects by Pradeep.', 'data-page="cases" data-nav="case"', CASES_INDEX, 'case-studies/index.html')
+page(SITE, "Pradeep is a visual designer from Chennai working across brand identity, UI/UX, packaging and print.", 'data-page="home" data-nav="home"', HOME, 'index.html',
+     dict(slug='home', kick='Visual and UI/UX designer', card_title='Visual design people remember.', grad='Interfaces that feel easy.',
+          imgs=['/img/case/paramantra/hero-m.webp', '/img/packaging/92-coffee-1.webp', '/img/game/overload-1.webp']))
+page(f'Paramantra brand system | {SITE}', 'A complete brand system for a global CRM company, from logo construction to tone of voice.', 'data-page="case" data-nav="case"', CASE, 'case-studies/paramantra/index.html',
+     dict(slug='case-paramantra', kick='Case study · Brand identity', imgs=['/img/case/paramantra/hero-m.webp']))
+page(f'Case studies | {SITE}', 'Short case studies of brand, packaging and app design projects by Pradeep.', 'data-page="cases" data-nav="case"', CASES_INDEX, 'case-studies/index.html',
+     dict(slug='case-studies', kick='Case studies', card_title='The stories behind the work', imgs=[c[3] for c in ALLCASES[:3]]))
 for c in MINI:
-    page(f"{c['t']} | {SITE}", c['desc'], 'data-page="mini" data-nav="case"', mini_main(c), f"case-studies/{c['slug']}/index.html")
+    page(f"{c['t']} | {SITE}", c['desc'], 'data-page="mini" data-nav="case"', mini_main(c), f"case-studies/{c['slug']}/index.html",
+         dict(slug='case-' + c['slug'], kick='Case study · ' + c['catt'], imgs=[c['hero'][0]], pos=c['hero'][2]))
 for k, t, s, intro in CATS:
-    page(f'{t} | {SITE}', intro, f'data-page="category" data-cat="{k}" data-nav="work"', cat_main(k, t, s, intro), f'work/{k}/index.html')
-print('built', 3 + len(MINI) + len(CATS), 'pages')
+    page(f'{t} | {SITE}', intro, f'data-page="category" data-cat="{k}" data-nav="work"', cat_main(k, t, s, intro), f'work/{k}/index.html',
+         dict(slug='work-' + k, kick='Work · ' + s, imgs=[COVERS[k]]))
+
+# Hand-made pages under /play/ are not generated here; only their share tags and stats script are kept in step.
+PLAY = [
+    ('play/overload/index.html', 'Overload | Play in your browser', 'Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.', 'Play · Game design', '/img/game/overload-1.webp'),
+    ('play/pulse/index.html', 'Pulse | Play in your browser', 'A one-tap rhythm game with two modes, Rhythm and Orbit Hop. Synthesised music and sound, runs on anything.', 'Play · Game design', '/img/game/pulse-1.webp'),
+    ('play/games/index.html', 'The Heist Trilogy | Three browser games', 'Three short games: a code to break, a safe to open, a building to leave unseen. Each plays in under ten minutes.', 'Play · Game design', '/img/game/heist-1.webp'),
+    ('play/3d/index.html', '3D scenes | Pradeep', 'Interactive Three.js scenes: a designer\'s desk, a glass logo, an exploded GPS tracker and more. Drag to orbit, scroll to zoom.', 'Play · 3D design', '/img/3d/designers-desk-1.webp'),
+    ('play/tools/gradient-lab/index.html', 'Gradient Lab | Colour and gradient generator', 'Build a two to six colour gradient, preview it on a card, button and poster, then copy the CSS or download a PNG.', 'Tool · Runs in your browser', '/img/software/gradient-lab-1.webp'),
+    ('play/tools/mockup-frame/index.html', 'Mockup Frame | Screenshot to mockup', 'Drop a screenshot, choose a phone, laptop or browser frame on a gradient background, then export a PNG.', 'Tool · Runs in your browser', '/img/software/mockup-frame-1.webp'),
+    ('play/tools/rc-gps-live/index.html', 'RC GPS Live Map | Telemetry dashboard', 'A live map for an RC GPS tracker: speed, distance, battery, satellites, geofence alerts, GPX export and replay.', 'Tool · Runs in your browser', '/img/software/rcgps-live-1.webp'),
+    ('play/tools/repopack/index.html', 'RepoPack | Pack a project into one AI-ready file', 'Choose a folder, keep out the junk and the secrets, see the token cost, and copy one clean context file for an AI assistant.', 'Tool · Runs in your browser', '/img/software/repopack-1.webp'),
+]
+for path, title, desc, kick, img in PLAY:
+    f = ROOT / path
+    src = f.read_text()
+    src = re.sub(r'\n<!-- share -->.*?<!-- /share -->', '', src, flags=re.S)
+    src = re.sub(r'\n<meta property="og:[^>]*>', '', src)
+    slug = 'play-' + path.split('/')[-2]
+    src = src.replace('</head>', f'<!-- share -->\n{share_tags(title, desc, path, slug, kick, [img])}\n<!-- /share -->\n</head>', 1)
+    if STATS not in src:
+        src = re.sub(r'<script src="/assets/js/stats\.js[^"]*" defer></script>\n?', '', src)
+        src = src.replace('</body>', STATS + '\n</body>', 1)
+    f.write_text(src)
+
+(ROOT / 'tools/og/cards.json').write_text(json.dumps(CARDS, indent=1, ensure_ascii=False) + '\n')
+print('built', 3 + len(MINI) + len(CATS), 'pages,', len(PLAY), 'play pages tagged,', len(CARDS), 'preview cards listed')

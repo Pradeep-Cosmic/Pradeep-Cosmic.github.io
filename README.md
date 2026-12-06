@@ -25,3 +25,15 @@ python3 -m http.server 8000
 ```
 
 Then open http://localhost:8000. The pages use root-relative links, so open them through a server, not as files.
+
+## Link previews
+
+Every page has Open Graph and Twitter card tags, so a shared link shows a 1200 x 630 preview image from `assets/og/`. `tools/build_pages.py` writes the tags (and the list of cards in `tools/og/cards.json`); the hand-made pages under `/play/` get theirs between `<!-- share -->` markers. To redraw the images after changing titles or covers:
+
+```
+python3 tools/build_pages.py && node tools/og/render.js
+```
+
+## Visitor counter
+
+`assets/js/stats.js` loads GoatCounter (free, no cookies, no banner needed). It stays off until a code is pasted into `GOATCOUNTER_CODE` in that file.

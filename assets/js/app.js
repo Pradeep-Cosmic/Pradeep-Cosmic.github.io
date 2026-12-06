@@ -49,6 +49,14 @@
   workBtn.addEventListener('click', e => { e.stopPropagation(); const o = menu.hidden; closePops(); menu.hidden = !o; workBtn.setAttribute('aria-expanded', o) });
   document.addEventListener('click', e => { if (!pop.contains(e.target) && !menu.contains(e.target)) closePops() });
   const on = document.body.dataset.nav; if (on) $$('.dock .di[data-k]').forEach(d => d.classList.toggle('on', d.dataset.k === on));
+  /* dock labels: short words under the icons; the longer names stay as hover tips and screen reader labels */
+  const DL = { home: 'Home', case: 'Cases', work: 'Work', about: 'About', contact: 'Contact', search: 'Search', setBtn: 'Theme' };
+  $$('#dock .di').forEach(d => {
+    const w = DL[d.dataset.k] || (d.hasAttribute('data-k-open') ? DL.search : DL[d.id]); if (!w) return;
+    const tip = d.querySelector('.tip'); if (!d.getAttribute('aria-label') && tip) d.setAttribute('aria-label', tip.textContent);
+    d.insertAdjacentHTML('beforeend', `<span class="dl" aria-hidden="true">${w}</span>`);
+  });
+  $('#dock').classList.add('labels');
 
   /* small helpers for page content */
   const card = p => {
@@ -171,12 +179,20 @@
     requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('open'))); lb.querySelector('.lb-x').focus();
   });
 
+  /* how I work: one stage, five steps */
+  const proc = $('#proc');
+  if (proc) {
+    const steps = $$('.pr-step'), frames = $$('.pr-frame');
+    const show = i => steps.forEach((s, k) => { const on = k === i; s.classList.toggle('on', on); s.firstElementChild.setAttribute('aria-pressed', on); frames[k].classList.toggle('on', on) });
+    steps.forEach((s, i) => { const b = s.firstElementChild; b.addEventListener('click', () => show(i)); b.addEventListener('focus', () => show(i)); if (fine) b.addEventListener('pointerenter', () => show(i)) });
+  }
+
   /* scroll progress and reveal */
   const prog = $('#prog'), rootEl = document.documentElement;
   const aura = document.createElement('div'); aura.className = 'aura'; aura.setAttribute('aria-hidden', 'true'); aura.innerHTML = '<i></i><i></i><i></i><i></i>'; document.body.prepend(aura);
   let spRaf = 0; const setSp = () => { spRaf = 0; const h = rootEl.scrollHeight - innerHeight, v = h > 0 ? (scrollY / h).toFixed(4) : 0; prog.style.setProperty('--sp', v); aura.style.setProperty('--sp', v) };
   addEventListener('scroll', () => { if (!spRaf) spRaf = requestAnimationFrame(setSp) }, { passive: true }); setSp();
-  $$('.sec-head,.traj>div:first-child,.tl li,.row,.foot,.ba,.next,.tools,.others,.sig,.swatch').forEach(el => el.classList.add('rv'));
+  $$('.sec-head,.traj>div:first-child,.tl li,.proc,.pr-more,.row,.foot,.ba,.next,.tools,.others,.sig,.swatch').forEach(el => el.classList.add('rv'));
   if (!reduce && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' });
     $$('.rv').forEach((el, i) => { if (el.classList.contains('card')) el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el) });
