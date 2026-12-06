@@ -531,4 +531,5 @@ html.curs .panel input{cursor:text}
 .pr-more{display:inline-block;margin-top:22px;color:var(--a);font-weight:500;text-decoration:none}
 .pr-more:hover{text-decoration:underline;text-underline-offset:4px}
 @media(prefers-reduced-motion:reduce){.pr-frame,.pr-step::before,.pr-d{transition:none}}
-@media(min-width:900px){#process .sec-head{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:0 56px;align-items:end}#process .sec-head p{max-width:52ch}}
+/* intro sits under the heading, like About me */
+#process .sec-head{display:block;margin-bottom:32px}#process .sec-head p{margin-top:14px;max-width:56ch;font-size:clamp(17px,1.5vw,19px)}
