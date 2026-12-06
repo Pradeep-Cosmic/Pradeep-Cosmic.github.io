@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup Frame · Screenshot to presentation mockup</title>
+<meta name="description" content="Drop a screenshot, choose a phone, laptop or browser frame on a gradient background, then export a PNG. Runs entirely in your browser.">
+<style>
+:root{--bg:#0a0b0f;--panel:#12141b;--line:#232632;--tx:#e8e9ee;--mut:#7d8190;--g:linear-gradient(90deg,#7c5cff,#ff4fa3,#ff8a3d,#22d3ee)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{max-width:1180px;margin:0 auto;padding:28px 18px 8px}
+.eyebrow{font:600 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+h1{font:400 36px/1.1 Georgia,serif;letter-spacing:.03em;margin:10px 0 0}
+h1::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--g)}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 18px 48px;display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+@media(max-width:880px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.panel h2{font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+.panel+.panel{margin-top:14px}
+label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
+input[type=range]{width:100%;accent-color:#ff4fa3}
+input[type=color]{width:42px;height:34px;border:1px solid var(--line);border-radius:8px;background:#0d0f15;padding:2px;cursor:pointer}
+input[type=text]{width:100%;background:#0d0f15;border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:8px 9px;font:13px system-ui}
+select{width:100%;background:#0d0f15;border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:8px;font:13px system-ui}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;background:transparent;color:var(--mut);border:0;padding:9px 4px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.seg button.on{background:#222638;color:var(--tx)}
+.btn{border:1px solid var(--line);background:#171a24;color:var(--tx);border-radius:9px;padding:10px 14px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.btn:hover{border-color:#4a5070}
+.btn.pri{background:var(--g);color:#0a0b0f;border:0}
+.drop{border:1.5px dashed #343a50;border-radius:12px;padding:18px;text-align:center;color:var(--mut);font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over{border-color:#ff4fa3;background:#ff4fa30d}
+.drop b{color:var(--tx)}
+.bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bgs button{aspect-ratio:1;border-radius:9px;border:2px solid transparent;cursor:pointer;padding:0}
+.bgs button.on{border-color:#fff}
+.stage{display:grid;place-items:center;background:repeating-conic-gradient(#10121a 0 25%,#0d0f15 0 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:14px;padding:14px}
+canvas{max-width:100%;height:auto;border-radius:6px;box-shadow:0 10px 40px #0008}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colors{display:flex;gap:8px;align-items:center;margin-top:10px}
+.colors span{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Tools · Software design</div>
+  <h1>Mockup Frame</h1>
+</header>
+
+<div class="wrap">
+  <div>
+    <section class="panel">
+      <h2>Screenshot</h2>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a screenshot"><b>Drop an image here</b>, click to choose, or paste with Ctrl/Cmd+V.<br>Nothing is uploaded: it stays in your browser.</div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <label for="fit">Image fit</label>
+      <div class="seg" id="fit"><button data-v="cover" class="on">Fill</button><button data-v="contain">Fit whole</button></div>
+    </section>
+
+    <section class="panel">
+      <h2>Frame</h2>
+      <div class="seg" id="frame"><button data-v="browser" class="on">Browser</button><button data-v="laptop">Laptop</button><button data-v="phone">Phone</button></div>
+      <label for="url">Address bar text (browser)</label>
+      <input type="text" id="url" value="yourportfolio.com" maxlength="40">
+      <label for="tilt">Tilt <span class="note" id="tiltV"></span></label>
+      <input type="range" id="tilt" min="-12" max="12" step="1" value="0">
+      <label for="scale">Size <span class="note" id="scaleV"></span></label>
+      <input type="range" id="scale" min="40" max="100" value="78">
+      <label for="shadow">Shadow <span class="note" id="shadowV"></span></label>
+      <input type="range" id="shadow" min="0" max="100" value="55">
+    </section>
+
+    <section class="panel">
+      <h2>Background</h2>
+      <div class="bgs" id="bgs"></div>
+      <div class="colors"><input type="color" id="c1" value="#7c5cff" aria-label="Custom colour one"><input type="color" id="c2" value="#22d3ee" aria-label="Custom colour two"><span>Custom two-colour gradient</span></div>
+      <label for="ratio">Canvas</label>
+      <select id="ratio"><option value="1600x1000">16:10 landscape</option><option value="1600x900">16:9 wide</option><option value="1400x1400">1:1 square</option><option value="1280x1600">4:5 portrait</option><option value="1080x1920">9:16 story</option></select>
+    </section>
+  </div>
+
+  <div>
+    <div class="stage"><canvas id="cv" width="1600" height="1000" aria-label="Mockup preview"></canvas></div>
+    <div class="row">
+      <button class="btn pri" id="png">Download PNG</button>
+      <button class="btn" id="copy">Copy image</button>
+      <button class="btn" id="sample">Use sample screenshot</button>
+    </div>
+    <div class="note" id="status" role="status"></div>
+    <div class="note">Frames are generic and unbranded. Export is 1x the canvas size shown in the Canvas menu (up to 1920 px on the long side).</div>
+  </div>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const BGS=[
+  {c:['#7c5cff','#ff4fa3','#ff8a3d'],a:135},
+  {c:['#0f172a','#7c5cff','#22d3ee'],a:150},
+  {c:['#1a1446','#5b3fd1','#d9a441'],a:160},
+  {c:['#2b1a12','#8a5a3b','#f1d9b5'],a:140},
+  {c:['#14161d','#232632'],a:160},
+  {c:['#f4f1ea','#e2dccf'],a:160},
+  {c:['#22d3ee','#7c5cff'],a:120},
+  {c:['#ff8a3d','#ff4fa3'],a:135},
+  {c:['#0a0b0f','#0a0b0f'],a:0},
+  {c:['#e8e9ee','#ffffff'],a:0}
+];
+const S={frame:'browser',fit:'cover',tilt:0,scale:78,shadow:55,bg:0,custom:null,url:'yourportfolio.com',img:null,W:1600,H:1000};
+
+// ---------- sample image ----------
+function makeSample(){
+  const c=document.createElement('canvas');c.width=1440;c.height=900;const g=c.getContext('2d');
+  const bg=g.createLinearGradient(0,0,1440,900);bg.addColorStop(0,'#fbfaf7');bg.addColorStop(1,'#efece4');g.fillStyle=bg;g.fillRect(0,0,1440,900);
+  g.fillStyle='#14161d';g.fillRect(0,0,1440,72);
+  g.fillStyle='#fff';g.font='600 24px system-ui';g.fillText('Studio',48,45);
+  g.font='18px system-ui';g.fillStyle='#b9bdcc';['Work','About','Contact'].forEach((t,i)=>g.fillText(t,1100+i*100,44));
+  g.fillStyle='#14161d';g.font='400 76px Georgia,serif';g.fillText('Design with',80,260);g.fillText('intent.',80,350);
+  g.fillStyle='#6b6f7b';g.font='22px system-ui';g.fillText('Brand identity, packaging and interfaces for teams',80,410);g.fillText('that care about the details.',80,444);
+  const bt=g.createLinearGradient(80,0,300,0);bt.addColorStop(0,'#7c5cff');bt.addColorStop(1,'#ff4fa3');g.fillStyle=bt;g.beginPath();g.roundRect(80,490,220,56,28);g.fill();
+  g.fillStyle='#fff';g.font='600 18px system-ui';g.fillText('View my work',120,525);
+  const cols=[['#7c5cff','#22d3ee'],['#ff4fa3','#ff8a3d'],['#22d3ee','#7c5cff']];
+  cols.forEach((p,i)=>{const x=80+i*430,y=620;const gr=g.createLinearGradient(x,y,x+390,y+250);gr.addColorStop(0,p[0]);gr.addColorStop(1,p[1]);g.fillStyle=gr;g.beginPath();g.roundRect(x,y,390,250,18);g.fill()});
+  const im=new Image();im.onload=()=>{S.img=im;draw()};im.src=c.toDataURL();
+}
+
+// ---------- drawing ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function image(x,y,w,h,r){
+  ctx.save();rr(x,y,w,h,r);ctx.clip();
+  ctx.fillStyle='#0d0f15';ctx.fillRect(x,y,w,h);
+  if(S.img){
+    const iw=S.img.naturalWidth,ih=S.img.naturalHeight;
+    const k=S.fit==='cover'?Math.max(w/iw,h/ih):Math.min(w/iw,h/ih);
+    const dw=iw*k,dh=ih*k;
+    ctx.drawImage(S.img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+  }
+  ctx.restore();
+}
+function bgFill(){
+  const b=S.custom||BGS[S.bg],W=S.W,H=S.H;
+  const t=b.a*Math.PI/180,sx=Math.sin(t),sy=-Math.cos(t),L=Math.abs(W*sx)+Math.abs(H*sy);
+  const g=ctx.createLinearGradient(W/2-sx*L/2,H/2-sy*L/2,W/2+sx*L/2,H/2+sy*L/2);
+  b.c.forEach((c,i)=>g.addColorStop(b.c.length===1?0:i/(b.c.length-1),c));
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+// device natural sizes (unit u = 1 at width 1000)
+function metrics(){
+  if(S.frame==='phone'){return{w:1000,h:2060}}
+  if(S.frame==='laptop'){return{w:1000,h:(1000*.9-48)*.625+48+30}}
+  return{w:1000,h:625+64}
+}
+function drawDevice(){
+  const m=metrics(),f=S.frame;
+  if(f==='browser'){
+    const R=22,ch=64;
+    ctx.fillStyle='#1b1e27';rr(0,0,m.w,m.h,R);ctx.fill();
+    ctx.strokeStyle='#ffffff18';ctx.lineWidth=2;ctx.stroke();
+    ['#ff5f57','#febc2e','#28c840'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(40+i*30,ch/2,8,0,7);ctx.fill()});
+    ctx.fillStyle='#10121a';rr(m.w/2-230,14,460,36,18);ctx.fill();
+    ctx.fillStyle='#9aa0b4';ctx.font='500 17px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(S.url||'',m.w/2,33);
+    ctx.save();rr(0,0,m.w,m.h,R);ctx.clip();image(0,ch,m.w,m.h-ch,0);ctx.restore();
+  }else if(f==='laptop'){
+    const lw=900,lx=(1000-lw)/2,bz=24,lh=(lw-2*bz)*.625+2*bz;
+    ctx.fillStyle='#252833';rr(lx,0,lw,lh,26);ctx.fill();
+    ctx.strokeStyle='#ffffff1c';ctx.lineWidth=2;ctx.stroke();
+    image(lx+bz,bz,lw-2*bz,lh-2*bz,8);
+    ctx.fillStyle='#0a0b0f';ctx.beginPath();ctx.arc(1000/2,bz/2,3.5,0,7);ctx.fill();
+    // base
+    const by=lh;ctx.fillStyle='#c9ccd8';
+    ctx.beginPath();ctx.moveTo(40,by);ctx.lineTo(960,by);ctx.quadraticCurveTo(1000,by,992,by+16);ctx.quadraticCurveTo(985,by+30,950,by+30);ctx.lineTo(50,by+30);ctx.quadraticCurveTo(15,by+30,8,by+16);ctx.quadraticCurveTo(0,by,40,by);ctx.fill();
+    ctx.fillStyle='#aeb2c2';rr(420,by,160,9,[0,0,10,10]);ctx.fill();
+  }else{
+    const R=150,bz=34;
+    ctx.fillStyle='#0c0d12';rr(0,0,m.w,m.h,R);ctx.fill();
+    ctx.strokeStyle='#4a4f63';ctx.lineWidth=5;ctx.stroke();
+    image(bz,bz,m.w-2*bz,m.h-2*bz,R-bz+6);
+    ctx.fillStyle='#000';rr(m.w/2-110,bz+22,220,52,26);ctx.fill();
+  }
+}
+function draw(){
+  ctx.clearRect(0,0,S.W,S.H);bgFill();
+  const m=metrics(),k0=S.scale/100*.92;
+  const k=Math.min(S.W*k0/m.w,S.H*k0/m.h);
+  // shadow is cast by a silhouette drawn first, so the screenshot is never dimmed
+  ctx.save();ctx.translate(S.W/2,S.H/2);ctx.rotate(S.tilt*Math.PI/180);ctx.scale(k,k);ctx.translate(-m.w/2,-m.h/2);
+  if(S.shadow>0){
+    ctx.save();
+    ctx.shadowColor=`rgba(0,0,0,${.2+S.shadow/100*.5})`;ctx.shadowBlur=(30+S.shadow*1.3)/k;ctx.shadowOffsetY=(16+S.shadow*.45)/k;
+    ctx.fillStyle='#000';
+    if(S.frame==='laptop'){const lw=900,lx=50,lh=(lw-48)*.625+48;rr(lx,0,lw,lh+30,26);}
+    else rr(0,0,m.w,m.h,S.frame==='phone'?150:22);
+    ctx.fill();ctx.restore();
+  }
+  drawDevice();
+  ctx.restore();
+}
+function resize(){const [w,h]=$('#ratio').value.split('x').map(Number);S.W=cv.width=w;S.H=cv.height=h;draw()}
+
+// ---------- input ----------
+function load(file){
+  if(!file||!file.type.startsWith('image/')){say('That file is not an image.');return}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{S.img=im;draw();say(`Loaded ${file.name||'image'} (${im.naturalWidth} x ${im.naturalHeight}).`)};
+  im.onerror=()=>say('Could not read that image.');
+  im.src=url;
+}
+const say=t=>$('#status').textContent=t;
+const drop=$('#drop');
+drop.onclick=()=>$('#file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+$('#file').onchange=e=>load(e.target.files[0]);
+['dragenter','dragover'].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it)load(it.getAsFile())});
+$('#sample').onclick=makeSample;
+
+function seg(id,key){const el=$(id);el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()}}
+seg('#frame','frame');seg('#fit','fit');
+const bind=(id,key,out,suf)=>{const el=$(id);el.oninput=()=>{S[key]=+el.value;if(out)$(out).textContent=el.value+(suf||'');draw()}};
+bind('#tilt','tilt','#tiltV','°');bind('#scale','scale','#scaleV','%');bind('#shadow','shadow','#shadowV','');
+['#tiltV','#scaleV','#shadowV'].forEach((s,i)=>$(s).textContent=[S.tilt+'°',S.scale+'%',S.shadow][i]);
+$('#url').oninput=e=>{S.url=e.target.value;draw()};
+$('#ratio').onchange=resize;
+
+$('#bgs').innerHTML=BGS.map((b,i)=>`<button data-i="${i}" class="${i===0?'on':''}" style="background:linear-gradient(${b.a}deg,${b.c.join(',')})" aria-label="Background ${i+1}"></button>`).join('');
+$('#bgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.bg=+b.dataset.i;S.custom=null;document.querySelectorAll('#bgs button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+const cust=()=>{S.custom={c:[$('#c1').value,$('#c2').value],a:135};document.querySelectorAll('#bgs button').forEach(x=>x.classList.remove('on'));draw()};
+$('#c1').oninput=cust;$('#c2').oninput=cust;
+
+$('#png').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`mockup-${S.frame}-${S.W}x${S.H}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say('PNG downloaded.')});
+$('#copy').onclick=()=>cv.toBlob(async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);say('Image copied to the clipboard.')}catch(e){say('Copying images is not allowed here. Use Download PNG instead.')}});
+
+makeSample();
+})();
+</script>
+</body>
+</html>

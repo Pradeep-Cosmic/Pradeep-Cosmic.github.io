@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reassemble · A gadget repair puzzle</title>
+<style>
+:root{--bg:#a8f0c0;--ink:#1b1b2f;--mut:#2f4a6b;--hard:4px 4px 0 #1b1b2f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:600 15px/1.5 "Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:860px;margin:0 auto;padding:20px 16px 36px}
+.eyebrow{font:800 11px/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+h1{font:900 46px/1.05 "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:10px 0 4px;color:#fff;text-shadow:3px 3px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;background:var(--ink);border-radius:3px}
+.hud{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 12px}
+.hud div{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;box-shadow:3px 3px 0 var(--ink)}
+.hud small{display:block;font:800 10px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hud b{font:900 18px "Trebuchet MS",system-ui,sans-serif}
+.stage{position:relative;background:#fff4d6;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:var(--hard)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:10/7;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+.ctl{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{padding:12px 16px;border-radius:12px;border:3px solid var(--ink);background:#fff;color:var(--ink);font:900 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;user-select:none;box-shadow:3px 3px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn.on{background:#ffd23f}
+.btn.pri{background:#3a86ff;color:#fff}
+#note{min-height:46px;margin-top:12px;font-size:14px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff}
+#note.bad{background:#ffe08a}#note.ok{background:#b8f2c9}
+.overlay{position:absolute;inset:0;background:#fff4d6f2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
+.overlay[hidden]{display:none}.overlay.win{background:#fff4d6a6;justify-content:flex-end;padding-bottom:30px}
+.overlay h2{font:900 32px "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:0;color:#ff6b9d;text-shadow:2px 2px 0 var(--ink)}
+.overlay p{margin:0;max-width:44ch;font-size:14px}
+.overlay .btn{padding:12px 28px;background:#3a86ff;color:#fff;margin-top:8px}
+.stars{font:900 34px "Trebuchet MS",sans-serif;letter-spacing:.1em;color:#ffd23f;text-shadow:2px 2px 0 var(--ink)}
+.foot{margin-top:16px;font-size:12px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Gadget bench · Repair puzzle</div>
+  <h1>Reassemble</h1>
+  <div class="hud">
+    <div><small>Device</small><b id="hD">1</b></div>
+    <div><small>Time</small><b id="hT">0.0</b></div>
+    <div><small>Mistakes</small><b id="hM">0</b></div>
+    <div><small>Parts left</small><b id="hP">0</b></div>
+    <div><small>Best</small><b id="hB">-</b></div>
+  </div>
+  <div class="stage">
+    <canvas id="cv" width="800" height="560" aria-label="Repair bench. Drag parts from the tray into the device, or press a number key then Enter."></canvas>
+    <div class="overlay" id="ov"><div class="eyebrow">A tidy bench, a pile of parts</div><h2>Reassemble</h2><p>Someone took the gadget apart and left the parts in a heap. Put it back together, one part at a time, in the right order. Some parts cannot go in until something else is in place.</p><button class="btn" id="ovB">Start</button></div>
+  </div>
+  <div class="ctl">
+    <button class="btn" id="bHint">Hint (+10 s)</button>
+    <button class="btn" id="bRestart">Restart</button>
+    <button class="btn on" id="bSound">Sound on</button>
+  </div>
+  <div id="note" aria-live="polite">Drag a part onto its place in the device.</div>
+  <p class="foot">Drag with a mouse or finger. Keyboard: press 1-9 to pick a part, then Enter to fit it, or Backspace to put the last spare part in the bin. A screw that belongs to nothing goes in the bin on the left. Hint costs ten seconds.</p>
+  <span class="sr" id="sr" aria-live="polite"></span>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),cx=cv.getContext('2d'),W=800,H=560;
+const KEY='reassemble.v1';let rec={};try{rec=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}};
+const INK='#1b1b2f';
+
+// ---- audio (synthesised) ----
+let ac=null,sound=true;
+function tone(f,d,type='square',v=.06,when=0){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sSnap=()=>{tone(520,.07);tone(780,.09,'square',.05,.06)};
+const sBad=()=>{tone(150,.22,'sawtooth',.07)};
+const sBin=()=>{tone(300,.08,'triangle',.07);tone(200,.1,'triangle',.06,.07)};
+const sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',.06,i*.11));
+
+// ---- devices ----
+// slot: centre inside the device area (the device sits in the left 0-480 px). needs: ids that must be fitted first.
+const DEVICES=[
+ {name:'GPS tracker',tint:'#7bb6df',manual:['Fit the board on the base.','Clip the GPS module and the battery onto the board.','Close the lid last.'],showManual:true,
+  base:{x:250,y:300,w:300,h:230,color:'#d9dee8'},
+  parts:[
+   {id:'board',kind:'board',name:'Circuit board',w:210,h:140,slot:[250,300],needs:[]},
+   {id:'gps',kind:'gps',name:'GPS module',w:70,h:70,slot:[190,280],needs:['board']},
+   {id:'batt',kind:'battery',name:'Battery',w:110,h:56,slot:[290,335],needs:['board']},
+   {id:'lid',kind:'lid',name:'Lid',w:290,h:220,slot:[250,300],needs:['gps','batt'],color:'#7bb6df'}]},
+ {name:'Handheld console',tint:'#ff9ad5',manual:['Power and logic go in first.','Anything that faces the player goes in after that.','The front shell closes it all.'],showManual:true,
+  base:{x:250,y:300,w:380,h:230,color:'#f1e7ff',r:60},
+  parts:[
+   {id:'mb',kind:'board',name:'Motherboard',w:200,h:120,slot:[250,305],needs:[]},
+   {id:'batt',kind:'battery',name:'Battery',w:110,h:56,slot:[250,385],needs:['mb']},
+   {id:'spk',kind:'speaker',name:'Speaker',w:58,h:58,slot:[360,260],needs:['mb']},
+   {id:'scr',kind:'screen',name:'Screen',w:190,h:110,slot:[250,285],needs:['mb','batt']},
+   {id:'pad',kind:'dpad',name:'Buttons',w:70,h:70,slot:[130,300],needs:['mb']},
+   {id:'shell',kind:'lid',name:'Front shell',w:370,h:222,slot:[250,300],needs:['scr','pad','spk'],color:'#ff9ad5',r:58}],
+  decoys:[{id:'d1',kind:'screw',name:'Spare screw',w:34,h:34}]},
+ {name:'Smart speaker',tint:'#ffd23f',manual:null,showManual:false,
+  base:{x:250,y:300,w:250,h:260,color:'#e9e4d8',r:40},
+  parts:[
+   {id:'woof',kind:'speaker',name:'Woofer',w:120,h:120,slot:[250,360],needs:[]},
+   {id:'pcb',kind:'board',name:'Control board',w:150,h:90,slot:[250,255],needs:['woof']},
+   {id:'mic',kind:'mic',name:'Mic ring',w:110,h:40,slot:[250,205],needs:['pcb']},
+   {id:'batt',kind:'battery',name:'Battery',w:90,h:46,slot:[250,305],needs:['woof','pcb']},
+   {id:'mesh',kind:'mesh',name:'Cover mesh',w:240,h:250,slot:[250,300],needs:['mic','batt'],color:'#ffd23f',r:36}],
+  decoys:[{id:'d1',kind:'screw',name:'Spare screw',w:34,h:34},{id:'d2',kind:'ribbon',name:'Loose ribbon cable',w:80,h:24}]}
+];
+
+// ---- drawing helpers ----
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function box(x,y,w,h,fill,r=10,lw=4){rr(x-w/2,y-h/2,w,h,r);cx.fillStyle=fill;cx.fill();cx.lineWidth=lw;cx.strokeStyle=INK;cx.stroke()}
+function drawKind(p,x,y,alpha=1){
+  const w=p.w,h=p.h;cx.save();cx.globalAlpha=alpha;cx.lineJoin='round';
+  switch(p.kind){
+  case 'board':box(x,y,w,h,'#3ddc84',10);cx.fillStyle='#fff4d6';for(let i=0;i<3;i++){cx.fillRect(x-w*.38+i*w*.26,y-h*.28,w*.16,h*.22);cx.strokeStyle=INK;cx.lineWidth=2.5;cx.strokeRect(x-w*.38+i*w*.26,y-h*.28,w*.16,h*.22)}
+    cx.strokeStyle='#1b7a4a';cx.lineWidth=3;cx.beginPath();cx.moveTo(x-w*.4,y+h*.25);cx.lineTo(x-w*.1,y+h*.25);cx.lineTo(x,y+h*.1);cx.lineTo(x+w*.4,y+h*.1);cx.stroke();break;
+  case 'gps':box(x,y,w,h,'#2b2f4a',8);box(x,y,w*.55,h*.55,'#fff4d6',4,3);cx.fillStyle='#ff4b4b';cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();break;
+  case 'battery':box(x,y,w,h,'#3a86ff',10);cx.fillStyle='#fff';cx.fillRect(x-w*.38,y-h*.22,w*.5,h*.44);box(x+w/2+7,y,12,h*.36,'#ffd23f',3,3);cx.fillStyle=INK;cx.font='900 '+Math.round(h*.4)+'px Trebuchet MS';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('+',x+w*.28,y+1);break;
+  case 'lid':box(x,y,w,h,p.color||'#7bb6df',p.r||18);box(x,y,w*.62,h*.5,'#ffffff55',12,3);cx.strokeStyle=INK;cx.lineWidth=3;cx.beginPath();cx.arc(x-w*.4,y-h*.38,6,0,7);cx.arc(x+w*.4,y-h*.38,6,0,7);cx.arc(x-w*.4,y+h*.38,6,0,7);cx.arc(x+w*.4,y+h*.38,6,0,7);cx.stroke();break;
+  case 'screen':box(x,y,w,h,'#1b1b2f',8);box(x,y,w-16,h-16,'#8fd3ff',4,2);cx.fillStyle='#ffffff99';cx.beginPath();cx.moveTo(x-w*.4,y-h*.32);cx.lineTo(x-w*.1,y-h*.32);cx.lineTo(x-w*.32,y+h*.3);cx.lineTo(x-w*.42,y+h*.3);cx.fill();break;
+  case 'speaker':{cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fillStyle='#ff9f1c';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();cx.beginPath();cx.arc(x,y,w*.3,0,7);cx.fillStyle='#fff4d6';cx.fill();cx.lineWidth=3;cx.stroke();cx.beginPath();cx.arc(x,y,w*.1,0,7);cx.fillStyle=INK;cx.fill();break}
+  case 'dpad':{cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=4;const a=w*.18,b=w*.46;cx.beginPath();cx.moveTo(x-a,y-b);cx.lineTo(x+a,y-b);cx.lineTo(x+a,y-a);cx.lineTo(x+b,y-a);cx.lineTo(x+b,y+a);cx.lineTo(x+a,y+a);cx.lineTo(x+a,y+b);cx.lineTo(x-a,y+b);cx.lineTo(x-a,y+a);cx.lineTo(x-b,y+a);cx.lineTo(x-b,y-a);cx.lineTo(x-a,y-a);cx.closePath();cx.fill();cx.stroke();break}
+  case 'mic':box(x,y,w,h,'#a855f7',h/2);cx.fillStyle='#fff4d6';for(let i=-2;i<=2;i++){cx.beginPath();cx.arc(x+i*w*.17,y,4,0,7);cx.fill()}break;
+  case 'mesh':box(x,y,w,h,p.color||'#ffd23f',p.r||30);cx.fillStyle=INK;for(let i=-4;i<=4;i++)for(let j=-5;j<=5;j++){cx.beginPath();cx.arc(x+i*w*.095,y+j*h*.085,2.4,0,7);cx.fill()}break;
+  case 'screw':cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fillStyle='#c9ced9';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();cx.beginPath();cx.moveTo(x-w*.28,y);cx.lineTo(x+w*.28,y);cx.moveTo(x,y-w*.28);cx.lineTo(x,y+w*.28);cx.lineWidth=3;cx.stroke();break;
+  case 'ribbon':box(x,y,w,h,'#ff6b9d',6);cx.strokeStyle=INK;cx.lineWidth=2.5;for(let i=-3;i<=3;i++){cx.beginPath();cx.moveTo(x+i*w*.12,y-h*.3);cx.lineTo(x+i*w*.12,y+h*.3);cx.stroke()}break;
+  }
+  cx.restore();
+}
+
+// ---- state ----
+let G={mode:'idle',level:0,t:0,mistakes:0,parts:[],decoys:[],installed:[],sel:-1,drag:null,msg:'',hintId:null,hintT:0,fx:[],started:false};
+window.__R=G;
+function trayPos(i,n){const cols=2,col=i%cols,row=Math.floor(i/cols);return [560+col*118,110+row*108]}
+function load(i){
+  const D=DEVICES[i];G.level=i;G.t=0;G.mistakes=0;G.installed=[];G.sel=-1;G.drag=null;G.hintId=null;G.fx=[];G.hintT=0;
+  const all=D.parts.map(p=>({...p,kind:p.kind,decoy:false,placed:false})).concat((D.decoys||[]).map(p=>({...p,decoy:true,placed:false})));
+  // shuffle tray order deterministically per level so results are repeatable
+  let s=(i+1)*7919;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let k=all.length-1;k>0;k--){const j=Math.floor(rnd()*(k+1));[all[k],all[j]]=[all[j],all[k]]}
+  all.forEach((p,k)=>{const [x,y]=trayPos(k,all.length);p.hx=x;p.hy=y;p.x=x;p.y=y;p.k=k;p.scale=Math.min(1,86/Math.max(p.w,p.h))});
+  G.parts=all;G.mode='play';G.msg=D.showManual?'Follow the service card.':'No manual this time. Work out the order.';
+  $('#ov').hidden=true;$('#ov').className='overlay';note(G.msg);updHud();
+}
+function note(t,cls=''){const n=$('#note');n.textContent=t;n.className=cls;$('#sr').textContent=t}
+function updHud(){
+  $('#hD').textContent=(G.level+1)+' / '+DEVICES.length;$('#hT').textContent=G.t.toFixed(1);$('#hM').textContent=G.mistakes;
+  $('#hP').textContent=G.parts.filter(p=>!p.placed&&!p.decoy).length;
+  const b=rec['L'+G.level];$('#hB').textContent=b?b.score:'-';
+}
+const need=p=>p.needs.filter(id=>!G.installed.includes(id));
+function install(p){
+  // returns true if fitted. Only real parts can be fitted; the rest bounce back.
+  if(p.decoy){mistake(`The ${p.name.toLowerCase()} doesn't belong in the device.`);return false}
+  const miss=need(p);
+  if(miss.length){const names=miss.map(id=>DEVICES[G.level].parts.find(q=>q.id===id).name.toLowerCase());mistake(`The ${p.name.toLowerCase()} can't go in yet. Fit the ${names.join(' and the ')} first.`);return false}
+  p.placed=true;p.x=p.slot[0];p.y=p.slot[1];p.scale=1;G.installed.push(p.id);sSnap();spark(p.x,p.y);
+  note(`${p.name} fitted.`,'ok');updHud();
+  if(G.parts.every(q=>q.placed))finish();
+  return true;
+}
+function mistake(t){G.mistakes++;sBad();note(t,'bad');G.shake=.25;updHud()}
+function bin(p){
+  if(!p.decoy){mistake(`The ${p.name.toLowerCase()} is part of the device. Don't bin it.`);return}
+  p.placed=true;p.binned=true;sBin();note(`${p.name} in the bin. Good catch.`,'ok');updHud();
+  if(G.parts.every(q=>q.placed))finish();
+}
+function spark(x,y){for(let i=0;i<10;i++)G.fx.push({x,y,vx:(Math.random()-.5)*240,vy:(Math.random()-.5)*240,t:.5,c:['#ffd23f','#ff6b9d','#3a86ff','#3ddc84'][i%4]})}
+function finish(){
+  G.mode='done';const D=DEVICES[G.level];
+  const score=Math.max(0,Math.round(1000-G.t*7-G.mistakes*70));
+  const stars=score>=800?3:score>=550?2:1;
+  const prev=rec['L'+G.level];if(!prev||score>prev.score)rec['L'+G.level]={score,stars,t:+G.t.toFixed(1)};save();updHud();sWin();
+  const last=G.level>=DEVICES.length-1;
+  setTimeout(()=>{if(G.mode!=='done')return;
+    $('#ov').innerHTML=`<div class="eyebrow">${D.name} · working again</div><h2>Fixed it</h2><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>${G.t.toFixed(1)} seconds, ${G.mistakes} mistake${G.mistakes===1?'':'s'}. Score ${score}. Best ${rec['L'+G.level].score}.</p><button class="btn" id="ovB">${last?'Play again from device 1':'Next device'}</button>`;
+    $('#ov').className='overlay win';$('#ov').hidden=false;$('#ovB').onclick=()=>load(last?0:G.level+1);},650);
+}
+
+// ---- input ----
+function pt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+const BIN={x:60,y:490,w:90,h:90};
+const inBin=(x,y)=>x>BIN.x-BIN.w/2&&x<BIN.x+BIN.w/2&&y>BIN.y-BIN.h/2&&y<BIN.y+BIN.h/2;
+function hit(p,x,y){const w=p.w*p.scale,h=p.h*p.scale;return Math.abs(x-p.x)<w/2+4&&Math.abs(y-p.y)<h/2+4}
+cv.addEventListener('pointerdown',e=>{
+  if(G.mode!=='play')return;const [x,y]=pt(e);
+  for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];if(p.placed)continue;if(hit(p,x,y)){G.drag={p,dx:p.x-x,dy:p.y-y};G.sel=i;p.scale=1;G.parts.splice(i,1);G.parts.push(p);G.sel=G.parts.length-1;try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.classList.add('drag');return}}
+});
+cv.addEventListener('pointermove',e=>{if(!G.drag)return;const [x,y]=pt(e);G.drag.p.x=x+G.drag.dx;G.drag.p.y=y+G.drag.dy});
+const release=e=>{
+  if(!G.drag)return;cv.classList.remove('drag');const p=G.drag.p;G.drag=null;
+  if(inBin(p.x,p.y)){bin(p);if(!p.placed)goHome(p);return}
+  const onDevice=p.x<500;
+  if(onDevice&&!p.decoy){const near=Math.hypot(p.x-p.slot[0],p.y-p.slot[1])<46;if(near){if(!install(p))goHome(p)}else{goHome(p);note('Not quite. Line the part up with its outline.')}return}
+  if(onDevice&&p.decoy){mistake(`The ${p.name.toLowerCase()} doesn't belong in the device.`);goHome(p);return}
+  goHome(p);
+};
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+function goHome(p){p.tx=p.hx;p.ty=p.hy;p.homing=true;p.scale=Math.min(1,86/Math.max(p.w,p.h))}
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(G.mode!=='play'){if((e.key==='Enter'||e.key===' ')&&!$('#ov').hidden){e.preventDefault();$('#ovB').click()}return}
+  const k=e.key;
+  if(/^[1-9]$/.test(k)){const list=G.parts.filter(p=>!p.placed).sort((a,b)=>a.k-b.k);const p=list[+k-1];if(p){G.sel=G.parts.indexOf(p);note(`Selected: ${p.name}. Press Enter to fit it.`)}return}
+  if(k==='Enter'&&G.sel>=0&&G.parts[G.sel]&&!G.parts[G.sel].placed){e.preventDefault();const p=G.parts[G.sel];if(p.decoy){mistake(`The ${p.name.toLowerCase()} doesn't belong in the device. Press Backspace to bin it.`)}else install(p);return}
+  if(k==='Backspace'&&G.sel>=0&&G.parts[G.sel]&&!G.parts[G.sel].placed){e.preventDefault();bin(G.parts[G.sel])}
+  if(k==='h'||k==='H')hint();
+});
+function hint(){
+  if(G.mode!=='play')return;G.t+=10;
+  const next=G.parts.find(p=>!p.placed&&!p.decoy&&!need(p).length);
+  G.hintId=next&&next.id;G.hintT=3;note(next?`Hint: try the ${next.name.toLowerCase()} next. (+10 s)`:'Everything real is fitted. Bin the spares. (+10 s)');updHud();
+}
+$('#bHint').onclick=hint;
+$('#bRestart').onclick=()=>{if(G.mode!=='idle')load(G.level)};
+$('#bSound').onclick=()=>{sound=!sound;$('#bSound').textContent=sound?'Sound on':'Sound off';$('#bSound').classList.toggle('on',sound)};
+$('#ovB').onclick=()=>load(0);
+
+// ---- simulation + draw ----
+function update(dt){
+  if(G.mode==='play'){G.t+=dt;if(Math.floor(G.t*10)!==G._h){G._h=Math.floor(G.t*10);$('#hT').textContent=G.t.toFixed(1)}}
+  for(const p of G.parts){if(p.homing&&!(G.drag&&G.drag.p===p)){p.x+=(p.tx-p.x)*Math.min(1,dt*16);p.y+=(p.ty-p.y)*Math.min(1,dt*16);if(Math.hypot(p.x-p.tx,p.y-p.ty)<.5){p.x=p.tx;p.y=p.ty;p.homing=false}}}
+  for(const f of G.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt}G.fx=G.fx.filter(f=>f.t>0);
+  if(G.hintT>0){G.hintT-=dt;if(G.hintT<=0)G.hintId=null}
+  if(G.shake>0)G.shake-=dt;
+}
+function draw(){
+  const D=DEVICES[G.level];
+  cx.save();if(G.shake>0)cx.translate((Math.random()-.5)*8,(Math.random()-.5)*6);
+  cx.fillStyle='#fff4d6';cx.fillRect(-10,-10,W+20,H+20);
+  // bench grid
+  cx.strokeStyle='#1b1b2f14';cx.lineWidth=2;for(let x=0;x<W;x+=40){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=40){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}
+  // tray
+  rr(512,56,270,454,22);cx.fillStyle='#ffffffcc';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();
+  cx.fillStyle=INK;cx.font='900 12px Trebuchet MS';cx.textAlign='center';cx.textBaseline='alphabetic';cx.fillText('PARTS TRAY',647,40);
+  cx.fillText(D.name.toUpperCase(),250,40);
+  // device base
+  box(D.base.x,D.base.y,D.base.w,D.base.h,D.base.color,D.base.r||24);
+  // ghost slots
+  for(const p of D.parts){
+    if(G.installed.includes(p.id))continue;
+    const hint=G.hintId===p.id;
+    cx.save();cx.setLineDash([8,6]);cx.lineWidth=hint?5:3;cx.strokeStyle=hint?'#ff3b6b':'#1b1b2f66';
+    if(p.kind==='speaker'){cx.beginPath();cx.arc(p.slot[0],p.slot[1],p.w/2,0,7);cx.stroke()}else{rr(p.slot[0]-p.w/2,p.slot[1]-p.h/2,p.w,p.h,10);cx.stroke()}
+    cx.restore();
+  }
+  // installed in order
+  for(const id of G.installed){const p=G.parts.find(q=>q.id===id);if(p)drawKind(p,p.slot[0],p.slot[1])}
+  // bin
+  rr(BIN.x-BIN.w/2,BIN.y-BIN.h/2,BIN.w,BIN.h,12);cx.fillStyle='#e9edf5';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();
+  cx.fillStyle=INK;cx.textAlign='center';cx.font='900 11px Trebuchet MS';cx.fillText('BIN',BIN.x,BIN.y+4);cx.fillRect(BIN.x-22,BIN.y-26,44,5);cx.fillRect(BIN.x-6,BIN.y-31,12,5);
+  // manual
+  if(D.showManual){cx.font='600 11px Trebuchet MS';const items=D.manual.map((l,i)=>`${i+1}. ${l}`);const hs=items.map(t=>lines(t,134)*13+5);const ch=36+hs.reduce((a,b)=>a+b,0);rr(24,52,152,ch,10);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();cx.fillStyle=INK;cx.font='900 10px Trebuchet MS';cx.textAlign='left';cx.fillText('SERVICE CARD',34,70);cx.font='600 11px Trebuchet MS';let yy=88;items.forEach((t,i)=>{wrap(t,34,yy,134);yy+=hs[i]})}
+  else{rr(24,66,150,70,10);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();cx.fillStyle=INK;cx.font='600 11px Trebuchet MS';cx.textAlign='left';wrap('No service card. Read the error messages.',34,90,132)}
+  // tray parts (not placed), selected outline
+  const sel=G.parts[G.sel];
+  for(const p of G.parts){if(p.placed)continue;
+    cx.save();cx.translate(p.x,p.y);cx.scale(p.scale,p.scale);
+    if(p===sel){cx.shadowColor='#ff3b6b';cx.shadowBlur=14}
+    drawKind(p,0,0);cx.restore();
+  }
+  // number tags for keyboard
+  const list=G.parts.filter(p=>!p.placed).sort((a,b)=>a.k-b.k);
+  list.forEach((p,i)=>{if(p===G.drag?.p)return;const tx=p.x-p.w*p.scale/2-2,ty=p.y-p.h*p.scale/2-2;cx.fillStyle=INK;cx.beginPath();cx.arc(tx+4,ty+4,10,0,7);cx.fill();cx.fillStyle='#fff';cx.font='900 11px Trebuchet MS';cx.textAlign='center';cx.fillText(i+1,tx+4,ty+8)});
+  for(const f of G.fx){cx.globalAlpha=Math.max(0,f.t*2);cx.fillStyle=f.c;cx.fillRect(f.x-4,f.y-4,8,8)}cx.globalAlpha=1;
+  cx.restore();
+}
+function lines(t,w){const words=t.split(' ');let line='',n=1;for(const wd of words){const test=line?line+' '+wd:wd;if(cx.measureText(test).width>w){n++;line=wd}else line=test}return n}
+function wrap(t,x,y,w){const words=t.split(' ');let line='',yy=y;for(const wd of words){const test=line?line+' '+wd:wd;if(cx.measureText(test).width>w){cx.fillText(line,x,yy);line=wd;yy+=13}else line=test}cx.fillText(line,x,yy)}
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+G.update=update;G.draw=draw;G.install=install;G.load=load;G.DEVICES=DEVICES;
+// idle preview behind the title overlay
+load(0);G.mode='idle';$('#ov').hidden=false;
+})();
+</script>
+</body>
+</html>
