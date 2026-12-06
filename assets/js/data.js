@@ -113,13 +113,12 @@ window.PK_DATA = {
       ] }
   ],
   featured: [
-    { t: 'Pulse', c: 'game', d: 'A beat-driven game with two modes, Rhythm and Orbit Hop. Playable right now, sound on.', a: 'game', case: '/play/pulse/', img: '/img/game/pulse-1.webp' },
+    { t: 'Overload', c: 'game', d: 'Survive a workday in three minutes: an arcade roguelite you can play right now, sound on.', a: 'game', g: 2, case: '/case-studies/overload/', img: '/img/game/overload-1.webp' },
     { t: 'Paramantra brand system', c: 'brand', d: 'A complete brand system for a global CRM company, from logo construction to tone of voice.', a: 'hex', case: '/case-studies/paramantra/', img: '/img/case/paramantra/hero-m.webp' },
     { t: 'Land Lords', c: 'app', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp' },
     { t: 'HomeAbroad', c: 'web', d: 'Cross-border property and mortgage platform helping global buyers purchase in the USA.', a: 'web', g: 4, img: '/img/web/homeabroad-1.webp' },
     { t: '92° Coffee', case: '/case-studies/92-coffee/', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp' },
-    { t: 'Lyca Mobile', c: 'print', d: 'A five-panel 5G social carousel and a partnership pitch deck for a global mobile network.', a: 'social', g: 1, img: '/img/print/lyca-carousel-1.webp' },
-    { t: 'PulseLeaf', c: 'print', d: 'Launch visuals and a smartwatch interface for a wellness wearable.', a: 'poster', g: 4, img: '/img/software/pulseleaf-1.webp' }
+    { t: 'Lyca Mobile', c: 'print', d: 'A five-panel 5G social carousel and a partnership pitch deck for a global mobile network.', a: 'social', g: 1, img: '/img/print/lyca-carousel-1.webp' }
   ],
   tools: [
     { g: 'Design', items: ['Photoshop', 'Illustrator', 'InDesign', 'Figma', 'Canva'] },
