@@ -135,6 +135,24 @@ h3{font-size:19px;letter-spacing:-.01em;font-weight:600;margin:0 0 4px}
 .row p{color:var(--mute);font-size:17px;margin:12px 0 0;max-width:46ch}
 .band9{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:18px}
 .band9 i{height:44px;border-radius:8px}
+/* case study depth: the challenge in numbers, and one card per brand colour */
+.challenge{display:grid;gap:28px 56px;align-items:end}
+@media(min-width:900px){.challenge{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.challenge h2{margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border:1px solid var(--line);border-radius:20px;background:var(--glass);overflow:hidden}
+.stats div{padding:18px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats dt{font-size:13px;color:var(--mute)}
+.stats dd{margin:4px 0 0;font:500 clamp(24px,3vw,34px) var(--mono);letter-spacing:-.02em}
+.teams{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.teams li{position:relative;padding:18px 16px 16px;border:1px solid var(--line);border-radius:20px;background:var(--glass);overflow:hidden}
+.teams li::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.teams i{display:block;width:34px;height:38px;background:var(--c);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);margin-bottom:14px}
+.teams b{display:block;font-size:17px}
+.teams span{display:block;color:var(--a);font-size:14px;font-weight:500;margin-top:2px}
+.teams p{color:var(--mute);font-size:15px;margin:10px 0 12px}
+.teams code{font:12px var(--mono);color:var(--mute)}
+.sub.teams-note{font-size:14px;margin-top:18px}
 .ba{position:relative;aspect-ratio:2/1;border-radius:24px;overflow:hidden;border:1px solid var(--line);margin-top:24px;--p:50%}
 @media(max-width:600px){.ba{aspect-ratio:4/3}}
 .ba svg{position:absolute;inset:0;width:100%;height:100%}
