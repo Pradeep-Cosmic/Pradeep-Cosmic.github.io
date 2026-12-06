@@ -19,6 +19,14 @@ COVERS = {**dict(re.findall(r"\{ k: '([^']+)', t: '[^']+'.*?cover: '([^']+)'", d
 
 SITE = 'Pradeep | Visual Designer'
 OG_HOME = 'Pradeep | Designer'  # Pradeep's own share title for the home page
+TAB_HOME = OG_HOME  # Pradeep's browser-tab title for the home page; inner pages read "<Page> | Pradeep"
+def tab_title(title, path): return TAB_HOME if path == 'index.html' else title.split(' | ')[0] + ' | Pradeep'
+# tab icon ("my brain never sticks to one tab": three stacked tabs) on every page, /play/ included
+ICONS = """<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">"""
 HYDRATE = """<script>
 /* apply saved theme and accent before first paint */
 try{var r=document.documentElement,m=localStorage.getItem('pk-mode'),v=JSON.parse(localStorage.getItem('pk-accent-vars')||'null');
@@ -92,10 +100,11 @@ def page(title, desc, body_attrs, main, path, og):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{title}</title>
+<title>{tab_title(title, path)}</title>
 <meta name="description" content="{desc}">
 {share_tags(OG_HOME if path == 'index.html' else title, desc, path, **og)}
 <meta name="color-scheme" content="light dark">
+{ICONS}
 {HYDRATE}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -402,6 +411,13 @@ for path, title, desc, kick, img in PLAY:
         src = re.sub(r'<script src="/assets/js/stats\.js[^"]*" defer></script>\n?', '', src)
         src = src.replace('</body>', STATS + '\n</body>', 1)
     f.write_text(src)
+
+# tab icon on every hand-made /play/ page, sub-pages included
+for f in sorted((ROOT / 'play').rglob('*.html')):
+    if 'vendor' in f.parts: continue
+    src = re.sub(r'\n<!-- icons -->.*?<!-- /icons -->', '', f.read_text(), flags=re.S)
+    src = src.replace('<title>Pulse | Pradeep | Visual Designer</title>', '<title>Pulse | Pradeep</title>').replace('<title>3D scenes · Pradeep</title>', '<title>3D scenes | Pradeep</title>')
+    f.write_text(src.replace('</title>', f'</title>\n<!-- icons -->\n{ICONS}\n<!-- /icons -->', 1))
 
 (ROOT / 'tools/og/cards.json').write_text(json.dumps(CARDS, indent=1, ensure_ascii=False) + '\n')
 print('built', 3 + len(MINI) + len(CATS), 'pages,', len(PLAY), 'play pages tagged,', len(CARDS), 'preview cards listed')
