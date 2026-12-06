@@ -87,6 +87,52 @@ def page(title, desc, body_attrs, main, path):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
 
+
+# "How I work" section on the home page (Paramantra as the worked example)
+def _hexp(cx, cy, r):
+    import math
+    pts = [(cx + r * math.cos(math.radians(k * 60 - 90)), cy + r * math.sin(math.radians(k * 60 - 90))) for k in range(6)]
+    return ''.join(f'<path d="M{cx} {cy}L{pts[k][0]:.1f} {pts[k][1]:.1f}L{pts[(k + 1) % 6][0]:.1f} {pts[(k + 1) % 6][1]:.1f}Z"/>' for k in range(6))
+SKETCH = (
+  '<svg class="pr-sketch" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Construction sketch: rough mark explorations and the hexagon built from six triangles on a circle grid">'
+  '<rect width="800" height="600" fill="var(--tile)"/>'
+  '<g class="gridl"><path d="M0 40H800M0 80H800M0 120H800M0 160H800M0 200H800M0 240H800M0 280H800M0 320H800M0 360H800M0 400H800M0 440H800M0 480H800M0 520H800M0 560H800M40 0V600M80 0V600M120 0V600M160 0V600M200 0V600M240 0V600M280 0V600M320 0V600M360 0V600M400 0V600M440 0V600M480 0V600M520 0V600M560 0V600M600 0V600M640 0V600M680 0V600M720 0V600M760 0V600"/></g>'
+  '<g class="rough"><circle cx="110" cy="120" r="46"/><circle cx="110" cy="120" r="22"/><path d="M80 210l30-52 30 52z" transform="translate(0 90)"/><path d="M70 395h80M110 355v80"/><rect x="72" y="400" width="76" height="76" rx="18" transform="rotate(8 110 438)"/></g>'
+  '<g class="x"><path d="M60 70l100 100M160 70L60 170M60 250l100 100M160 250L60 350"/></g>'
+  '<g class="cons"><circle cx="470" cy="260" r="200"/><circle cx="470" cy="260" r="160"/><circle cx="470" cy="260" r="60"/><path d="M230 260H710M470 20V500M300 90l340 340M640 90L300 430"/></g>'
+  '<g class="hexl">' + _hexp(470, 260, 160) + '</g>'
+  '<circle class="ring" cx="470" cy="260" r="186"/>'
+  '<g class="note"><text x="250" y="60">six pieces, one shape</text><text x="545" y="505">keep the centre open</text><path d="M560 488c-20-20-40-60-56-150"/></g>'
+  '</svg>')
+PROCESS = [
+  ('01', 'Listen first', "I start with questions, not pixels. Who is this for, what needs to change, and what would make the client proud to show it off?",
+   '/img/case/paramantra/business-areas.webp', 'Paramantra guide page mapping business areas to customer journeys with coloured hexagons', 'Paramantra: mapping every team to a customer journey before drawing anything.'),
+  ('02', 'Dig around', "Competitors, references, old files, the corners nobody asked me to look at. I collect far more than I use, because the odd find is usually the useful one.",
+   '/img/case/paramantra/photography.webp', 'Hexagon-cropped photography mood board: textures, an eye, a shell and a nebula', 'Building the photography mood: texture, light and cosmic detail.'),
+  ('03', 'Sketch wide', "Lots of rough directions, fast and a little ugly on purpose. Grids, shapes and half ideas, so the good one has some competition.",
+   None, None, 'Construction: six triangles on a circle grid became the hexagon.'),
+  ('04', 'Refine', "Fewer options, sharper details. Spacing, colour, type and the small rules that make everything hold together.",
+   '/img/case/paramantra/lumen-band.webp', 'The nine-colour Lumen Band with colour codes for each business function', 'The Lumen Band: one colour for every business function.'),
+  ('05', 'Hand it over', "Final files plus a guide anyone can follow, so the work still looks right long after it leaves my desk.",
+   '/img/case/paramantra/stationery.webp', 'Paramantra stationery set: letterhead, business cards and envelopes', 'Stationery, social and web, all from one system.'),
+]
+def _pmedia(n, img, alt):
+    return SKETCH if img is None else f'<img src="{img}" alt="{alt}" loading="lazy" decoding="async">'
+PROCESS_HTML = """<section class="band" id="process"><div class="wrap">
+ <div class="sec-head"><h2>How I work</h2><p>Every project starts messy and gets clearer one step at a time. Here is the path, with the Paramantra brand system as the example.</p></div>
+ <div class="proc" id="proc">
+  <ol class="pr-steps">""" + ''.join(
+    f'\n   <li class="pr-step{" on" if i == 0 else ""}" data-i="{i}"><button type="button" aria-controls="pr-f{i}" aria-pressed="{"true" if i == 0 else "false"}"><span class="pr-n">{n}</span><span class="pr-t"><b>{t}</b><span>{d}</span></span></button><figure class="pr-inline">{_pmedia(n, img, alt)}<figcaption>{cap}</figcaption></figure></li>'
+    for i, (n, t, d, img, alt, cap) in enumerate(PROCESS)) + """
+  </ol>
+  <div class="pr-stage" aria-live="polite">""" + ''.join(
+    f'<figure id="pr-f{i}" class="pr-frame{" on" if i == 0 else ""}">{_pmedia(n, img, alt)}<figcaption><span class="pr-n">{n}</span>{cap}</figcaption></figure>'
+    for i, (n, t, d, img, alt, cap) in enumerate(PROCESS)) + """</div>
+ </div>
+ <a class="pr-more" href="/case-studies/paramantra/">See the full Paramantra case study →</a>
+</div></section>
+"""
+
 HOME = """<main>
 <section class="band hero" id="signal" data-cursor="ring"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
  <div class="wrap">
@@ -102,6 +148,7 @@ HOME = """<main>
  <div class="grid" id="grid"></div>
 </div></section>
 
+""" + PROCESS_HTML + """
 <section class="band" id="about"><div class="wrap traj">
  <div><h2>About me</h2><p class="lede" style="margin-top:14px">This portfolio spans different points in my growth. Some pieces are recent, others are earlier work. I keep that range visible on purpose, because progress is part of the craft.</p>
   <div class="tools" id="tools"></div></div>
