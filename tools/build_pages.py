@@ -19,8 +19,8 @@ COVERS = {**dict(re.findall(r"\{ k: '([^']+)', t: '[^']+'.*?cover: '([^']+)'", d
 
 SITE = 'Pradeep | Visual Designer'
 OG_HOME = 'Pradeep | Designer'  # Pradeep's own share title for the home page
-TAB_HOME = 'Pradeep-Designer'  # Pradeep's own browser-tab title for the home page; inner pages read "<Page> · Pradeep-Designer"
-def tab_title(title, path): return TAB_HOME if path == 'index.html' else title.split(' | ')[0] + ' · ' + TAB_HOME
+TAB_HOME = OG_HOME  # Pradeep's browser-tab title for the home page; inner pages read "<Page> | Pradeep"
+def tab_title(title, path): return TAB_HOME if path == 'index.html' else title.split(' | ')[0] + ' | Pradeep'
 # tab icon ("my brain never sticks to one tab": three stacked tabs) on every page, /play/ included
 ICONS = """<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -416,7 +416,7 @@ for path, title, desc, kick, img in PLAY:
 for f in sorted((ROOT / 'play').rglob('*.html')):
     if 'vendor' in f.parts: continue
     src = re.sub(r'\n<!-- icons -->.*?<!-- /icons -->', '', f.read_text(), flags=re.S)
-    src = src.replace('<title>Pulse | Pradeep | Visual Designer</title>', '<title>Pulse · Pradeep-Designer</title>')
+    src = src.replace('<title>Pulse | Pradeep | Visual Designer</title>', '<title>Pulse | Pradeep</title>').replace('<title>3D scenes · Pradeep</title>', '<title>3D scenes | Pradeep</title>')
     f.write_text(src.replace('</title>', f'</title>\n<!-- icons -->\n{ICONS}\n<!-- /icons -->', 1))
 
 (ROOT / 'tools/og/cards.json').write_text(json.dumps(CARDS, indent=1, ensure_ascii=False) + '\n')
