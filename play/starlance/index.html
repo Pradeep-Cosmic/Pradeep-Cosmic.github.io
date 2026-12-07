@@ -56,12 +56,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 .legend div{display:flex;gap:10px;align-items:center;padding:8px 11px;border:1px solid var(--line);border-radius:14px;background:rgb(255 255 255/.04);font-size:12.5px;line-height:1.35;color:var(--mute)}
 .legend b{color:var(--ink);font-weight:600;display:block;font-size:13px}
 .legend canvas{flex:0 0 40px;width:40px;height:40px}
-.levels{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:520px}
-.levels button{font:500 11.5px var(--mono);color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:6px 10px;background:transparent;cursor:pointer}
-.levels button.got{color:var(--ink);border-color:rgb(255 255 255/.4)}
-.levels button.sel{background:#fff;color:#000;border-color:#fff}
-.levels button:disabled{cursor:default;opacity:.55}
-.keys{font:500 12px var(--mono);color:var(--mute);line-height:1.7}
+.keys{font:500 12px var(--mono);color:var(--mute);line-height:1.7;max-width:560px}
 .keys kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
 .tap{display:inline-flex;align-items:center;gap:8px;padding:14px 34px;border-radius:99px;background:linear-gradient(115deg,#06B6D4,#7C3AED);color:#fff;font:600 16px var(--sans);border:0;cursor:pointer;touch-action:manipulation}
 .tap:active{transform:scale(.96)}
@@ -120,16 +115,16 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     <div class="overlay" id="start">
       <h1>Starlance</h1>
       <p>Fly your ship across the galaxy, from the Moon to the edge of a black hole. Blast meteors, comets and aliens, catch stars to stay alive, and beat the big boss at the end of every level.</p>
-      <div class="sec">Choose a level</div>
-      <div class="levels" id="levels"></div>
+      <p class="hint">🔊 Turn your sound on: music, lasers and explosions are part of the game. M mutes.</p>
+      <div class="sec">8 levels, from the Moon to a black hole. Beat each boss to fly on to the next.</div>
       <button class="tap" id="go">Launch ▸</button>
-      <div class="keys">Move <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> or <kbd>WASD</kbd> · Fire: hold <kbd>Space</kbd> · Pause <kbd>P</kbd> · Mute <kbd>M</kbd><br>Phone: drag anywhere to fly. Keep your finger down and the ship fires by itself whenever something is in front of it.</div>
-      <div class="sec" style="margin-top:12px">Catch stars: each colour fills its own bar</div>
+      <div class="keys">Move left and right <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> · Fire: hold <kbd>Right mouse button</kbd> or <kbd>Space</kbd> · Pause <kbd>P</kbd> · Mute <kbd>M</kbd><br>Phone: drag left or right anywhere to steer. Keep your finger down and the ship fires by itself whenever something is in front of it.</div>
+      <div class="sec" style="margin-top:12px">Stars come when you need them: each colour fills its own bar</div>
       <div class="legend" id="legendStars">
-        <div><canvas data-i="heal" width="80" height="80"></canvas><span><b>Green star = Heal</b>Repairs your hull +30.</span></div>
-        <div><canvas data-i="ammo" width="80" height="80"></canvas><span><b>Amber star = Ammo</b>+50 shots. Every shot uses one.</span></div>
-        <div><canvas data-i="fuel" width="80" height="80"></canvas><span><b>Blue star = Fuel</b>+40 fuel. It burns down as you fly.</span></div>
-        <div><canvas data-i="power" width="80" height="80"></canvas><span><b>Purple star = Triple shot</b>Three lasers for 10 seconds.</span></div>
+        <div><canvas data-i="heal" width="80" height="80"></canvas><span><b>Green star = Heal</b>Comes when HULL is under half. +30.</span></div>
+        <div><canvas data-i="ammo" width="80" height="80"></canvas><span><b>Amber star = Ammo</b>Comes when AMMO runs low. +50 shots.</span></div>
+        <div><canvas data-i="fuel" width="80" height="80"></canvas><span><b>Blue star = Fuel</b>Comes when FUEL runs low. +40.</span></div>
+        <div><canvas data-i="power" width="80" height="80"></canvas><span><b>Purple star = Triple shot</b>A rare bonus: three lasers for 10s.</span></div>
       </div>
       <div class="sec">Shoot these: aliens are worth the most</div>
       <div class="legend" id="legendFoes">
@@ -238,27 +233,35 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     power: { col: '#A855F7', dark: '#1d0533', label: 'x3' }
   };
   const MAX = { hull: 100, ammo: 150, fuel: 100 };
+  const SHIP_Y = FH - 90;
+  // a refill star only comes when its bar drops below this share, and keeps coming until the bar is back up
+  const LOW = { hull: .5, ammo: .4, fuel: .4 };
+  const NEED = { hull: 'heal', ammo: 'ammo', fuel: 'fuel' };
 
   /* ---------- saved progress ---------- */
   let best = parseInt(store.get('starlance-best', '0'), 10) || 0;
-  let unlocked = clamp(parseInt(store.get('starlance-level', '1'), 10) || 1, 1, LEVELS.length);
   let tutDone = store.get('starlance-tut', '0') === '1';
   let muted = store.get('starlance-mute', '0') === '1';
-  let chosen = unlocked;
   $('best').textContent = best;
   $('snd').classList.toggle('muted', muted);
 
   /* ---------- audio: everything synthesised, no files ---------- */
+  // 0.1 s of silence as a WAV, used only to unlock audio on iPhones
+  const SILENT = 'data:audio/wav;base64,' + btoa('RIFF' + String.fromCharCode((36 + 800) & 255, (36 + 800) >> 8, 0, 0) + 'WAVEfmt ' + String.fromCharCode(16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0) + 'data' + String.fromCharCode(800 & 255, 800 >> 8, 0, 0) + String.fromCharCode(128).repeat(800));
   let ac = null, master = null, sfxBus = null, musBus = null, noiseBuf = null;
   function initAudio(){
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
+    // iPhones mute Web Audio when the ring/silent switch is on silent; asking for "playback" (and playing a silent clip on older iOS) makes it play like a video does
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { const a = new Audio(SILENT); a.setAttribute('playsinline', ''); a.loop = true; a.volume = .01; const pr = a.play(); if (pr) pr.catch(() => {}); } catch (e) {}
     ac = new AC();
+    if (ac.state === 'suspended') ac.resume();
     master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ac.destination);
     const comp = ac.createDynamicsCompressor(); comp.connect(master);
-    sfxBus = ac.createGain(); sfxBus.gain.value = .55; sfxBus.connect(comp);
-    musBus = ac.createGain(); musBus.gain.value = .22; musBus.connect(comp);
+    sfxBus = ac.createGain(); sfxBus.gain.value = .8; sfxBus.connect(comp);
+    musBus = ac.createGain(); musBus.gain.value = .32; musBus.connect(comp);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -294,6 +297,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     beep(){ if (!ac) return; tone(990, ac.currentTime, .08, 'square', .06); },
     alarm(){ if (!ac) return; tone(660, ac.currentTime, .12, 'square', .07, 440); },
     fanfare(){ if (!ac) return; const t = ac.currentTime; [[67, 0], [72, .12], [76, .24], [79, .36], [84, .52]].forEach(([m, d]) => { tone(mtof(m), t + d, .3, 'square', .1); tone(mtof(m - 12), t + d, .3, 'triangle', .14); }); },
+    levelUp(){ if (!ac) return; const t = ac.currentTime; tone(220, t, .6, 'sawtooth', .08, 880); [72, 76, 79, 84, 88].forEach((m, i) => tone(mtof(m), t + .3 + i * .07, .22, 'square', .09)); },
+    bossHit(){ if (!ac) return; const t = ac.currentTime; tone(140, t, .06, 'square', .12, 90); noise(t, .05, .14, 2500, 600); },
     lose(){ if (!ac) return; const t = ac.currentTime; [67, 63, 60, 55].forEach((m, i) => tone(mtof(m), t + i * .18, .3, 'triangle', .18)); }
   };
 
@@ -472,9 +477,11 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   let L = 0, lvl = LEVELS[0];
   let score = 0, levelStartScore = 0, time = 0;
   let P, foes, shots, ebullets, stars, parts, popups, warnings, boss, bgStars, scenery;
+  let needT = { hull: 1, ammo: 1, fuel: 1 }, levelUpT = 0;
   let dist = 0, bossDue = false, spawnAcc = {}, starTimer = 0, tut = null, banner = null, shake = 0, deadT = 0;
   let kills = { meteor: 0, comet: 0, alien: 0 }, shotsFired = 0, shotsHit = 0, lowWarn = { hull: 0, ammo: 0, fuel: 0 };
   const keys = {};
+  let rmb = false;
   const touch = { id: null, x: 0, y: 0, down: false };
 
   function makeBg(){
@@ -484,9 +491,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   }
   function resetLevel(i){
     L = i; lvl = LEVELS[L];
-    P = { x: FW / 2, y: FH - 120, hull: MAX.hull, ammo: MAX.ammo, fuel: MAX.fuel, inv: 0, cd: 0, power: 0, vx: 0, tilt: 0 };
+    P = { x: FW / 2, y: SHIP_Y, hull: MAX.hull, ammo: MAX.ammo, fuel: MAX.fuel, inv: 0, cd: 0, power: 0, vx: 0, tilt: 0 };
     foes = []; shots = []; ebullets = []; stars = []; parts = []; popups = []; warnings = [];
-    boss = null; bossDue = false; dist = 0; starTimer = 2; shake = 0; deadT = 0;
+    boss = null; bossDue = false; dist = 0; starTimer = rnd(14, 20); needT = { hull: 1, ammo: 1, fuel: 1 }; bubbles = []; talkT = rnd(3, 5); alienTalkT = rnd(3, 6); bossTalkT = 2; shake = 0; deadT = 0;
     spawnAcc = { meteor: 0, big: 0, comet: 0, saucer: 0, fighter: 0 };
     kills = { meteor: 0, comet: 0, alien: 0 }; shotsFired = 0; shotsHit = 0;
     score = levelStartScore;
@@ -500,12 +507,12 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 
   /* ---------- tutorial: one clear step at a time ---------- */
   const TUT = [
-    { msg: 'Move your ship', sub: 'Arrow keys or WASD. On a phone, drag anywhere.', done: s => s.moved > 90 },
-    { msg: 'Fire your lasers', sub: 'Hold Space. On a phone, keep your finger down: it fires when a target is ahead.', done: s => s.fired >= 6 },
+    { msg: 'Move your ship', sub: 'Left and right arrows, or A and D. On a phone, drag left or right.', done: s => s.moved > 90 },
+    { msg: 'Fire your lasers', sub: 'Hold the right mouse button or Space. On a phone, keep your finger down: it fires when a target is ahead.', done: s => s.fired >= 6 },
     { msg: 'Shoot 4 meteors', sub: "Don't crash into them: crashes damage your HULL.", done: s => s.kills >= 4, enter(){ for (let i = 0; i < 4; i++) spawn('meteor', 80 + i * 95, -40 - i * 90); }, tick(){ if (foes.length < 2) spawn('meteor', clamp(P.x + rnd(-70, 70), 40, FW - 40), -30); } },
-    { msg: 'Green star = HEAL', sub: 'Fly into it. It refills your green HULL bar.', done: () => !stars.some(s => s.tut), enter(){ P.hull = 55; addStar('heal', FW / 2, -20, true); } },
-    { msg: 'Amber star = AMMO', sub: 'Every shot uses 1 ammo. Catch it to refill.', done: () => !stars.some(s => s.tut), enter(){ P.ammo = Math.min(P.ammo, 40); addStar('ammo', FW * .3, -20, true); } },
-    { msg: 'Blue star = FUEL', sub: 'Fuel burns while you fly. At zero your hull starts to fail.', done: () => !stars.some(s => s.tut), enter(){ P.fuel = 45; addStar('fuel', FW * .7, -20, true); } },
+    { msg: 'Green star = HEAL', sub: 'It only comes when your HULL is low. Slide under it to repair.', done: () => !stars.some(s => s.tut), enter(){ P.hull = 40; addStar('heal', FW / 2, -20, true); } },
+    { msg: 'Amber star = AMMO', sub: 'Every shot uses 1 ammo. When AMMO runs low, this star comes.', done: () => !stars.some(s => s.tut), enter(){ P.ammo = Math.min(P.ammo, 40); addStar('ammo', FW * .3, -20, true); } },
+    { msg: 'Blue star = FUEL', sub: 'Fuel burns while you fly. When FUEL runs low, this star comes.', done: () => !stars.some(s => s.tut), enter(){ P.fuel = 35; addStar('fuel', FW * .7, -20, true); } },
     { msg: 'Aliens: 50 points', sub: 'They are worth the most, but they shoot back. Dodge the pink shots.', done: () => !foes.some(f => f.tut), enter(){ const f = spawn('saucer', FW / 2, -30); f.tut = true; f.hp = 2; } },
     { msg: 'Fly to Luna Gate', sub: 'Keep all three bars up. A boss waits at the end.', done: s => s.t > 3.2 }
   ];
@@ -543,12 +550,19 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   function addStar(kind, x, y, isTut){
     stars.push({ kind, x: x ?? rnd(30, FW - 30), y: y ?? -20, vy: isTut ? 70 : rnd(70, 95), ph: rnd(0, TAU), tut: !!isTut });
   }
-  // stars lean towards whatever you are lowest on, so a run is never hopeless
-  function needyStar(){
-    const h = P.hull / MAX.hull, a = P.ammo / MAX.ammo, f = P.fuel / MAX.fuel;
-    const w = { heal: 1 + (1 - h) * 3, ammo: 1 + (1 - a) * 3, fuel: (1 + (1 - f) * 3) * (lvl.fuelRare ? .6 : 1), power: .45 };
-    let sum = 0; for (const k in w) sum += w[k];
-    let r = Math.random() * sum; for (const k in w){ r -= w[k]; if (r <= 0) return k; } return 'heal';
+  // the bars that are low right now, lowest first
+  function lowBars(){
+    return Object.keys(LOW).filter(k => P[k] / MAX[k] < LOW[k]).sort((a, b) => P[a] / MAX[a] - P[b] / MAX[b]);
+  }
+  // need-based stars: a green, amber or blue star only appears when its bar is low, soon enough to reach it
+  function needStars(dt){
+    for (const k of Object.keys(LOW)){
+      const kind = NEED[k];
+      if (P[k] / MAX[k] >= LOW[k]){ needT[k] = 1; continue; }
+      if (stars.some(s => s.kind === kind)) { needT[k] = 2.5; continue; }
+      needT[k] -= dt;
+      if (needT[k] <= 0){ addStar(kind, clamp(P.x + rnd(-150, 150), 40, FW - 40)); needT[k] = 2.5; popup(FW / 2, 140, STAR[kind].label + ' STAR INCOMING', STAR[kind].col, 13); }
+    }
   }
 
   function startBoss(){
@@ -556,7 +570,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     const r = d.kind === 'mother' ? 55 : d.kind === 'saucer' ? 62 : 55;
     boss = { ...d, x: FW / 2, y: -100, r, maxHp: d.hp, hpNow: d.hp, t: 0, mi: 0, mcd: 2, flash: 0, dir: 1, entering: true, spin: 0 };
     banner = { title: 'WARNING · BIG BOSS', sub: d.name + '. Shoot it until its red bar is empty.', t: 3, warn: true };
-    SFX.warn(); mus.boss = true; mus.bpm = 128 + L * 5;
+    SFX.warn(); mus.boss = true; setTimeout(() => { if (boss && state === 'play'){ say(boss, pick(SAY.boss), 2.6); say(P, pick(SAY.pilotBoss), 2.4); talkT = rnd(8, 12); bossTalkT = rnd(7, 10); } }, 2600); mus.bpm = 128 + L * 5;
     foes.forEach(f => { if (f.type !== 'saucer' || !f.minion) f.leaving = true; });
   }
   function bossFire(b){
@@ -581,6 +595,65 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     }
   }
 
+  /* ---------- silent talk: short subtitle bubbles from the pilot, aliens and bosses ---------- */
+  const SAY = {
+    pilot: ['Hey aliens, come and get me!', 'Is that all you got?', 'Space is so pretty today.', 'Pew pew pew!', 'Rocks again? Really?', 'Note to self: stop hitting rocks.', 'Just one more level, Mom.', 'Who parks a planet here?', 'Fastest ship in the galaxy!', 'Nice try, little saucer.', 'Coffee would be great right now.', 'Galaxy delivery, coming through!'],
+    pilotLow: { fuel: ['Running on fumes here!', 'Need fuel. Blue star, where are you?'], ammo: ['Almost out of lasers!', 'Ammo, ammo, ammo...'], hull: ['Ouch. That one hurt.', 'Hull is cracking! Green star, please!'] },
+    pilotBoss: ['Whoa. That is a BIG one.', "Okay, big boss. Let's dance.", "You don't scare me. Much."],
+    pilotWin: ['Boss down! Next stop!', 'Too easy.', "Who's next?"],
+    alien: ['Zorp! Get the human!', 'Bleep bloop, you lose!', 'This is OUR galaxy!', 'Earthling spotted!', 'Take me to your snacks.', 'Hold still, human!', 'Is that a ship or a toaster?', 'Mother will hear about this!', 'Zap zap!'],
+    boss: ['You shall not pass, tiny ship!', 'Feel my power!', 'Kneel before me, Earthling!', 'Is that all, little ship?', 'My galaxy, my rules!'],
+    bossHurt: ['Grr! That tickles!', 'You will pay for that!', 'Impossible!']
+  };
+  let bubbles = [], talkT = 6, alienTalkT = 4, bossTalkT = 3;
+  function say(who, text, dur){
+    if (!text || !who) return;
+    const kind = who === P ? 'pilot' : 'foe';
+    bubbles = bubbles.filter(b => b.kind !== kind);
+    bubbles.push({ who, text, t: dur || 2.6, max: dur || 2.6, kind });
+  }
+  function talk(dt){
+    talkT -= dt; alienTalkT -= dt; bossTalkT -= dt;
+    if (talkT <= 0){
+      const lb = lowBars();
+      say(P, lb.length && Math.random() < .7 ? pick(SAY.pilotLow[lb[0]]) : boss && Math.random() < .5 ? pick(SAY.pilotBoss) : pick(SAY.pilot));
+      talkT = rnd(9, 15);
+    }
+    if (alienTalkT <= 0){
+      const al = foes.filter(f => (f.type === 'saucer' || f.type === 'fighter') && f.y > 40 && f.y < FH * .6);
+      if (al.length) say(pick(al), pick(SAY.alien), 2.2);
+      alienTalkT = rnd(6, 10);
+    }
+    if (boss && !boss.entering && bossTalkT <= 0){ say(boss, pick(boss.hpNow < boss.maxHp / 2 ? SAY.bossHurt : SAY.boss), 2.4); bossTalkT = rnd(7, 11); }
+  }
+  function drawBubbles(){
+    ctx.font = '600 11.5px "Geist",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const b of bubbles){
+      const w = b.who;
+      const tw = Math.min(210, ctx.measureText(b.text).width) + 18, th = 24;
+      const up = w === P;
+      const x = clamp(w.x, tw / 2 + 6, FW - tw / 2 - 6);
+      const y = up ? w.y - 46 : w.y + (w.r || 20) + 22;
+      ctx.globalAlpha = Math.max(0, Math.min(1, b.t * 3, (b.max - b.t) * 6));
+      ctx.fillStyle = up ? 'rgba(236,254,255,.95)' : w.maxHp ? 'rgba(254,226,226,.95)' : 'rgba(220,252,231,.95)';
+      roundRect(ctx, x - tw / 2, y - th / 2, tw, th, 11); ctx.fill();
+      // a little tail pointing at whoever is talking
+      const tx = clamp(w.x, x - tw / 2 + 12, x + tw / 2 - 12);
+      ctx.beginPath();
+      if (up){ ctx.moveTo(tx - 5, y + th / 2 - 1); ctx.lineTo(tx, y + th / 2 + 7); ctx.lineTo(tx + 5, y + th / 2 - 1); }
+      else { ctx.moveTo(tx - 5, y - th / 2 + 1); ctx.lineTo(tx, y - th / 2 - 7); ctx.lineTo(tx + 5, y - th / 2 + 1); }
+      ctx.fill();
+      ctx.fillStyle = up ? '#083344' : w.maxHp ? '#7f1d1d' : '#052e16';
+      ctx.fillText(b.text, x, y + 1, 210);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function tickBubbles(dt){
+    for (const b of bubbles) b.t -= dt;
+    // a bubble goes when its speaker is shot down
+    bubbles = bubbles.filter(b => b.t > 0 && (b.who === P || (b.who.maxHp ? b.who === boss : foes.includes(b.who))));
+  }
+
   /* ---------- effects ---------- */
   function burst(x, y, col, n, sp, life){
     for (let i = 0; i < n; i++){ const a = rnd(0, TAU), s = rnd(.2, 1) * sp; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(.5, 1) * life, max: life, col, r: rnd(1.5, 3.5) }); }
@@ -591,8 +664,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     const pts = PTS[f.type] || 10;
     score += pts; f.dead = true;
     popup(f.x, f.y, '+' + pts, f.type === 'saucer' || f.type === 'fighter' ? '#4ADE80' : f.type === 'comet' ? '#7DD3FC' : '#e7e5e4', f.type === 'saucer' || f.type === 'fighter' ? 18 : 14);
-    if (f.type === 'saucer' || f.type === 'fighter'){ kills.alien++; burst(f.x, f.y, f.type === 'fighter' ? '#fb7185' : '#4ADE80', 26, 220, .8); SFX.boom(false); if (Math.random() < .35) addStar(needyStar(), f.x, f.y); }
-    else if (f.type === 'comet'){ kills.comet++; burst(f.x, f.y, '#bae6fd', 20, 200, .6); SFX.boom(false); if (Math.random() < .2) addStar(needyStar(), f.x, f.y); }
+    if (f.type === 'saucer' || f.type === 'fighter'){ kills.alien++; burst(f.x, f.y, f.type === 'fighter' ? '#fb7185' : '#4ADE80', 26, 220, .8); SFX.boom(false); if (!tut){ const lb = lowBars(); if (lb.length && Math.random() < .5) addStar(NEED[lb[0]], f.x, f.y); else if (Math.random() < .08) addStar('power', f.x, f.y); } }
+    else if (f.type === 'comet'){ kills.comet++; burst(f.x, f.y, '#bae6fd', 20, 200, .6); SFX.boom(false); if (!tut){ const lb = lowBars(); if (lb.length && Math.random() < .25) addStar(NEED[lb[0]], f.x, f.y); } }
     else {
       kills.meteor++; burst(f.x, f.y, '#a8a29e', f.big ? 30 : 14, f.big ? 200 : 140, .7); SFX.boom(f.big);
       if (f.big) for (let i = -1; i <= 1; i += 2){ const m = spawn('meteor', f.x + i * 14, f.y); m.r = 15; m.hp = 1; m.vx = i * rnd(60, 110); m.vy = f.vy * .9; }
@@ -623,6 +696,10 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     for (const s of scenery) s.y += 18 * dt;
     scenery = scenery.filter(s => s.y < FH + 200);
 
+    if (state === 'cleared' && levelUpT > 0){
+      levelUpT -= dt; P.y = Math.max(SHIP_Y - 60, P.y - 30 * dt);
+      if (levelUpT <= 0) nextLevel();
+    }
     if (state === 'dying'){
       deadT += dt; updateFx(dt);
       if (deadT > 1.6) gameOver();
@@ -634,15 +711,15 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 
     // ---- player movement ----
     const slow = P.fuel <= 0 ? .55 : 1;
-    let mx = 0, my = 0;
+    // the ship only slides left and right along the bottom, like the old arcade shooters
+    let mx = 0;
     if (keys.ArrowLeft || keys.KeyA) mx -= 1; if (keys.ArrowRight || keys.KeyD) mx += 1;
-    if (keys.ArrowUp || keys.KeyW) my -= 1; if (keys.ArrowDown || keys.KeyS) my += 1;
-    const spd = 340 * slow;
+    const spd = 360 * slow;
     const ox = P.x, oy = P.y;
-    if (mx || my){ const n = Math.hypot(mx, my); P.x += mx / n * spd * dt; P.y += my / n * spd * dt; }
-    if (touch.pending){ P.x += touch.pending.x * slow; P.y += touch.pending.y * slow; touch.pending = null; }
+    if (mx) P.x += mx * spd * dt;
+    if (touch.pending){ P.x += touch.pending.x * slow; touch.pending = null; }
     if (lvl.pull && !tut){ P.x += (FW / 2 - P.x) * .35 * dt; }
-    P.x = clamp(P.x, 22, FW - 22); P.y = clamp(P.y, 120, FH - 30);
+    P.x = clamp(P.x, 22, FW - 22); P.y = SHIP_Y;
     P.tilt += (clamp((P.x - ox) / dt / 400, -1, 1) - P.tilt) * Math.min(1, dt * 10);
     if (tut) tut.moved += Math.hypot(P.x - ox, P.y - oy);
 
@@ -660,7 +737,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     P.cd -= dt;
     // on a phone your finger is always down, so lasers only fire when something is ahead of the ship: no ammo wasted on empty space
     const ahead = () => (boss && !boss.entering && Math.abs(boss.x - P.x) < boss.r + 10) || foes.some(f => f.y > -10 && f.y < P.y && Math.abs(f.x - P.x) < f.r + 22 && !(f.type === 'comet' && f.warn > 0));
-    const firing = keys.Space || keys.KeyJ || keys.KeyZ || (touch.down && (tut && tut.step === 1 || ahead()));
+    const firing = keys.Space || keys.KeyJ || keys.KeyZ || rmb || (touch.down && (tut && tut.step === 1 || ahead()));
     if (firing && P.cd <= 0){
       if (P.ammo > 0 || god){
         const tri = P.power > 0;
@@ -684,14 +761,16 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
         for (const k in lvl.rate){ spawnAcc[k] += lvl.rate[k] * ramp * dt; while (spawnAcc[k] >= 1){ spawnAcc[k] -= 1; spawn(k); } }
       } else if (!bossDue && foes.length === 0){ bossDue = true; setTimeout(() => { if (state === 'play' && !boss) startBoss(); }, 600); }
       else if (!bossDue && dist > lvl.dur + 6){ bossDue = true; startBoss(); }
+      // the purple triple-shot star is a rare bonus, not a refill
       starTimer -= dt;
-      if (starTimer <= 0){ addStar(needyStar()); starTimer = rnd(4.5, 6.5) + L * .25; }
+      if (starTimer <= 0){ addStar('power'); starTimer = rnd(18, 26); }
       if (scenery.length === 0 && Math.random() < dt * .04) scenery.push({ y: -220, x: Math.random() < .5 ? rnd(-30, 60) : rnd(FW - 60, FW + 30), r: rnd(35, 80), p: pick(LEVELS.map(l => l.planet).filter(p => p.t !== 'hole')) });
     }
     if (boss){
       starTimer -= dt;
-      if (starTimer <= 0){ addStar(needyStar()); starTimer = rnd(3.5, 5); }
+      if (starTimer <= 0){ addStar('power'); starTimer = rnd(14, 20); }
     }
+    if (!tut) needStars(dt);
 
     // ---- foes ----
     for (const f of foes){
@@ -726,7 +805,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
         }
       }
       if (!s.dead && boss && !boss.entering && Math.hypot(s.x - boss.x, s.y - boss.y) < boss.r){
-        s.dead = true; boss.hpNow--; boss.flash = .08; shotsHit++; SFX.hit(); burst(s.x, s.y, boss.col, 4, 110, .3);
+        s.dead = true; boss.hpNow--; boss.flash = .08; shotsHit++; SFX.bossHit(); burst(s.x, s.y, boss.col, 4, 110, .3);
         if (boss.hpNow <= 0) bossDown();
       }
     }
@@ -755,10 +834,12 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     for (const s of stars) if (s.tut && s.y > FH + 20) s.y = -20;
     stars = stars.filter(s => !s.got && s.y < FH + 30);
 
+    if (!tut) talk(dt);
     updateFx(dt);
     if (P.hull <= 0){ state = 'dying'; deadT = 0; burst(P.x, P.y, '#67e8f9', 50, 260, 1.2); burst(P.x, P.y, '#f97316', 40, 200, 1); SFX.boom(true); SFX.lose(); musicStop(); shake = .8; }
   }
   function updateFx(dt){
+    if (bubbles) tickBubbles(dt);
     for (const p of parts){ p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .97; p.vy *= .97; p.life -= dt; }
     parts = parts.filter(p => p.life > 0);
     for (const p of popups){ p.y -= 40 * dt; p.t -= dt; }
@@ -771,14 +852,21 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     burst(b.x, b.y, b.col, 90, 320, 1.4); burst(b.x, b.y, '#fff', 40, 200, 1);
     SFX.boom(true); setTimeout(() => SFX.boom(true), 250);
     const bonus = 500 * (L + 1); score += bonus; popup(b.x, b.y, 'BOSS +' + bonus, b.col, 22);
-    boss = null; ebullets = []; shake = .7; state = 'cleared';
+    boss = null; ebullets = []; shake = .7; state = 'cleared'; say(P, pick(SAY.pilotWin), 2.6);
     setTimeout(levelClear, 1500);
   }
   function levelClear(){
     if (state !== 'cleared') return;
-    musicStop(); SFX.fanfare();
+    SFX.fanfare();
     const last = L === LEVELS.length - 1;
-    if (L + 2 > unlocked && !last){ unlocked = L + 2; store.set('starlance-level', String(unlocked)); }
+    if (!last){
+      // no menu between levels: a short banner, then straight on to the next place
+      if (score > best){ best = score; store.set('starlance-best', String(best)); $('best').textContent = best; }
+      banner = { title: 'LEVEL ' + (L + 1) + ' CLEAR', sub: lvl.boss.name + ' defeated. Ship repaired and refuelled. Next stop: ' + LEVELS[L + 1].name + '.', t: 3 };
+      levelUpT = 3;
+      return;
+    }
+    musicStop();
     if (score > best){ best = score; store.set('starlance-best', String(best)); $('best').textContent = best; }
     $('clearK').textContent = last ? 'All eight levels' : 'Level ' + (L + 1) + ' clear';
     $('clearT').textContent = last ? 'Galaxy crossed!' : lvl.boss.name + ' defeated';
@@ -799,7 +887,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (nb){ best = score; store.set('starlance-best', String(best)); $('best').textContent = best; }
     $('overScore').textContent = score;
     $('overStats').innerHTML = statLine();
-    const why = P.fuel <= 0 ? 'You ran out of fuel, so the hull failed. Catch blue stars to keep the FUEL bar up.' : P.ammo <= 0 ? 'You ran out of ammo. Amber stars refill it.' : 'Your hull was destroyed. Green stars repair it, and stars always lean towards what you are lowest on.';
+    const why = P.fuel <= 0 ? 'You ran out of fuel, so the hull failed. Catch blue stars to keep the FUEL bar up.' : P.ammo <= 0 ? 'You ran out of ammo. Amber stars refill it.' : 'Your hull was destroyed. When HULL drops under half a green star comes: catch it to repair.';
     $('overTip').textContent = why;
     $('overT').textContent = 'Level ' + (L + 1) + ' · ' + lvl.name;
     $('newBest').style.display = nb ? 'block' : 'none';
@@ -861,6 +949,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
       ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1 / K; ctx.beginPath(); ctx.moveTo(0, -OY / K); ctx.lineTo(0, H / K); ctx.moveTo(FW, -OY / K); ctx.lineTo(FW, H / K); ctx.stroke();
     }
 
+    if (state === 'play' || state === 'cleared') drawBubbles();
     drawTopHud();
   }
   function drawTopHud(){
@@ -898,11 +987,11 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (state === 'play' && P){
       // short reminders when a bar is low, in that bar's colour
       const lows = [];
-      if (P.fuel <= 0) lows.push(['OUT OF FUEL · CATCH BLUE STARS', '#06B6D4']);
-      else if (P.fuel / MAX.fuel < .25) lows.push(['LOW FUEL · CATCH BLUE STARS', '#06B6D4']);
-      if (P.ammo <= 0) lows.push(['NO AMMO · CATCH AMBER STARS', '#F59E0B']);
-      else if (P.ammo / MAX.ammo < .15) lows.push(['LOW AMMO · CATCH AMBER STARS', '#F59E0B']);
-      if (P.hull / MAX.hull < .3) lows.push(['HULL LOW · CATCH GREEN STARS', '#22C55E']);
+      if (P.fuel <= 0) lows.push(['OUT OF FUEL · CATCH THE BLUE STAR', '#06B6D4']);
+      else if (P.fuel / MAX.fuel < LOW.fuel) lows.push(['LOW FUEL · BLUE STAR COMING', '#06B6D4']);
+      if (P.ammo <= 0) lows.push(['NO AMMO · CATCH THE AMBER STAR', '#F59E0B']);
+      else if (P.ammo / MAX.ammo < LOW.ammo) lows.push(['LOW AMMO · AMBER STAR COMING', '#F59E0B']);
+      if (P.hull / MAX.hull < LOW.hull) lows.push(['HULL LOW · GREEN STAR COMING', '#22C55E']);
       ctx.font = '700 12px "Geist Mono",monospace'; ctx.textAlign = 'center';
       lows.forEach((l, i) => { if (Math.floor(time * 3) % 2 === 0 || i > 0){ ctx.fillStyle = l[1]; ctx.fillText(l[0], FW / 2, FH - 14 - i * 17); } });
     }
@@ -928,14 +1017,6 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   /* ---------- flow ---------- */
   const overlays = ['start', 'pauseO', 'clearO', 'overO'];
   function show(id){ overlays.forEach(o => $(o).classList.toggle('hide', o !== id)); }
-  function buildLevels(){
-    $('levels').innerHTML = LEVELS.map((l, i) => {
-      const open = i < unlocked;
-      return `<button data-l="${i + 1}" class="${open ? 'got' : ''} ${i + 1 === chosen ? 'sel' : ''}" ${open ? '' : 'disabled'}>${open ? (i + 1) + ' · ' + l.name : '🔒 ' + (i + 1)}</button>`;
-    }).join('');
-  }
-  $('levels').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; chosen = +b.dataset.l; buildLevels(); });
-  buildLevels();
 
   function launch(level, keepScore){
     initAudio();
@@ -949,21 +1030,21 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (p){ state = 'paused'; $('pauseTip').textContent = 'Level ' + (L + 1) + ' · ' + lvl.name + '. ' + lvl.tip; show('pauseO'); musicStop(); }
     else { state = 'play'; show(null); musicStart(); last = performance.now(); }
   }
-  $('go').addEventListener('click', e => { e.stopPropagation(); launch(chosen); });
-  $('next').addEventListener('click', e => {
-    e.stopPropagation();
-    if (L === LEVELS.length - 1){ chosen = 1; launch(1); return; }
+  function nextLevel(){
     const keep = { hull: Math.min(MAX.hull, P.hull + 50), ammo: Math.max(120, P.ammo), fuel: MAX.fuel };
     levelStartScore = score; launch(L + 2, true);
     Object.assign(P, keep);
-  });
+    SFX.levelUp();
+  }
+  $('go').addEventListener('click', e => { e.stopPropagation(); launch(1); });
+  $('next').addEventListener('click', e => { e.stopPropagation(); launch(1); });
   $('retry').addEventListener('click', e => { e.stopPropagation(); launch(L + 1, true); });
   $('menu').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
   $('quit').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
   $('resume').addEventListener('click', e => { e.stopPropagation(); setPause(false); });
   $('pause').addEventListener('click', e => { e.stopPropagation(); initAudio(); setPause(state === 'play'); });
   $('snd').addEventListener('click', e => { e.stopPropagation(); initAudio(); setMuted(!muted); });
-  function toMenu(){ musicStop(); state = 'start'; chosen = Math.min(unlocked, chosen); buildLevels(); show('start'); levelStartScore = 0; }
+  function toMenu(){ musicStop(); state = 'start'; show('start'); levelStartScore = 0; }
 
   /* ---------- input ---------- */
   addEventListener('keydown', e => {
@@ -973,26 +1054,33 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (e.code === 'KeyM'){ initAudio(); setMuted(!muted); }
     if (e.code === 'KeyP' || e.code === 'Escape') setPause(state === 'play');
     if (e.code === 'Enter' || (e.code === 'Space' && state !== 'play')){
-      if (state === 'start') launch(chosen);
+      if (state === 'start') launch(1);
       else if (state === 'clear') $('next').click();
       else if (state === 'over') $('retry').click();
       else if (state === 'paused') setPause(false);
     }
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
-  addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (state === 'play') setPause(true); });
-  // drag anywhere: the ship moves with your finger, offset so your thumb never covers it
+  // browsers only allow sound after a tap or key press: the first one anywhere switches it on
+  addEventListener('pointerdown', () => initAudio(), { capture: true });
+  addEventListener('keydown', () => initAudio(), { capture: true });
+  // right mouse button fires; the browser menu it would normally open is switched off on this page
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('mousedown', e => { if (e.button === 2){ initAudio(); rmb = true; e.preventDefault(); } });
+  addEventListener('mouseup', e => { if (e.button === 2) rmb = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; rmb = false; if (state === 'play') setPause(true); });
+  // drag anywhere: the ship follows your finger sideways, so your thumb never covers it
   cv.addEventListener('pointerdown', e => {
-    if (state !== 'play') return;
+    if (state !== 'play' || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault(); initAudio();
     touch.id = e.pointerId; touch.x = e.clientX; touch.y = e.clientY; touch.down = true;
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   });
   cv.addEventListener('pointermove', e => {
     if (e.pointerId !== touch.id || !touch.down) return;
-    const dx = (e.clientX - touch.x) / K * 1.25, dy = (e.clientY - touch.y) / K * 1.25;
+    const dx = (e.clientX - touch.x) / K * 1.25, dy = 0;
     touch.x = e.clientX; touch.y = e.clientY;
-    touch.pending = touch.pending ? { x: touch.pending.x + dx, y: touch.pending.y + dy } : { x: dx, y: dy };
+    touch.pending = { x: (touch.pending ? touch.pending.x : 0) + dx };
   });
   const up = e => { if (e.pointerId === touch.id){ touch.down = false; touch.id = null; } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -1010,8 +1098,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   // attract mode behind the start screen
   resetLevel(0); tut = null; banner = null;
   window.__sl = {
-    get state(){ return state; }, get P(){ return P; }, get boss(){ return boss; }, get foes(){ return foes; }, get stars(){ return stars; }, get tut(){ return tut; }, get score(){ return score; },
-    god(v = true){ god = v; }, level: n => launch(n), bossNow: () => { dist = lvl.dur; tut = null; foes = []; startBoss(); }, killBoss: () => { if (boss){ boss.hpNow = 0; bossDown(); } },
+    get state(){ return state; }, get audio(){ return ac && ac.state; }, get P(){ return P; }, get boss(){ return boss; }, get foes(){ return foes; }, get stars(){ return stars; }, get tut(){ return tut; }, get score(){ return score; },
+    god(v = true){ god = v; }, level: n => launch(n), get L(){ return L; }, bossNow: () => { dist = lvl.dur; tut = null; foes = []; startBoss(); }, killBoss: () => { if (boss){ boss.hpNow = 0; bossDown(); } },
     skipTut(){ tut = null; tutDone = true; }, fill(o){ Object.assign(P, o); }, star: k => addStar(k, P.x, P.y - 120), spawn: (k, x, y) => spawn(k, x, y), setDist: d => { dist = d; }
   };
   resize();
