@@ -124,7 +124,11 @@
     }
     $('#marq').innerHTML = [0, 1].map(() => CATS.map(c => `<span>${esc(c.t)}</span>`).join('')).join('');
     $('#grid').innerHTML = D.featured.map(card).join('');
-    $('#tools').innerHTML = D.tools.map(g => `<div class="tgroup"><h4>${esc(g.g)}</h4><div>${g.items.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`).join('');
+    const TI = window.PK_TOOL_ICONS || {};
+    const badge = t => { const i = TI[t]; if (!i) return `<span>${esc(t)}</span>`;
+      const g = i.p ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i.p}"/></svg>` : `<b aria-hidden="true"${i.m.length > 2 ? ' class="sm"' : ''}>${esc(i.m)}</b>`;
+      return `<span class="ti" role="img" tabindex="0" aria-label="${esc(t)}" data-n="${esc(t)}" style="--bc:${i.c}">${g}${i.b ? `<em aria-hidden="true">${esc(i.b)}</em>` : ''}</span>` };
+    $('#tools').innerHTML = D.tools.map(g => `<div class="tgroup"><h4>${esc(g.g)}</h4><div>${g.items.map(badge).join('')}</div></div>`).join('');
     const roles = ['Brand identity', 'Visual design', 'UI/UX design', 'Game design', 'Packaging']; let ri = 0; const roleEl = $('#role');
     setInterval(() => { ri = (ri + 1) % roles.length; roleEl.textContent = roles[ri]; if (!reduce) roleEl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.16,1,.3,1)' }) }, 2600);
     const foot = $('.foot'); foot.addEventListener('click', e => { if (!e.target.closest('a')) foot.querySelector('.btn').click() });
