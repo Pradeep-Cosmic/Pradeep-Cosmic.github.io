@@ -119,7 +119,8 @@ window.PK_DATA = {
   tools: [
     { g: 'Design', items: ['Photoshop', 'Illustrator', 'InDesign', 'Figma', 'Affinity', 'Canva', 'PowerPoint', 'InVision'] },
     { g: '3D', items: ['Blender'] },
-    { g: 'Video and motion', items: ['Premiere Pro', 'After Effects', 'Google Flow (Veo)'] },
+    { g: 'Video and motion', items: ['Premiere Pro', 'After Effects', 'Google Flow (Veo)', 'DaVinci Resolve', 'CapCut', 'Final Cut Pro', 'Filmora'] },
+    { g: 'Audio', items: ['Adobe Audition', 'Audacity', 'FL Studio', 'GarageBand', 'ElevenLabs', 'Suno'] },
     { g: 'AI', items: ['ChatGPT', 'Claude', 'Midjourney', 'Adobe Firefly', 'Runway', 'Kling', 'Higgsfield', 'Figma AI'] },
     { g: 'Web', items: ['HTML/CSS', 'WordPress', 'Wix', 'GitHub'] },
     { g: 'Planning and collaboration', items: ['Notion', 'Miro'] }
