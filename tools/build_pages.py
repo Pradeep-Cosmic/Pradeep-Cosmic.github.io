@@ -13,11 +13,12 @@ import hashlib, datetime
 COPY_YEAR = datetime.date.today().year  # copyright line in every page footer
 def ver(rel):  # short content hash, so browsers fetch a changed file instead of a cached one
     return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
-V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js', 'js/stats.js')}
+V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js', 'js/stats.js', 'js/tool-icons.js')}
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
 # category cover used on its link preview card (the Pulse cover is too dark to read at preview size)
 COVERS = {**dict(re.findall(r"\{ k: '([^']+)', t: '[^']+'.*?cover: '([^']+)'", data_js, re.S)), 'game': '/img/game/overload-1.webp'}
 
+TOOLJS = f'\n<script src="/assets/js/tool-icons.js?v={V["js/tool-icons.js"]}"></script>'  # About me tool badges, home only
 SITE = 'Pradeep | Visual Designer'
 OG_HOME = 'Pradeep | Designer'  # Pradeep's own share title for the home page
 TAB_HOME = OG_HOME  # Pradeep's browser-tab title for the home page; inner pages read "<Page> | Pradeep"
@@ -120,7 +121,7 @@ def page(title, desc, body_attrs, main, path, og):
 <footer class="copy"><p>© <span id="copyYear">{COPY_YEAR}</span> Pradeep. All rights reserved.</p></footer>
 {DOCK}
 <script src="/assets/js/art.js?v={V['js/art.js']}"></script>
-<script src="/assets/js/data.js?v={V['js/data.js']}"></script>
+<script src="/assets/js/data.js?v={V['js/data.js']}"></script>{TOOLJS if path == 'index.html' else ''}
 <script src="/assets/js/app.js?v={V['js/app.js']}"></script>
 {STATS}
 </body>
