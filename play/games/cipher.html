@@ -14,6 +14,7 @@
 <style>
 :root{--bg:#ffe08a;--panel:#fffaf0;--line:#1b1b2f;--tx:#1b1b2f;--mut:#5b5a78;--ink:#1b1b2f;--g:#ff4b4b;--hard:4px 4px 0 #1b1b2f}
 *{box-sizing:border-box}
+button,.peg{touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:600 15px/1.5 "Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:460px;margin:0 auto;padding:22px 16px 40px}
 .eyebrow{font:800 11px/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
@@ -47,7 +48,7 @@ main.wide .pegs{gap:6px}
 .slots{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
 .slots .peg{width:46px;height:46px;cursor:pointer}
 .slots .peg.empty{border-style:dashed}
-.palette{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:8px;margin-bottom:12px}
+.palette{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,60px));justify-content:center;gap:8px;margin-bottom:12px}
 .palette button{aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);cursor:pointer;font:900 14px "Trebuchet MS",system-ui,sans-serif;color:var(--ink);transition:transform .1s;box-shadow:2px 2px 0 var(--ink)}
 .palette button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
 .actions{display:flex;gap:8px}
@@ -63,6 +64,23 @@ main.wide .pegs{gap:6px}
 .reveal .peg{width:30px;height:30px;font-size:11px}
 .legend{margin-top:22px;font-size:12px;color:var(--ink)}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:2.5px solid var(--ink)}
+.how{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:var(--hard);margin:0 0 16px;padding:0}
+.how summary{cursor:pointer;padding:12px 14px;font:900 13px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;list-style:none;display:flex;justify-content:space-between}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:"+";font-size:18px;line-height:1}
+.how[open] summary::after{content:"–"}
+.how ol{margin:0;padding:0 14px 6px 34px;font-size:14px}
+.how li{margin:0 0 8px}
+.how .ex{margin:4px 14px 14px;padding:10px;border:2px dashed var(--ink);border-radius:12px;background:#fffaf0;font-size:13px}
+.how .ex .r{display:flex;align-items:center;gap:6px;margin:4px 0}
+.how .ex .r>span:first-child{width:52px;font:800 11px "Trebuchet MS",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.how .ex .peg{width:26px;height:26px;font-size:10px;border-width:2.5px}
+.how .dot{display:inline-block;vertical-align:-2px}
+.coach{margin-top:8px;padding-top:8px;border-top:2px dashed var(--ink);font-size:13px}
+.coach b{color:#d6246b}
+.palette button.out{opacity:.35;background-image:linear-gradient(135deg,transparent 45%,#1b1b2f 45%,#1b1b2f 55%,transparent 55%)!important}
+.row .why{flex-basis:100%;font:700 11px "Trebuchet MS",sans-serif;color:var(--mut);margin:-2px 0 0 26px}
+.row{flex-wrap:wrap}
 @media(max-width:380px){.peg{width:32px;height:32px}.slots .peg{width:40px;height:40px}}
 </style>
 </head>
@@ -70,7 +88,7 @@ main.wide .pegs{gap:6px}
 <main>
   <div class="eyebrow">Intercept <span id="seq"></span> · Signals desk, after midnight</div>
   <h1>Cipher</h1>
-  <p class="lede" id="lede">A four-symbol key protects the transmission. Repeats are possible. Break it in eight attempts.</p>
+  <p class="lede" id="lede" aria-live="polite">A four-symbol key protects the transmission. Repeats are possible. Break it in eight attempts.</p>
 
   <div class="bar">
     <div class="seg" role="group" aria-label="Mode">
@@ -81,6 +99,22 @@ main.wide .pegs{gap:6px}
     <div class="seg snd"><button id="snd" aria-label="Sound on or off">Sound on</button></div>
     <div class="stats" id="stats"></div>
   </div>
+
+  <details class="how" id="how">
+    <summary>How to play</summary>
+    <ol>
+      <li>A secret key of coloured symbols is hidden. A colour can appear more than once.</li>
+      <li>Tap colours to fill the empty slots, then press <b>Submit</b>.</li>
+      <li>Read the dots next to your guess: a <span class="dot x"></span> <b>black dot</b> is a right colour in the right slot. A <span class="dot p"></span> <b>yellow dot</b> is a right colour in the wrong slot. An <span class="dot"></span> <b>empty dot</b> means that symbol is not in the key.</li>
+      <li>The dots don't say which slot they mean. Change your next guess using them, and crack the key before the rows run out.</li>
+    </ol>
+    <div class="ex"><b>Example</b>
+      <div class="r"><span>Key</span><div class="peg" style="background:#ff4b4b">A</div><div class="peg" style="background:#ff4b4b">A</div><div class="peg" style="background:#3a86ff">D</div><div class="peg" style="background:#3ddc84">C</div></div>
+      <div class="r"><span>Guess</span><div class="peg" style="background:#ff4b4b">A</div><div class="peg" style="background:#3a86ff">D</div><div class="peg" style="background:#ffd23f">B</div><div class="peg" style="background:#ffd23f">B</div></div>
+      <div class="r"><span>Dots</span><span class="dot x"></span><span class="dot p"></span><span class="dot"></span><span class="dot"></span></div>
+      The first red is in the right slot (black). Blue is in the key but in another slot (yellow). Yellow isn't in the key (empty).
+    </div>
+  </details>
 
   <section id="board" aria-label="Attempts"></section>
 
@@ -95,12 +129,7 @@ main.wide .pegs{gap:6px}
 
   <div id="msg" role="status" aria-live="polite"></div>
 
-  <p class="legend">
-    <i style="background:#1b1b2f"></i>right symbol, right place &nbsp;
-    <i style="background:#ffd23f"></i>right symbol, wrong place.<br>
-    Example: if the key is red red blue green and you try red blue yellow yellow, you get one black dot (the first red) and one yellow dot (the blue).<br>
-    Keys: 1-8 or A-H to place, Backspace to delete, Enter to submit, M for sound.
-  </p>
+  <p class="legend">Keys: 1-8 or A-H to place, Backspace to delete, Enter to submit, M for sound.</p>
 </main>
 
 <script>
@@ -111,7 +140,7 @@ const SYMS=[
   {c:'#ff9f1c',k:'G',n:'orange'},{c:'#2ec4b6',k:'H',n:'teal'}];
 // Levels mode: the key grows longer and the palette wider as you go
 const LEVELS=[
-  {len:3,ns:4,max:8,name:'Warm-up'},{len:4,ns:5,max:9,name:'Night desk'},{len:4,ns:6,max:8,name:'Standard intercept'},
+  {len:3,ns:3,max:10,name:'Training',guide:2},{len:3,ns:4,max:9,name:'Warm-up',guide:1},{len:4,ns:5,max:9,name:'Night desk'},{len:4,ns:6,max:8,name:'Standard intercept'},
   {len:4,ns:7,max:8,name:'Wider band'},{len:5,ns:6,max:9,name:'Long key'},{len:5,ns:7,max:9,name:'Encrypted'},
   {len:5,ns:8,max:10,name:'Deep cover'},{len:6,ns:8,max:10,name:'Master key'}];
 let LEN=4, MAX=8, NS=6;
@@ -149,6 +178,11 @@ function newGame(mode){
   $('#seq').textContent=mode==='daily'?String(dayNo()).padStart(3,'0'):mode==='levels'?'L'+(lvl()+1):'RND';
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   const m=$('#msg');m.className='';
+  S.guide=mode==='levels'?(L.guide||0):0;
+  const how=$('#how');let seen=false;try{seen=localStorage.getItem('cipher.how')==='1'}catch(e){}
+  if(S.guide===2||!seen)how.open=true;
+  how.ontoggle=()=>{if(!how.open)try{localStorage.setItem('cipher.how','1')}catch(e){}};
+  if(S.guide===2){m.innerHTML='<strong>Training.</strong> The key is 3 symbols from red, yellow and green. <div class="coach"><b>Step 1.</b> Test one colour at a time: tap <b>red</b> three times, then press Submit. Each black dot will mean one red in the key.</div>';render();return}
   m.innerHTML=S.practice&&mode==='daily'?'<strong>Practice run.</strong> Today\'s intercept is already on record, so this attempt will not be counted.':'Place '+NUM[LEN]+' symbols, then submit. A black dot means a right colour in the right place, a yellow dot a right colour in the wrong place. The dots never say which position they mean.';
   render();
 }
@@ -170,10 +204,12 @@ function render(){
     let fb='';
     if(row){for(let i=0;i<row.f.x;i++)fb+='<span class="dot x"></span>';for(let i=0;i<row.f.p;i++)fb+='<span class="dot p"></span>';for(let i=row.f.x+row.f.p;i<LEN;i++)fb+='<span class="dot"></span>'}
     else fb='<span class="dot"></span>'.repeat(LEN);
-    h+=`<div class="row ${active?'active':''}"><span class="n">${r+1}</span><div class="pegs">${pegs}</div><div class="fb">${fb}</div></div>`;
+    const why=row&&S.guide?`<div class="why">${row.f.x} right place · ${row.f.p} wrong place · ${LEN-row.f.x-row.f.p} not in key</div>`:'';
+    h+=`<div class="row ${active?'active':''}"><span class="n">${r+1}</span><div class="pegs">${pegs}</div><div class="fb">${fb}</div>${why}</div>`;
   }
   $('#board').innerHTML=h;
   $('#slots').innerHTML=Array.from({length:LEN},(_,i)=>`<div class="peg ${S.cur[i]==null?'empty':''}" data-slot="${i}" ${S.cur[i]==null?'':`style="background:${SYMS[S.cur[i]].c}"`}>${S.cur[i]==null?'':SYMS[S.cur[i]].k}</div>`).join('');
+  if(S.guide){const o=outCols();document.querySelectorAll('#palette button').forEach(b=>b.classList.toggle('out',o.has(+b.dataset.i)))}
   $('#go').disabled=S.over||S.cur.length<LEN;
   $('#del').disabled=S.over||!S.cur.length;
   $('#stats').innerHTML=`Solved <b>${stats.won}</b>/${stats.played} · Streak <b>${stats.streak}</b> · Best <b>${stats.best||'–'}</b>`;
@@ -190,9 +226,26 @@ function submit(){
   else{
     sFeedback(f);
     const left=MAX-S.rows.length;
-    m.className='';m.innerHTML=`<strong>${f.x} exact, ${f.p} misplaced.</strong> ${left} attempt${left>1?'s':''} remaining.`;
+    m.className='';m.innerHTML=explain(f)+` ${left} attempt${left>1?'s':''} left.`+(S.guide?coach(g,f):'');
     render();
   }
+}
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+function explain(f){
+  const none=LEN-f.x-f.p, parts=[];
+  if(f.x)parts.push(pl(f.x,'black dot','black dots')+': '+(f.x===1?'one symbol is':f.x+' symbols are')+' the right colour in the right slot');
+  if(f.p)parts.push(pl(f.p,'yellow dot','yellow dots')+': '+(f.p===1?'one symbol is':f.p+' symbols are')+' in the key but in a different slot');
+  if(none)parts.push(pl(none,'empty dot','empty dots')+': '+(none===1?'one symbol is':none+' symbols are')+' not in the key'+(f.x||f.p?' (or used too many times)':''));
+  return '<strong>'+parts.join('. ')+'.</strong>';
+}
+function outCols(){const o=new Set();for(const r of S.rows)if(r.f.x+r.f.p===0)r.g.forEach(i=>o.add(i));return o}
+function coach(g,f){
+  const out=[...outCols()].map(i=>SYMS[i].n),n=S.rows.length;let t='';
+  if(S.guide===2&&n===1)t='<b>Step 2.</b> Now try <b>yellow</b> three times. Then you know how many reds and yellows there are, and the rest must be green.';
+  else if(S.guide===2&&n===2)t='<b>Step 3.</b> Put the colours you found into slots, for example the reds first. Black dots tell you how many are in the right slot; move the ones that turned yellow.';
+  else t='<b>Tip.</b> Keep what scored black, move what scored yellow to a different slot, and swap out the rest.';
+  if(out.length)t+=' Crossed out on the palette: '+out.join(', ')+' (not in the key).';
+  return '<div class="coach">'+t+'</div>';
 }
 function finish(win){
   S.over=true;
@@ -237,6 +290,7 @@ addEventListener('keydown',e=>{
   else if(k==='backspace'){e.preventDefault();del()}
   else if(k==='enter'&&document.activeElement.tagName!=='BUTTON'){submit()}
 });
+window.__cipher={get S(){return S}};
 newGame('levels');
 })();
 </script>

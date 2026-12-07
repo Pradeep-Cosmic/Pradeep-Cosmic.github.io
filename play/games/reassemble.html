@@ -14,6 +14,7 @@
 <style>
 :root{--bg:#a8f0c0;--ink:#1b1b2f;--mut:#2f4a6b;--hard:4px 4px 0 #1b1b2f}
 *{box-sizing:border-box}
+button{touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:600 15px/1.5 "Trebuchet MS",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:860px;margin:0 auto;padding:20px 16px 36px}
 .eyebrow{font:800 11px/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
@@ -33,6 +34,11 @@ canvas.drag{cursor:grabbing}
 .btn.pri{background:#3a86ff;color:#fff}
 #note{min-height:46px;margin-top:12px;font-size:14px;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff}
 #note.bad{background:#ffe08a}#note.ok{background:#b8f2c9}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.about div{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.4;box-shadow:3px 3px 0 var(--ink)}
+.about small{display:block;font:800 10px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.about b{font-weight:900}
+@media (max-width:560px){.about{grid-template-columns:1fr}.hud{grid-template-columns:repeat(3,1fr)}.hud div:nth-child(n+4){display:none}h1{font-size:36px}}
 .overlay{position:absolute;inset:0;background:#fff4d6f2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
 .overlay[hidden]{display:none}.overlay.win{background:#fff4d6a6;justify-content:flex-end;padding-bottom:30px}
 .overlay h2{font:900 32px "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:0;color:#ff6b9d;text-shadow:2px 2px 0 var(--ink)}
@@ -54,17 +60,18 @@ canvas.drag{cursor:grabbing}
     <div><small>Parts left</small><b id="hP">0</b></div>
     <div><small>Best</small><b id="hB">-</b></div>
   </div>
+  <div class="about"><div id="aDev"><small>The device</small><b>GPS tracker</b></div><div id="aPart"><small>The part in your hand</small>Pick up a part to see what it does.</div></div>
   <div class="stage">
     <canvas id="cv" width="800" height="560" aria-label="Repair bench. Drag parts from the tray into the device, or press a number key then Enter."></canvas>
-    <div class="overlay" id="ov"><div class="eyebrow">A tidy bench, a pile of parts</div><h2>Reassemble</h2><p>Someone took the gadget apart and left the parts in a heap. Put it back together, one part at a time, in the right order. Some parts cannot go in until something else is in place.</p><button class="btn" id="ovB">Start</button></div>
+    <div class="overlay" id="ov"><div class="eyebrow">A tidy bench, a pile of parts</div><h2>Reassemble</h2><p>Someone took six gadgets apart. Put each one back together, one part at a time. Drag a part onto the device (or tap it, then tap the device). Inner parts go in first and covers go on last. Spare bits that belong to nothing go in the bin. Every part tells you what it does.</p><button class="btn" id="ovB">Start</button></div>
   </div>
+  <div id="note" aria-live="polite">Drag a part onto the device.</div>
   <div class="ctl">
     <button class="btn" id="bHint">Hint (+10 s)</button>
     <button class="btn" id="bRestart">Restart</button>
     <button class="btn on" id="bSound">Sound on</button>
   </div>
-  <div id="note" aria-live="polite">Drag a part onto its place in the device.</div>
-  <p class="foot">Drag with a mouse or finger. Keyboard: press 1-9 to pick a part, then Enter to fit it, or Backspace to put the last spare part in the bin. A screw that belongs to nothing goes in the bin on the left. Hint costs ten seconds.</p>
+  <p class="foot">Drag a part anywhere onto the device, or tap a part and then tap the device. Each part shows what it does. Keyboard: press 1-9 to pick a part, then Enter to fit it, or Backspace to put the last spare part in the bin. A screw that belongs to nothing goes in the bin on the left. Hint costs ten seconds.</p>
   <span class="sr" id="sr" aria-live="polite"></span>
 </main>
 <script>
@@ -145,6 +152,18 @@ const DEVICES=[
   decoys:[{id:'d1',kind:'screw',name:'Spare screw',w:34,h:34},{id:'d2',kind:'ribbon',name:'Loose ribbon cable',w:80,h:24}]}
 ];
 
+const ABOUT={'GPS tracker':'Tracks where a vehicle or bag is and sends the location to your phone.','Handheld console':'A pocket games machine: a screen, buttons, a speaker and a battery.','Smart speaker':'A speaker that listens for your voice, then plays music or answers.','Camera drone':'A small flying camera. Four motors lift it and steer it.','Instant camera':'Takes a photo and prints it in seconds.','Smartwatch':'A tiny computer on your wrist for the time, alerts and fitness.'};
+const INFO={'Circuit board':'The brain. Every other part plugs into it, so it goes in first.','GPS module':'Listens to satellites to work out where the tracker is.','Battery':'Stores power so the device runs without a cable.','Lid':'The cover that keeps dust and knocks away from the electronics. It goes on last.',
+ 'Motherboard':'Runs the games. The processor and memory live here.','Speaker':'Turns electrical signals into sound.','Screen':'Shows the picture. It needs the board and the battery underneath.','Buttons':'The D-pad you press to move in a game.','Front shell':'The outer case you hold. It closes everything in.',
+ 'Woofer':'A big speaker cone for deep bass. It sits at the bottom.','Control board':'Handles Wi-Fi and turns what you say into actions.','Mic ring':'Several small microphones that hear you from any side.','Cover mesh':'A grille that lets the sound out and keeps fingers out.',
+ 'Flight controller':'Keeps the drone level by reading its motion sensor hundreds of times a second.','Front-left motor':'Spins a propeller. Four motors lift and steer the drone.','Front-right motor':'Spins a propeller. Four motors lift and steer the drone.','Back-left motor':'Spins a propeller. Four motors lift and steer the drone.','Back-right motor':'Spins a propeller. Four motors lift and steer the drone.','Canopy':'The top cover that keeps rain and dust off the board.',
+ 'Main board':'Times the shutter and drives the little printer.','Image sensor':'Catches the light that comes through the lens and turns it into a picture.','Lens':'Glass that focuses the light onto the sensor. It clips onto the front shell.','Shutter button':'Press it to take the photo. It sits on the front shell.',
+ 'Logic board':'A tiny computer that runs the apps and keeps the time.','Vibration motor':'Taps your wrist when an alert comes in.','Crown':'Turn or press it to scroll and select.','Cover glass':'Toughened glass that protects the screen. It goes on last.',
+ 'Spare screw':'Not part of this build. Drop it in the bin.','Loose ribbon cable':'Left over from another repair. Drop it in the bin.'};
+function showPart(p){const el=$('#aPart');if(!p){el.innerHTML='<small>The part in your hand</small>Pick up a part to see what it does.';return}
+  const miss=p.decoy?[]:need(p).map(id=>DEVICES[G.level].parts.find(q=>q.id===id).name.toLowerCase());
+  el.innerHTML='<small>'+(p.decoy?'Spare part':'The part in your hand')+'</small><b>'+p.name+'</b>: '+(INFO[p.name]||'')+(miss.length?' <i>Needs the '+miss.join(' and the ')+' first.</i>':p.decoy?'':' <i>Ready to fit.</i>')}
+
 // ---- drawing helpers ----
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 function box(x,y,w,h,fill,r=10,lw=4){rr(x-w/2,y-h/2,w,h,r);cx.fillStyle=fill;cx.fill();cx.lineWidth=lw;cx.strokeStyle=INK;cx.stroke()}
@@ -184,6 +203,7 @@ function load(i){
   all.forEach((p,k)=>{const [x,y]=trayPos(k,all.length);p.hx=x;p.hy=y;p.x=x;p.y=y;p.k=k;p.scale=Math.min(1,86/Math.max(p.w,p.h))});
   G.parts=all;G.mode='play';G.msg=D.showManual?'Follow the service card.':'No manual this time. Work out the order.';
   $('#ov').hidden=true;$('#ov').className='overlay';note(G.msg);updHud();
+  $('#aDev').innerHTML='<small>Device '+(i+1)+' of '+DEVICES.length+'</small><b>'+D.name+'</b>: '+ABOUT[D.name];showPart(null);
 }
 function note(t,cls=''){const n=$('#note');n.textContent=t;n.className=cls;$('#sr').textContent=t}
 function updHud(){
@@ -198,7 +218,7 @@ function install(p){
   const miss=need(p);
   if(miss.length){const names=miss.map(id=>DEVICES[G.level].parts.find(q=>q.id===id).name.toLowerCase());mistake(`The ${p.name.toLowerCase()} can't go in yet. Fit the ${names.join(' and the ')} first.`);return false}
   p.placed=true;p.x=p.slot[0];p.y=p.slot[1];p.scale=1;G.installed.push(p.id);sSnap();spark(p.x,p.y);
-  note(`${p.name} fitted.`,'ok');updHud();
+  note(`${p.name} fitted. ${INFO[p.name]||''}`,'ok');updHud();G.sel=-1;showPart(null);
   if(G.parts.every(q=>q.placed))finish();
   return true;
 }
@@ -225,16 +245,22 @@ function pt(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*W/r
 const BIN={x:60,y:490,w:90,h:90};
 const inBin=(x,y)=>x>BIN.x-BIN.w/2&&x<BIN.x+BIN.w/2&&y>BIN.y-BIN.h/2&&y<BIN.y+BIN.h/2;
 function hit(p,x,y){const w=p.w*p.scale,h=p.h*p.scale;return Math.abs(x-p.x)<w/2+4&&Math.abs(y-p.y)<h/2+4}
+const onDev=(x,y)=>{const b=DEVICES[G.level].base;return Math.abs(x-b.x)<b.w/2+60&&Math.abs(y-b.y)<b.h/2+60};
 cv.addEventListener('pointerdown',e=>{
   if(G.mode!=='play')return;const [x,y]=pt(e);
-  for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];if(p.placed)continue;if(hit(p,x,y)){G.drag={p,dx:p.x-x,dy:p.y-y};G.sel=i;p.scale=1;G.parts.splice(i,1);G.parts.push(p);G.sel=G.parts.length-1;try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.classList.add('drag');return}}
+  for(let i=G.parts.length-1;i>=0;i--){const p=G.parts[i];if(p.placed)continue;if(hit(p,x,y)){G.drag={p,dx:p.x-x,dy:p.y-y,sx:x,sy:y,moved:0};showPart(p);G.sel=i;p.scale=1;G.parts.splice(i,1);G.parts.push(p);G.sel=G.parts.length-1;try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.classList.add('drag');return}}
+  // tap the device or the bin while a part is selected
+  const s=G.parts[G.sel];
+  if(s&&!s.placed){if(inBin(x,y)){bin(s);if(s.placed){G.sel=-1;showPart(null)}return}if(onDev(x,y)){if(s.decoy){mistake(`The ${s.name.toLowerCase()} doesn't belong in the device. Tap the bin.`)}else install(s)}}
 });
-cv.addEventListener('pointermove',e=>{if(!G.drag)return;const [x,y]=pt(e);G.drag.p.x=x+G.drag.dx;G.drag.p.y=y+G.drag.dy});
+cv.addEventListener('pointermove',e=>{if(!G.drag)return;const [x,y]=pt(e);G.drag.p.x=x+G.drag.dx;G.drag.p.y=y+G.drag.dy;G.drag.moved=Math.max(G.drag.moved,Math.hypot(x-G.drag.sx,y-G.drag.sy))});
 const release=e=>{
-  if(!G.drag)return;cv.classList.remove('drag');const p=G.drag.p;G.drag=null;
+  if(!G.drag)return;cv.classList.remove('drag');const p=G.drag.p,tap=G.drag.moved<10;G.drag=null;
+  if(tap){goHome(p);note(p.decoy?`${p.name} selected. Tap the bin to throw it away.`:`${p.name} selected. Tap the device to fit it.`);return}
   if(inBin(p.x,p.y)){bin(p);if(!p.placed)goHome(p);return}
-  const onDevice=p.x<500;
-  if(onDevice&&!p.decoy){const near=Math.hypot(p.x-p.slot[0],p.y-p.slot[1])<46;if(near){if(!install(p))goHome(p)}else{goHome(p);note('Not quite. Line the part up with its outline.')}return}
+  const onDevice=p.x<500&&onDev(p.x,p.y);
+  // forgiving: anywhere on the device snaps the part into its outline, if what it sits on is already in
+  if(onDevice&&!p.decoy){if(!install(p))goHome(p);return}
   if(onDevice&&p.decoy){mistake(`The ${p.name.toLowerCase()} doesn't belong in the device.`);goHome(p);return}
   goHome(p);
 };

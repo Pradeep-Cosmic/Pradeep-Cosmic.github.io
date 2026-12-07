@@ -52,6 +52,17 @@ a.mode{text-decoration:none}
 .legend em{font-style:normal;display:flex;align-items:center;gap:5px}
 .legend i{width:13px;height:13px;border-radius:50%;border:3px solid;display:block}
 .tap.alt{background:transparent;border:1px solid var(--line)}
+.styles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(760px,100%)}
+.sty{padding:12px 10px 10px;border-radius:16px;border:1px solid var(--line);background:rgb(255 255 255/.05);color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;transition:border-color .2s,transform .2s var(--ease),background .2s}
+.overlay:not(.hide) .sty{pointer-events:auto}
+.sty:hover,.sty:focus-visible{border-color:#EC4899;outline:none;transform:translateY(-2px)}
+.sty.on{border-color:#EC4899;background:linear-gradient(160deg,rgb(124 58 237/.35),rgb(236 72 153/.25))}
+.sty .ic{font-size:26px;line-height:1.1}
+.sty b{font-size:15px}
+.sty small{font:500 11px var(--mono);color:var(--mute)}
+.speed{font:500 11px var(--mono);color:var(--mute);letter-spacing:.08em;display:flex;justify-content:space-between;width:min(760px,100%)}
+@media (max-width:640px){.styles{grid-template-columns:repeat(3,minmax(0,1fr))}.overlay{overflow:auto;justify-content:flex-start;padding-top:76px}}
+@media (max-height:500px){.overlay{overflow:auto;justify-content:flex-start;padding-top:64px;gap:8px}.overlay h1{font-size:30px}.styles{grid-template-columns:repeat(5,minmax(0,1fr))}.sty{padding:8px 6px}.sty .ic{font-size:20px}}
 @media (max-width:420px){.mode{width:100%}}
 @media (max-width:480px){.back span{display:none}.hud{gap:10px;font-size:13px}header{gap:8px}}
 .legend .n{border-color:#EC4899}
@@ -71,7 +82,7 @@ a.mode{text-decoration:none}
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pradeep-cosmic.github.io/play/pulse/">
 <meta property="og:title" content="Pulse | Play in your browser">
-<meta property="og:description" content="A one-tap rhythm game where every tap plays the next note of the tune. Synthesised music, runs on anything.">
+<meta property="og:description" content="A one-tap rhythm game with five music styles, from calm piano to rock guitar. Every tap plays the next note.">
 <meta property="og:image" content="https://pradeep-cosmic.github.io/assets/og/play-pulse.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -79,7 +90,7 @@ a.mode{text-decoration:none}
 <meta property="og:image:alt" content="Pulse | Play in your browser: link preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pulse | Play in your browser">
-<meta name="twitter:description" content="A one-tap rhythm game where every tap plays the next note of the tune. Synthesised music, runs on anything.">
+<meta name="twitter:description" content="A one-tap rhythm game with five music styles, from calm piano to rock guitar. Every tap plays the next note.">
 <meta name="twitter:image" content="https://pradeep-cosmic.github.io/assets/og/play-pulse.jpg">
 <!-- /share -->
 </head>
@@ -104,18 +115,12 @@ a.mode{text-decoration:none}
   <div class="banner" id="banner"></div>
   <div class="overlay" id="start">
     <h1>Pulse</h1>
-    <p>Tap the moment each ring meets the circle. Every good tap plays the next note, so a clean run plays a whole tune.</p>
-    <div class="modes">
-      <button class="mode" id="mR">
-        <b>Play ▸</b>
-        <span class="legend"><em><i class="n"></i>tap</em><em><i class="g"></i>tap, +1 life</em><em><i class="x"></i>don't tap</em></span>
-      </button>
-      <a class="mode" href="/play/orbit/">
-        <b>Looking for Orbit?</b>
-        <span>Orbit Hop is now its own game, with six worlds to climb. Open Orbit →</span>
-      </a>
-    </div>
-    <p class="hint">Sound on for the best run · Tap, click or Space · M mutes</p>
+    <p>Tap the moment each ring meets the circle. Every good tap plays the next note on your instrument, so a clean run plays a whole tune.</p>
+    <div class="speed"><span>♩ SLOW</span><span>PICK A STYLE</span><span>FAST ♫</span></div>
+    <div class="styles" id="styles"></div>
+    <span class="legend"><em><i class="n"></i>tap</em><em><i class="g"></i>tap, +1 life</em><em><i class="x"></i>don't tap</em></span>
+    <button class="tap" id="mR">Play ▸</button>
+    <p class="hint">Sound on for the best run · Tap, click or Space · 1-5 picks a style · M mutes</p>
   </div>
   <div class="overlay hide" id="over">
     <h1 style="font-size:clamp(28px,6vw,40px)">Run over</h1>
@@ -124,7 +129,7 @@ a.mode{text-decoration:none}
     <p id="newBest" style="display:none;color:#F97316;font-weight:600">New best!</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
       <button class="tap" id="go2">Play again ▸</button>
-      <a class="tap alt" href="/play/orbit/" style="text-decoration:none;color:inherit">Play Orbit</a>
+      <button class="tap alt" id="chg">Change style</button>
     </div>
   </div>
 </div>
@@ -159,10 +164,10 @@ a.mode{text-decoration:none}
     set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
   };
   const mode = 'rhythm'; // Orbit Hop moved to its own game at /play/orbit/
-  const bestKey = () => 'pulse-best';
+  const bestKey = () => 'pulse-best-' + ST.id;
   let best = 0;
   function loadBest(){ best = parseInt(store.get(bestKey(), '0'), 10) || 0; bestEl.textContent = best; }
-  loadBest();
+  if (store.get('pulse-best-melody', null) === null && store.get('pulse-best', null) !== null) store.set('pulse-best-melody', store.get('pulse-best', '0'));
   let muted = store.get('pulse-mute', '0') === '1';
   sndBtn.classList.toggle('muted', muted);
 
@@ -206,6 +211,39 @@ a.mode{text-decoration:none}
     s.start(t); s.stop(t + dur + 0.05);
   }
   const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+  const NN = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  const noteName = n => NN[n % 12] + (Math.floor(n / 12) - 1);
+  // music styles from slow to fast: each has its own instrument, backing and tempo
+  const STYLES = [
+    { id:'calm',   ic:'🎹', name:'Calm',   inst:'Piano',        bpm:72,  step:4, cap:108, drums:0, tick:1, col:'#06B6D4' },
+    { id:'melody', ic:'🔔', name:'Melody', inst:'Music box',    bpm:84,  step:5, cap:124, drums:0, tick:1, col:'#FACC15' },
+    { id:'lofi',   ic:'🪵', name:'Lo-fi',  inst:'Marimba',      bpm:94,  step:6, cap:132, drums:1, tick:0, col:'#84CC16' },
+    { id:'pop',    ic:'🎛️', name:'Pop',    inst:'Synth',        bpm:104, step:8, cap:148, drums:2, tick:0, col:'#EC4899' },
+    { id:'rock',   ic:'🎸', name:'Rock',   inst:'Guitar', bpm:116, step:8, cap:164, drums:3, tick:0, col:'#F97316' }
+  ];
+  let styleI = Math.max(0, STYLES.findIndex(x => x.id === store.get('pulse-style', 'melody')));
+  let ST = STYLES[styleI];
+  let shaper = null;
+  function getShaper(){ if (shaper) return shaper; const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++){ const x = i * 2 / n - 1; c[i] = Math.tanh(x * 6); } shaper = c; return c; }
+  function guitar(f, t, dur, vol){
+    const g = ac.createGain(), ws = ac.createWaveShaper(), lp = ac.createBiquadFilter(), pre = ac.createGain();
+    ws.curve = getShaper(); lp.type = 'lowpass'; lp.frequency.value = 2600; pre.gain.value = 0.6;
+    [f, f * 1.4983, f * 2].forEach((fr, i) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = i * 3; o.connect(pre); o.start(t); o.stop(t + dur + 0.05); });
+    pre.connect(ws); ws.connect(lp); lp.connect(g); g.connect(master); env(g, t, 0.004, vol, dur);
+  }
+  function play(n, vol){
+    if (!ac) return; const t = ac.currentTime, f = midi(n);
+    switch (ST.id){
+      case 'calm': tone('triangle', f, t, 1.1, vol * 0.9, 0, 2600, 0.004); tone('sine', f * 2, t, 0.5, vol * 0.25); tone('sine', f / 2, t, 0.8, vol * 0.15); break;
+      case 'melody': tone('sine', f * 2, t, 1.2, vol * 0.8); tone('sine', f * 2 * 2.76, t, 0.45, vol * 0.18); tone('sine', f * 2 * 5.4, t, 0.18, vol * 0.08); break;
+      case 'lofi': tone('sine', f, t, 0.4, vol); tone('sine', f * 4, t, 0.07, vol * 0.3); tone('triangle', f / 2, t, 0.25, vol * 0.2); break;
+      case 'pop': tone('sawtooth', f, t, 0.38, vol * 0.45, 0, 2400); tone('square', f * 1.006, t, 0.32, vol * 0.22, 0, 1800); tone('sine', f * 2, t, 0.2, vol * 0.2); break;
+      case 'rock': guitar(f / 2, t, 0.55, vol * 0.5); break;
+    }
+  }
+  function kick(t, v){ tone('sine', 150, t, 0.26, v, 42); }
+  function snare(t, v){ noise(t, 0.16, v, 'highpass', 1800); tone('triangle', 190, t, 0.09, v * 0.5, 140); }
+  function hat(t, v){ noise(t, 0.035, v, 'highpass', 7500); }
   // A minor progression: Am, F, C, G
   const BASS = [45, 41, 48, 43];
   const ARP = [[69,72,76,81],[65,69,72,77],[64,67,72,76],[62,67,71,74]];
@@ -217,10 +255,10 @@ a.mode{text-decoration:none}
   const WALK = [0, 1, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1];
   let walkI = 0;
   function melodyNote(){ const ch = chordNow(), k = WALK[walkI++ % WALK.length]; return ch[k % 4] + 12 * Math.floor(k / 4); }
+  let lastNote = 69;
   const sfx = {
-    perfect(){ if (!ac) return; const t = ac.currentTime, f = midi(melodyNote());
-      tone('sine', f, t, 0.5, 0.34); tone('triangle', f * 2, t, 0.22, 0.09); tone('sine', f / 2, t, 0.3, 0.08); },
-    good(){ if (!ac) return; const t = ac.currentTime; tone('triangle', midi(melodyNote()), t, 0.3, 0.2, 0, 2600); },
+    perfect(){ lastNote = melodyNote(); play(lastNote, 0.36); },
+    good(){ lastNote = melodyNote(); play(lastNote, 0.22); },
     gold(){ if (!ac) return; const t = ac.currentTime; [76, 81, 88].forEach((n, i) => tone('sine', midi(n), t + i * 0.06, 0.3, 0.25)); },
     miss(){ if (!ac) return; const t = ac.currentTime; tone('sawtooth', 120, t, 0.32, 0.35, 48, 700); noise(t, 0.18, 0.2, 'lowpass', 500); },
     off(){ if (!ac) return; tone('sine', 196, ac.currentTime, 0.08, 0.06, 150); },
@@ -248,10 +286,10 @@ a.mode{text-decoration:none}
   let state = 'start';
   let score, combo, maxCombo, lives, level, bpm, hits, perfects, mult, fever;
   let pulses, particles, beats, step, nextStepTime, lastType, hueI;
-  let shake = 0, flash = 0, toastT = 0, bannerTimer = 0;
+  let shake = 0, flash = 0, toastT = 0, bannerTimer = 0, notes = [];
 
   function reset(){
-    score = 0; combo = 0; maxCombo = 0; lives = 3; level = 1; bpm = 96; hits = 0; perfects = 0; mult = 1; fever = false;
+    score = 0; combo = 0; maxCombo = 0; lives = 3; level = 1; bpm = ST.bpm; notes = []; hits = 0; perfects = 0; mult = 1; fever = false;
     pulses = []; particles = []; beats = []; step = 0; lastType = ''; hueI = 0; walkI = 0; chordQ.length = 0; curBar = 0;
     scoreEl.textContent = '0';
   }
@@ -298,11 +336,15 @@ a.mode{text-decoration:none}
         const bar = Math.floor(s / 8) % 4;
         if (inBar === 0){
           chordQ.push([t, bar]);
-          ARP[bar].slice(0, 3).forEach((n, i) => tone(i ? 'triangle' : 'sine', midi(n - 12), t, sd * 7.5, 0.04, 0, 1500, 0.25));
-          tone('sine', midi(BASS[bar]), t, sd * 3, 0.2, 0, 320);
+          if (ST.id !== 'rock') ARP[bar].slice(0, 3).forEach((n, i) => tone(i ? 'triangle' : 'sine', midi(n - 12), t, sd * 7.5, 0.04, 0, 1500, 0.25));
+          tone(ST.drums >= 2 ? 'triangle' : 'sine', midi(BASS[bar]), t, sd * 3, 0.2, 0, ST.drums >= 2 ? 600 : 320);
         }
         if (inBar === 4) tone('sine', midi(BASS[bar]), t, sd * 3, 0.13, 0, 320);
-        if (s % 2 === 0) tone('sine', inBar === 0 ? 2093 : 1568, t, 0.03, inBar === 0 ? 0.045 : 0.025);
+        if (ST.drums >= 2 && inBar % 2 === 0 && inBar % 4) tone(ST.drums === 3 ? 'sawtooth' : 'triangle', midi(BASS[bar]), t, sd * 0.9, 0.08, 0, 500);
+        if (ST.tick && s % 2 === 0) tone('sine', inBar === 0 ? 2093 : 1568, t, 0.03, inBar === 0 ? 0.045 : 0.025);
+        if (ST.drums === 1){ if (inBar === 0 || inBar === 5) kick(t, 0.22); if (inBar === 4) snare(t, 0.06); if (s % 2) hat(t, 0.025); }
+        if (ST.drums === 2){ if (inBar === 0 || inBar === 4) kick(t, 0.3); if (inBar === 2 || inBar === 6) snare(t, 0.1); hat(t, s % 2 ? 0.035 : 0.02); }
+        if (ST.drums === 3){ if (inBar === 0 || inBar === 3 || inBar === 4) kick(t, 0.34); if (inBar === 2 || inBar === 6) snare(t, 0.16); hat(t, 0.04); }
         if (fever || level >= 4){
           const chord = ARP[Math.floor(s / 8) % 4];
           tone(fever ? 'square' : 'triangle', midi(chord[s % 4]), t, sd * 0.9, fever ? 0.07 : 0.05, 0, 2400);
@@ -326,7 +368,7 @@ a.mode{text-decoration:none}
     reset(); state = 'playing';
     startEl.classList.add('hide'); overEl.classList.add('hide');
     nextStepTime = audioNow() + 0.15;
-    banner('LEVEL 1 · ' + bpm + ' BPM');
+    banner(ST.ic + ' ' + ST.name.toUpperCase() + ' · ' + ST.inst.toUpperCase() + ' · ' + bpm + ' BPM', ST.col);
   }
 
   function endGame(){
@@ -354,7 +396,7 @@ a.mode{text-decoration:none}
 
   function levelCheck(){
     if (hits > 0 && hits % 16 === 0){
-      level++; bpm = Math.min(152, bpm + 8);
+      level++; bpm = Math.min(ST.cap, bpm + ST.step);
       sfx.level(); banner('LEVEL ' + level + ' · ' + bpm + ' BPM', '#06B6D4');
       if (level === 2) setTimeout(() => toast("RED RINGS: DON'T TAP", '#EF4444'), 900);
       if (level === 3) setTimeout(() => toast('GOLD RINGS: +1 LIFE', '#FACC15'), 900);
@@ -409,6 +451,7 @@ a.mode{text-decoration:none}
         toast('GOOD' + (mult > 1 ? '  ×' + mult : ''), '#F97316');
         burst(real.hue[0], 8, 110);
       }
+      if (real.type !== 'gold'){ const a = (Math.random() < 0.5 ? Math.PI : 0) + (Math.random() - 0.5) * 0.9; notes.push({ a, txt: (combo % 3 === 0 ? '♫ ' : '♪ ') + noteName(lastNote), life: 1, col: perfect ? ST.col : '#F97316' }); }
       levelCheck();
     } else if (ghost){
       ghost.judged = true; ghost.at = t; ghost.res = 'bad';
@@ -429,6 +472,7 @@ a.mode{text-decoration:none}
 
     if (state === 'playing'){
       schedule();
+      if (T.auto) for (const p of pulses) if (!p.judged && p.type !== 'ghost' && Math.abs(t - p.hit) < 0.03){ hit(); break; }
       for (const p of pulses){
         if (p.judged || t <= p.hit + GOOD) continue;
         p.judged = true; p.at = t;
@@ -508,6 +552,13 @@ a.mode{text-decoration:none}
     }
     ctx.globalAlpha = 1;
     particles = particles.filter(q => q.life > 0);
+    for (const nq of notes){
+      nq.life -= dt * 0.9; if (nq.life <= 0) continue;
+      const rr = tr * (1.12 + (1 - nq.life) * 0.5), x = Math.cos(nq.a) * rr, y = Math.sin(nq.a) * rr - (1 - nq.life) * 30;
+      ctx.globalAlpha = Math.min(1, nq.life * 1.6); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 ' + Math.round(Math.max(16, tr * 0.13)) + 'px "Geist Mono", ui-monospace, monospace'; ctx.fillStyle = nq.col; ctx.fillText(nq.txt, x, y);
+    }
+    ctx.globalAlpha = 1; notes = notes.filter(q => q.life > 0);
 
     // centre: combo and multiplier
     if (state === 'playing' && mode === 'rhythm'){
@@ -532,7 +583,7 @@ a.mode{text-decoration:none}
       }
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = '500 11px "Geist Mono", monospace'; ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.fillText('LV ' + level + ' · ' + bpm + ' BPM', cx, 40);
+      ctx.fillText('LV ' + level + ' · ' + bpm + ' BPM · ' + ST.inst.toUpperCase(), cx, 40);
     }
 
     if (toastT){
@@ -559,7 +610,17 @@ a.mode{text-decoration:none}
       onTap();
     }
     if (e.code === 'KeyM'){ initAudio(); setMuted(!muted); }
+    if (state === 'start' && /^Digit[1-5]$/.test(e.code)){ initAudio(); pickStyle(+e.code.slice(5) - 1); }
   });
+  function pickStyle(i){
+    styleI = i; ST = STYLES[i]; store.set('pulse-style', ST.id); loadBest();
+    document.querySelectorAll('.sty').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); });
+    if (ac) play(ARP[0][2], 0.3);
+  }
+  $('styles').innerHTML = STYLES.map((x, i) => '<button class="sty" data-i="' + i + '"><span class="ic">' + x.ic + '</span><b>' + x.name + '</b><small>' + x.inst + '</small><small>' + x.bpm + '→' + x.cap + ' BPM</small></button>').join('');
+  $('styles').addEventListener('click', e => { const b = e.target.closest('.sty'); if (!b) return; e.stopPropagation(); initAudio(); pickStyle(+b.dataset.i); });
+  pickStyle(styleI);
+  $('chg').addEventListener('click', () => { state = 'start'; overEl.classList.add('hide'); startEl.classList.remove('hide'); });
   $('mR').addEventListener('click', e => { e.stopPropagation(); startGame('rhythm'); });
   $('go2').addEventListener('click', () => startGame());
   document.addEventListener('visibilitychange', () => {
@@ -567,6 +628,7 @@ a.mode{text-decoration:none}
     if (document.hidden) ac.suspend(); else if (state !== 'start') ac.resume();
   });
 
+  const T = window.__pulse = { auto: false, get state(){ return state; }, get level(){ return level; }, get bpm(){ return bpm; }, get style(){ return ST.id; }, get score(){ return score; }, set hits(v){ hits = v; } };
   resize();
   requestAnimationFrame(frame);
 })();

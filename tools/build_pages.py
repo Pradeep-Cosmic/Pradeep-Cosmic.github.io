@@ -427,7 +427,7 @@ for k, t, s, intro in CATS:
 PLAY = [
     ('play/overload/index.html', 'Overload | Play in your browser', 'Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.', 'Play · Game design', '/img/game/overload-1.webp'),
     ('play/orbit/index.html', 'Orbit | Play in your browser', 'A one-tap space game: hop outward past six worlds, from a ringed giant to a black hole, in time with the music.', 'Play · Game design', '/img/game/orbit-1.webp'),
-    ('play/pulse/index.html', 'Pulse | Play in your browser', 'A one-tap rhythm game where every tap plays the next note of the tune. Synthesised music, runs on anything.', 'Play · Game design', '/img/game/pulse-1.webp'),
+    ('play/pulse/index.html', 'Pulse | Play in your browser', 'A one-tap rhythm game with five music styles, from calm piano to rock guitar. Every tap plays the next note.', 'Play · Game design', '/img/game/pulse-1.webp'),
     ('play/games/index.html', 'The Heist Trilogy | Three browser games', 'Three short games: a code to break, a safe to open, a building to leave unseen. Each plays in under ten minutes.', 'Play · Game design', '/img/game/heist-1.webp'),
     ('play/3d/index.html', '3D scenes | Pradeep', 'Interactive Three.js scenes: a designer\'s desk, a glass logo, an exploded GPS tracker and more. Drag to orbit, scroll to zoom.', 'Play · 3D design', '/img/3d/designers-desk-1.webp'),
     ('play/rc-gps/index.html', 'RC GPS Live Tracking | Interactive demo', 'Live Tracking from the RC GPS web app as an interactive demo: watch the fleet move on the map, search a vehicle, and click one to follow it.', 'Play · Web design', '/img/web/rcgps-web-live.webp'),

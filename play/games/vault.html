@@ -49,6 +49,26 @@ canvas:active{cursor:grabbing}
 .overlay p{margin:0;color:var(--ink);max-width:34ch;font-size:14px}
 .overlay .btn{padding:12px 28px;background:#3a86ff;color:#fff;margin-top:8px}
 .foot{margin-top:18px;font-size:12px;color:var(--ink)}
+.how{margin-top:14px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:3px 3px 0 var(--ink)}
+.how h3{margin:0 0 4px;font:900 12px "Trebuchet MS",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.how p{margin:4px 0}
+.how b{color:#d6246b}
+.pad{display:flex;flex-direction:column;gap:10px;padding:14px 18px 18px;aspect-ratio:1/1;background:#2b2f4a}
+.pad[hidden]{display:none}
+.disp{display:flex;gap:8px;justify-content:center}
+.disp span{width:46px;height:58px;border-radius:10px;border:3px solid var(--ink);background:#c8f7d4;display:grid;place-items:center;font:900 30px "Courier New",monospace;color:#1b1b2f;box-shadow:inset 0 0 0 3px #9be3b0}
+.disp span.cur{background:#fff}
+.hist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;align-items:center}
+.hist div{display:flex;gap:6px}
+.hist i{width:38px;height:34px;border-radius:8px;border:2.5px solid var(--ink);display:grid;place-items:center;font:900 15px "Courier New",monospace;font-style:normal;background:#fff;color:#1b1b2f;line-height:1}
+.hist i.ok{background:#3ddc84}.hist i.up{background:#ffd23f}.hist i.dn{background:#8fd3ff}
+.hist i small{font:900 12px "Trebuchet MS",sans-serif;display:block}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{padding:10px 0;border-radius:10px;border:3px solid var(--ink);background:#fff4d6;font:900 20px "Trebuchet MS",sans-serif;color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 #000;touch-action:manipulation}
+.keys button:active{transform:translate(2px,2px);box-shadow:none}
+.keys .ent{background:#3ddc84}.keys .del{background:#ffd23f}
+.pad .left{font:800 11px "Trebuchet MS",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-align:center}
+@media (max-width:420px){.disp span{width:38px;height:50px;font-size:24px}.hist i{width:32px;height:30px;font-size:13px}.keys button{padding:7px 0;font-size:18px}}
 </style>
 </head>
 <body>
@@ -66,6 +86,12 @@ canvas:active{cursor:grabbing}
   <div class="stage">
     <div class="instr" id="instr"></div>
     <canvas id="cv" width="640" height="640" aria-label="Safe dial"></canvas>
+    <div class="pad" id="pad" hidden>
+      <div class="disp" id="disp"></div>
+      <div class="left" id="padLeft"></div>
+      <div class="hist" id="hist"></div>
+      <div class="keys" id="keys"></div>
+    </div>
     <div class="overlay" id="ov">
       <h2 id="ovT">Vault</h2>
       <p id="ovP"></p>
@@ -75,7 +101,7 @@ canvas:active{cursor:grabbing}
 
   <div class="tumb" id="tumb"></div>
 
-  <div class="ctl">
+  <div class="ctl" id="ctl">
     <button class="btn nudge" id="bL" aria-label="Turn left one step">&#8249;</button>
     <button class="btn set" id="bSet">Set tumbler</button>
     <button class="btn nudge" id="bR" aria-label="Turn right one step">&#8250;</button>
@@ -83,7 +109,13 @@ canvas:active{cursor:grabbing}
   </div>
   <div id="note"></div>
 
-  <p class="foot">Drag the dial, or use the arrow keys (A / D). Each tumbler must be approached from the stated direction. Turn slowly and listen: the clicks get deeper and louder, and the dial starts to hum, as you near the number. Spin fast and you lose the feel. Space or Enter sets the tumbler. A wrong set costs 6 seconds.</p>
+  <div class="how">
+    <h3>How a vault works</h3>
+    <p><b>Dial vaults.</b> Each tumbler hides a secret <b>number</b> from 0 to 99. Turn the dial (drag it, or use ‹ ›) in the direction shown at the top. The number under the pink arrow is where the dial is now.</p>
+    <p><b>Resistance</b> is how hard the dial pushes back. The closer you get to the secret number, the stronger it gets: the bar fills, the ring glows, the clicks get deeper and the dial hums. It only works when you turn the right way. When the bar reads <b>ON THE NUMBER</b>, press <b>Set</b>. Then the next tumbler turns the other way.</p>
+    <p><b>Keypad vaults.</b> Type a code and press Enter. Each digit then shows <b>▲</b> (the real digit is higher), <b>▼</b> (lower) or <b>✓</b> (correct). Crack it before the tries run out.</p>
+    <p>Levels go step by step: one tumbler first, then more tumblers and longer codes. From level 8 the dial stops showing words, so you go by feel and sound alone. Keys: arrows or A / D turn, Space sets, M sound, digits and Enter on keypads.</p>
+  </div>
 </main>
 
 <script>
@@ -134,8 +166,14 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 function note(t,cls){const n=$('#note');n.textContent=t;n.className=cls||''}
 
+const PLAN=[['dial',1],['dial',2],['pad',3],['dial',3],['pad',4],['dial',4],['pad',5],['dial',5],['pad',6],['dial',6]];
+const planAt=l=>l<=PLAN.length?PLAN[l-1]:PLAN[PLAN.length-2+((l-PLAN.length-1)%2)];
+const labels=()=>G.level<7;
+const vName=l=>{const [t,n]=planAt(l);return t==='dial'?`a dial vault with ${n} tumbler${n>1?'s':''}`:`a digital keypad with a ${n}-digit code`};
 function startLevel(){
-  const n=Math.min(2+G.level,6);
+  const [type,n]=planAt(G.level);G.type=type;
+  $('#cv').style.display=type==='dial'?'':'none';$('#pad').hidden=type!=='pad';$('#ctl').style.display=type==='dial'?'':'none';
+  if(type==='pad'){startPad(n);return}
   let prev=Math.floor(Math.random()*100);
   G.tum=[];
   for(let i=0;i<n;i++){
@@ -143,12 +181,12 @@ function startLevel(){
     G.tum.push({t,dir:i%2===0?1:-1});prev=t;
   }
   G.idx=0;G.lastDir=0;G.speed=0;
-  G.time=30+n*14;
+  G.time=G.level===1?60:30+n*14;G.onNum=false;
   G.mode='play';
   $('#ov').hidden=true;
   buildTumb();
   updHud();
-  note(G.level===1?'Turn slowly. Near the number the pink ring glows, the clicks turn deep and the dial hums. At the loudest point, press Set.':'Listen for resistance. Turn slowly.');
+  note(G.level===1?'Level 1: one tumbler. Turn the dial RIGHT, slowly. The resistance bar fills as you get closer to the secret number. When it says ON THE NUMBER, press Set.':labels()?'Turn the way the top line says. Watch the resistance bar, then press Set on the number.':'Expert vault: no words on the bar now. Feel the resistance and listen for the deep knock.');
 }
 function buildTumb(){
   $('#tumb').innerHTML=G.tum.map((_,i)=>`<i class="${i<G.idx?'done':i===G.idx?'cur':''}"></i>`).join('');
@@ -160,6 +198,7 @@ function updHud(){
   $('#hB').textContent=best;
   $('#hTbox').className=G.time<=15&&G.mode==='play'?'low':'';
   const t=G.tum[G.idx];
+  if(G.type==='pad'){$('#instr').innerHTML=G.mode==='play'?`Keypad · <b>${G.code.length}-digit</b> code`:'';return}
   $('#instr').innerHTML=G.mode==='play'&&t?`Tumbler ${G.idx+1} of ${G.tum.length} · turn <b>${t.dir>0?'right':'left'}</b>`:'';
 }
 
@@ -176,7 +215,9 @@ function moveBy(d,stepped){
     const t=G.tum[G.idx];
     const k=G.lastDir===t.dir?Math.pow(Math.max(0,1-circ(G.pos,t.t)/20),1.7):0;
     tick(k);
-    if(circ(G.pos,t.t)<=1&&G.lastDir===t.dir)buzz(14);
+    const on=circ(G.pos,t.t)<=1&&G.lastDir===t.dir;
+    if(on){buzz(14);if(!G.onNum)tone(330,.12,.08,'triangle')}
+    G.onNum=on;
   }
 }
 
@@ -209,15 +250,53 @@ function levelDone(){
   G.mode='between';
   if(G.score>best){best=G.score;try{localStorage.setItem(KEY,best)}catch(e){}}
   updHud();
-  overlay(`Vault ${G.level} open`,`${Math.ceil(G.time)}s left on the clock, worth ${bonus} points. The next vault has ${Math.min(3+G.level,6)} tumblers.`,'Next vault',()=>{G.level++;startLevel()});
+  overlay(`Vault ${G.level} open`,`${Math.ceil(G.time)}s left on the clock, worth ${bonus} points. Next up: level ${G.level+1}, ${vName(G.level+1)}.`+(G.level+1===8?' From here dial vaults show no words, only the bar and sound.':''),'Next vault',()=>{G.level++;startLevel()});
 }
 function fail(){
   G.mode='over';
   if(G.score>best){best=G.score;try{localStorage.setItem(KEY,best)}catch(e){}}
   updHud();
   overlay('Alarm','Security is on the way. You reached vault '+G.level+' with '+G.score+' points.','Try again',()=>{G.level=1;G.score=0;startLevel()});
+  if(G.type==='pad')$('#ovP').textContent+=' The code was '+G.code.join('')+'.';
 }
 function overlay(t,p,b,fn){$('#ovT').textContent=t;$('#ovP').textContent=p;$('#ovB').textContent=b;$('#ovB').onclick=fn;$('#ov').hidden=false}
+
+// ---------- digital keypad vault ----------
+const DTMF=[941,697,697,697,770,770,770,852,852,852];
+function startPad(n){
+  G.tum=[];G.idx=0;G.code=Array.from({length:n},()=>Math.floor(Math.random()*10));G.entry=[];G.tries=n+4;G.hist=[];
+  G.time=30+n*12;G.mode='play';$('#ov').hidden=true;
+  $('#tumb').innerHTML='';
+  $('#keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="del" data-k="del" aria-label="Delete">⌫</button><button data-k="0">0</button><button class="ent" data-k="ent" aria-label="Enter">↵</button>';
+  renderPad();updHud();
+  note(`Digital keypad: a ${n}-digit code. Type a guess and press ↵. Each digit then shows ▲ go higher, ▼ go lower, or ✓ correct. ${G.tries} tries.`);
+}
+function renderPad(){
+  const n=G.code.length;
+  $('#disp').innerHTML=Array.from({length:n},(_,i)=>`<span class="${i===G.entry.length?'cur':''}">${G.entry[i]??''}</span>`).join('');
+  $('#padLeft').textContent=G.tries+' tr'+(G.tries===1?'y':'ies')+' left';
+  $('#hist').innerHTML=G.hist.slice().reverse().map(h=>'<div>'+h.map(([d,r])=>`<i class="${r}">${d}<small>${r==='ok'?'✓':r==='up'?'▲':'▼'}</small></i>`).join('')+'</div>').join('');
+}
+function padKey(k){
+  if(G.mode!=='play'||G.type!=='pad')return;audio();
+  if(k==='del'){if(G.entry.length){G.entry.pop();tone(300,.05,.04,'square')}renderPad();return}
+  if(k==='ent'){padEnter();return}
+  if(G.entry.length>=G.code.length)return;
+  G.entry.push(+k);tone(DTMF[+k],.09,.05,'sine');tone(1209+(+k%3)*127,.09,.04,'sine');renderPad();
+}
+function padEnter(){
+  const n=G.code.length;
+  if(G.entry.length<n){note(`Type all ${n} digits first.`,'bad');tone(120,.12,.05,'sawtooth');return}
+  const row=G.entry.map((d,i)=>[d,d===G.code[i]?'ok':G.code[i]>d?'up':'dn']);
+  G.hist.push(row);G.entry=[];G.tries--;
+  const ok=row.filter(r=>r[1]==='ok').length;
+  if(ok===n){G.score+=25*n;flash('#3ddc84');[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.15,.07,'triangle'),i*90));renderPad();levelDone();return}
+  row.forEach((r,i)=>setTimeout(()=>tone(r[1]==='ok'?880:r[1]==='up'?660:440,.08,.05,'triangle'),i*90));
+  if(G.tries<=0){renderPad();note('Out of tries. The code was '+G.code.join('')+'.','bad');fail();return}
+  note(`${ok} of ${n} digits correct. ▲ means the real digit is higher, ▼ lower. ${G.tries} tries left.`,ok?'ok':'');
+  renderPad();
+}
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)padKey(b.dataset.k)});
 
 // ---------- drawing ----------
 const TAU=Math.PI*2;
@@ -264,8 +343,9 @@ function draw(){
     }
   }
   cx.restore();
-  // hub
-  cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(0,0,R*.36,0,TAU);cx.fill();
+  // hub turns green when the dial sits on the secret number
+  const onN=G.mode==='play'&&t&&labels()&&G.lastDir===t.dir&&circ(G.pos,t.t)<=1;
+  cx.fillStyle=onN?'#3ddc84':'#ffd23f';cx.beginPath();cx.arc(0,0,R*.36,0,TAU);cx.fill();
   cx.strokeStyle=INK;cx.lineWidth=4;cx.stroke();
   cx.fillStyle=INK;cx.font='900 44px "Trebuchet MS",system-ui,sans-serif';cx.textAlign='center';cx.textBaseline='middle';
   cx.fillText(String(Math.round(wrap(G.pos))%100).padStart(2,'0'),0,2);
@@ -284,13 +364,21 @@ function draw(){
   }
   cx.restore();
 
-  // resistance gauge
+  // resistance gauge, with a plain reading of how close you are
   const gw=W-120, gx=60, gy=W-26;
+  let lab='',col='#ff6b9d';
+  if(G.mode==='play'&&t){const d=circ(G.pos,t.t);
+    if(G.lastDir&&G.lastDir!==t.dir){lab='WRONG WAY · TURN '+(t.dir>0?'RIGHT':'LEFT');col='#7d93b3'}
+    else if(!G.lastDir)lab='TURN '+(t.dir>0?'RIGHT':'LEFT')+' TO START';
+    else if(d<=1){lab='ON THE NUMBER · PRESS SET';col='#22c55e'}
+    else if(d<=6)lab='HOT · VERY CLOSE';else if(d<=12)lab='WARM · GETTING CLOSER';else if(d<=20)lab='COOL · SOME PUSH';else lab='COLD · NO PUSH YET';
+    if(!labels()&&!/WRONG|START/.test(lab)){lab='';col='#ff6b9d'}}
   cx.fillStyle='#fff';cx.fillRect(gx,gy,gw,10);
-  cx.fillStyle='#ff6b9d';cx.fillRect(gx,gy,gw*Math.min(1,glow),10);
+  cx.fillStyle=col;cx.fillRect(gx,gy,gw*Math.min(1,glow),10);
   cx.strokeStyle=INK;cx.lineWidth=3;cx.strokeRect(gx,gy,gw,10);
   cx.fillStyle=INK;cx.font='800 11px "Trebuchet MS",system-ui,sans-serif';cx.textAlign='left';
   cx.fillText('RESISTANCE',gx,gy-8);
+  if(lab){cx.textAlign='right';cx.font='900 13px "Trebuchet MS",system-ui,sans-serif';cx.fillStyle=col==='#ff6b9d'?'#d6246b':col==='#22c55e'?'#15803d':'#4b5f7d';cx.fillText(lab,gx+gw,gy-8)}
 }
 
 // ---------- loop ----------
@@ -327,6 +415,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 addEventListener('keydown',e=>{
   if(e.repeat&&(e.key===' '||e.key==='Enter'))return;
+  if(G.type==='pad'&&G.mode==='play'){if(/^[0-9]$/.test(e.key))padKey(e.key);else if(e.key==='Backspace'){e.preventDefault();padKey('del')}else if(e.key==='Enter'){e.preventDefault();padKey('ent')}return}
   if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();nudge(e.shiftKey?.4:1)}
   else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();nudge(e.shiftKey?-.4:-1)}
   else if(e.key==='m'||e.key==='M'){audio();setSound(!G.sound)}
@@ -344,7 +433,8 @@ hold($('#bL'),-1);hold($('#bR'),1);
 
 // start screen
 updHud();
-overlay('Vault','A private safe. Find each combination number by feel: the resistance ring brightens as you approach a tumbler, but only when you turn the correct way.','Begin',()=>{G.level=1;G.score=0;startLevel()});
+overlay('Vault','Crack a run of vaults, step by step. Dial vaults: turn toward each secret number and watch the resistance bar fill as you get close, then press Set. Digital keypads: guess the code, and arrows tell you to go higher or lower. Level 1 is one tumbler.','Begin',()=>{G.level=1;G.score=0;startLevel()});
+window.__vault={G,startLevel};
 requestAnimationFrame(frame);
 })();
 </script>
