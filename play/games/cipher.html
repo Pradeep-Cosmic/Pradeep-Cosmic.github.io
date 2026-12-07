@@ -20,7 +20,8 @@ main{max-width:460px;margin:0 auto;padding:22px 16px 40px}
 h1{font:900 46px/1.05 "Arial Black","Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:10px 0 6px;color:#ff4b4b;text-shadow:3px 3px 0 var(--ink)}
 h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;background:var(--ink);border-radius:3px}
 .lede{color:var(--ink);margin:14px 0 16px;max-width:38ch;font-weight:600}
-.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar .stats{flex-basis:100%}
 .seg{display:inline-flex;border:3px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff;box-shadow:var(--hard)}
 .seg button{background:transparent;color:var(--ink);border:0;padding:7px 14px;font:800 12px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .seg button.on{background:#3a86ff;color:#fff}
@@ -34,6 +35,11 @@ h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;backgro
 .peg{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);background:#ece3cc;display:grid;place-items:center;font:900 13px "Trebuchet MS",system-ui,sans-serif;color:var(--ink);transition:transform .12s}
 .peg.empty{color:transparent}
 .fb{display:grid;grid-template-columns:repeat(2,13px);gap:5px}
+main.wide .fb{grid-template-columns:repeat(3,13px)}
+main.wide .peg{width:32px;height:32px;font-size:12px}
+main.wide .pegs{gap:6px}
+.snd{margin-left:auto}
+.snd button{white-space:nowrap}
 .dot{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}
 .dot.x{background:var(--ink);border-color:var(--ink)}
 .dot.p{border-color:var(--ink);background:#ffd23f}
@@ -41,7 +47,7 @@ h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;backgro
 .slots{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
 .slots .peg{width:46px;height:46px;cursor:pointer}
 .slots .peg.empty{border-style:dashed}
-.palette{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.palette{display:grid;grid-template-columns:repeat(var(--n,6),1fr);gap:8px;margin-bottom:12px}
 .palette button{aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);cursor:pointer;font:900 14px "Trebuchet MS",system-ui,sans-serif;color:var(--ink);transition:transform .1s;box-shadow:2px 2px 0 var(--ink)}
 .palette button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
 .actions{display:flex;gap:8px}
@@ -64,13 +70,15 @@ h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;backgro
 <main>
   <div class="eyebrow">Intercept <span id="seq"></span> · Signals desk, after midnight</div>
   <h1>Cipher</h1>
-  <p class="lede">A four-symbol key protects the transmission. Repeats are possible. Break it in eight attempts.</p>
+  <p class="lede" id="lede">A four-symbol key protects the transmission. Repeats are possible. Break it in eight attempts.</p>
 
   <div class="bar">
     <div class="seg" role="group" aria-label="Mode">
-      <button data-mode="daily" class="on">Daily</button>
+      <button data-mode="levels" class="on">Levels</button>
+      <button data-mode="daily">Daily</button>
       <button data-mode="random">Random</button>
     </div>
+    <div class="seg snd"><button id="snd" aria-label="Sound on or off">Sound on</button></div>
     <div class="stats" id="stats"></div>
   </div>
 
@@ -90,7 +98,8 @@ h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;backgro
   <p class="legend">
     <i style="background:#1b1b2f"></i>right symbol, right place &nbsp;
     <i style="background:#ffd23f"></i>right symbol, wrong place.<br>
-    Keys: 1-6 or A-F to place, Backspace to delete, Enter to submit.
+    Example: if the key is red red blue green and you try red blue yellow yellow, you get one black dot (the first red) and one yellow dot (the blue).<br>
+    Keys: 1-8 or A-H to place, Backspace to delete, Enter to submit, M for sound.
   </p>
 </main>
 
@@ -98,8 +107,25 @@ h1::after{content:"";display:block;width:64px;height:6px;margin-top:12px;backgro
 (()=>{
 const SYMS=[
   {c:'#ff4b4b',k:'A',n:'red'},{c:'#ffd23f',k:'B',n:'yellow'},{c:'#3ddc84',k:'C',n:'green'},
-  {c:'#3a86ff',k:'D',n:'blue'},{c:'#b66dff',k:'E',n:'violet'},{c:'#ff9ad5',k:'F',n:'pink'}];
-const LEN=4, MAX=8, KEY='cipher.v1';
+  {c:'#3a86ff',k:'D',n:'blue'},{c:'#b66dff',k:'E',n:'violet'},{c:'#ff9ad5',k:'F',n:'pink'},
+  {c:'#ff9f1c',k:'G',n:'orange'},{c:'#2ec4b6',k:'H',n:'teal'}];
+// Levels mode: the key grows longer and the palette wider as you go
+const LEVELS=[
+  {len:3,ns:4,max:8,name:'Warm-up'},{len:4,ns:5,max:9,name:'Night desk'},{len:4,ns:6,max:8,name:'Standard intercept'},
+  {len:4,ns:7,max:8,name:'Wider band'},{len:5,ns:6,max:9,name:'Long key'},{len:5,ns:7,max:9,name:'Encrypted'},
+  {len:5,ns:8,max:10,name:'Deep cover'},{len:6,ns:8,max:10,name:'Master key'}];
+let LEN=4, MAX=8, NS=6;
+const KEY='cipher.v1';
+const NUM=['','one','two','three','four','five','six'];
+// ---- sound: every symbol has its own note; feedback dots chime in order ----
+let ac=null,sound=true;try{sound=localStorage.getItem('cipher.mute')!=='1'}catch(e){}
+function tone(f,d,type='triangle',v=.12,when=0){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const NOTE=[523,587,659,784,880,1047,1175,1319];
+const sPlace=i=>tone(NOTE[i],.18,'triangle',.13);
+const sDel=()=>tone(220,.08,'square',.04);
+const sFeedback=f=>{let k=0;for(let i=0;i<f.x;i++)tone(1568,.14,'sine',.12,.12*k++);for(let i=0;i<f.p;i++)tone(988,.14,'sine',.1,.12*k++);if(!f.x&&!f.p)tone(196,.25,'triangle',.1)};
+const sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.13,i*.1));
+const sLose=()=>[392,330,262,196].forEach((f,i)=>tone(f,.35,'triangle',.12,i*.14));
 const $=s=>document.querySelector(s);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dayNo=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,0,1))/864e5)+1};
@@ -108,15 +134,22 @@ function hash(s){let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.
 const load=()=>{try{return Object.assign({played:0,won:0,streak:0,best:0,daily:{}},JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return{played:0,won:0,streak:0,best:0,daily:{}}}};
 const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 let stats=load(), S;
+const lvl=()=>{try{return Math.min(LEVELS.length-1,+localStorage.getItem('cipher.level')||0)}catch(e){return 0}};
 
 function newGame(mode){
+  const L=mode==='levels'?LEVELS[lvl()]:{len:4,ns:6,max:8};
+  LEN=L.len;NS=L.ns;MAX=L.max;
+  document.querySelector('main').classList.toggle('wide',LEN>4);
+  $('#palette').style.setProperty('--n',NS);$('#palette').innerHTML=SYMS.slice(0,NS).map((s,i)=>`<button data-i="${i}" style="background:${s.c}" aria-label="${s.n} (${s.k})">${s.k}</button>`).join('');
+  $('#lede').textContent=(mode==='levels'?`Level ${lvl()+1} of ${LEVELS.length}, ${L.name}. `:'')+`A ${NUM[LEN]}-symbol key from ${NS} colours protects the transmission. Repeats are possible. Break it in ${MAX} attempts.`;
   const r=mode==='daily'?rng(hash('cipher-'+today())):Math.random;
-  const code=Array.from({length:LEN},()=>Math.floor(r()*SYMS.length));
+  const code=Array.from({length:LEN},()=>Math.floor(r()*NS));
   S={mode,code,rows:[],cur:[],over:false,practice:mode==='daily'&&!!stats.daily[today()]};
-  $('#seq').textContent=mode==='daily'?String(dayNo()).padStart(3,'0'):'RND';
+  if(mode!=='daily')S.practice=false;
+  $('#seq').textContent=mode==='daily'?String(dayNo()).padStart(3,'0'):mode==='levels'?'L'+(lvl()+1):'RND';
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));
   const m=$('#msg');m.className='';
-  m.innerHTML=S.practice?'<strong>Practice run.</strong> Today\'s intercept is already on record, so this attempt will not be counted.':'Place four symbols, then submit. The feedback never says which position was right or wrong.';
+  m.innerHTML=S.practice&&mode==='daily'?'<strong>Practice run.</strong> Today\'s intercept is already on record, so this attempt will not be counted.':'Place '+NUM[LEN]+' symbols, then submit. A black dot means a right colour in the right place, a yellow dot a right colour in the wrong place. The dots never say which position they mean.';
   render();
 }
 function grade(g,c){
@@ -145,8 +178,8 @@ function render(){
   $('#del').disabled=S.over||!S.cur.length;
   $('#stats').innerHTML=`Solved <b>${stats.won}</b>/${stats.played} · Streak <b>${stats.streak}</b> · Best <b>${stats.best||'–'}</b>`;
 }
-function add(i){if(S.over||S.cur.length>=LEN)return;S.cur.push(i);render()}
-function del(){if(S.over)return;S.cur.pop();render()}
+function add(i){if(S.over||S.cur.length>=LEN||i>=NS)return;S.cur.push(i);sPlace(i);render()}
+function del(){if(S.over||!S.cur.length)return;S.cur.pop();sDel();render()}
 function submit(){
   if(S.over||S.cur.length<LEN)return;
   const g=S.cur.slice(), f=grade(g,S.code);
@@ -155,6 +188,7 @@ function submit(){
   if(f.x===LEN){finish(true)}
   else if(S.rows.length>=MAX){finish(false)}
   else{
+    sFeedback(f);
     const left=MAX-S.rows.length;
     m.className='';m.innerHTML=`<strong>${f.x} exact, ${f.p} misplaced.</strong> ${left} attempt${left>1?'s':''} remaining.`;
     render();
@@ -169,15 +203,18 @@ function finish(win){
     if(S.mode==='daily')stats.daily[today()]={win,n};
     save(stats);
   }
+  if(win)sWin();else sLose();
+  let nextBtn=S.mode==='daily'?'Random run':'New intercept';
+  if(S.mode==='levels'){const L=lvl();if(win&&L<LEVELS.length-1){try{localStorage.setItem('cipher.level',L+1)}catch(e){}nextBtn='Next level: '+LEVELS[L+1].name}else nextBtn=win?'Play the master key again':'Try this level again'}
   const rev=`<div class="reveal">${S.code.map(i=>peg(i)).join('')}</div>`;
   m.className=win?'win':'lose';
   m.innerHTML=(win?`<strong>Transmission decrypted in ${n} of ${MAX}.</strong>`:`<strong>Lockout.</strong> The key was:`)+rev+
-    `<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="share">Copy result</button><button class="btn pri" id="again">${S.mode==='daily'?'Random run':'New intercept'}</button></div>`;
-  $('#share').onclick=share; $('#again').onclick=()=>newGame('random');
+    `<div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="share">Copy result</button><button class="btn pri" id="again">${nextBtn}</button></div>`;
+  $('#share').onclick=share; $('#again').onclick=()=>newGame(S.mode==='levels'?'levels':'random');
   render();
 }
 function share(){
-  const head=`Cipher ${S.mode==='daily'?'#'+dayNo():'(random)'} ${S.rows[S.rows.length-1].f.x===LEN?S.rows.length:'X'}/${MAX}`;
+  const head=`Cipher ${S.mode==='daily'?'#'+dayNo():S.mode==='levels'?'level '+(lvl()+1):'(random)'} ${S.rows[S.rows.length-1].f.x===LEN?S.rows.length:'X'}/${MAX}`;
   const lines=S.rows.map(r=>'●'.repeat(r.f.x)+'○'.repeat(r.f.p)+'·'.repeat(LEN-r.f.x-r.f.p)).join('\n');
   const t=head+'\n'+lines;
   const done=()=>{$('#share').textContent='Copied'};
@@ -185,8 +222,8 @@ function share(){
   else prompt('Copy:',t);
 }
 
-// build palette
-$('#palette').innerHTML=SYMS.map((s,i)=>`<button data-i="${i}" style="background:${s.c}" aria-label="${s.n} (${s.k})">${s.k}</button>`).join('');
+$('#snd').onclick=()=>{sound=!sound;try{localStorage.setItem('cipher.mute',sound?'0':'1')}catch(e){}$('#snd').textContent=sound?'Sound on':'Sound off';if(sound)sPlace(2)};
+$('#snd').textContent=sound?'Sound on':'Sound off';
 $('#palette').addEventListener('click',e=>{const b=e.target.closest('button');if(b)add(+b.dataset.i)});
 $('#slots').addEventListener('click',e=>{const p=e.target.closest('[data-slot]');if(p&&!S.over){S.cur.splice(+p.dataset.slot,1);render()}});
 $('#del').onclick=del; $('#go').onclick=submit;
@@ -194,12 +231,13 @@ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>newGame(b.data
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
-  if(k.length===1&&k>='1'&&k<='6')add(+k-1);
-  else if(k.length===1&&k>='a'&&k<='f')add(k.charCodeAt(0)-97);
+  if(k.length===1&&k>='1'&&k<='8')add(+k-1);
+  else if(k.length===1&&k>='a'&&k<='h')add(k.charCodeAt(0)-97);
+  else if(k==='m')$('#snd').click();
   else if(k==='backspace'){e.preventDefault();del()}
   else if(k==='enter'&&document.activeElement.tagName!=='BUTTON'){submit()}
 });
-newGame('daily');
+newGame('levels');
 })();
 </script>
 </body>

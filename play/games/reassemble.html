@@ -111,6 +111,37 @@ const DEVICES=[
    {id:'mic',kind:'mic',name:'Mic ring',w:110,h:40,slot:[250,205],needs:['pcb']},
    {id:'batt',kind:'battery',name:'Battery',w:90,h:46,slot:[250,305],needs:['woof','pcb']},
    {id:'mesh',kind:'mesh',name:'Cover mesh',w:240,h:250,slot:[250,300],needs:['mic','batt'],color:'#ffd23f',r:36}],
+  decoys:[{id:'d1',kind:'screw',name:'Spare screw',w:34,h:34},{id:'d2',kind:'ribbon',name:'Loose ribbon cable',w:80,h:24}]},
+ {name:'Camera drone',tint:'#93c5fd',manual:null,showManual:false,
+  base:{x:250,y:300,w:320,h:300,color:'#e2e8f0',r:70},
+  parts:[
+   {id:'board',kind:'board',name:'Flight controller',w:140,h:96,slot:[250,300],needs:[]},
+   {id:'batt',kind:'battery',name:'Battery',w:110,h:52,slot:[250,300],needs:['board']},
+   {id:'m1',kind:'motor',prop:1,name:'Front-left motor',w:76,h:76,slot:[135,195],needs:['board']},
+   {id:'m2',kind:'motor',prop:1,name:'Front-right motor',w:76,h:76,slot:[365,195],needs:['board']},
+   {id:'m3',kind:'motor',prop:1,name:'Back-left motor',w:76,h:76,slot:[135,405],needs:['board']},
+   {id:'m4',kind:'motor',prop:1,name:'Back-right motor',w:76,h:76,slot:[365,405],needs:['board']},
+   {id:'can',kind:'lid',name:'Canopy',w:170,h:130,slot:[250,300],needs:['batt','m1','m2','m3','m4'],color:'#93c5fd',r:50}],
+  decoys:[{id:'d1',kind:'screw',name:'Spare screw',w:34,h:34}]},
+ {name:'Instant camera',tint:'#fca5a5',manual:null,showManual:false,
+  base:{x:250,y:300,w:360,h:220,color:'#e7e5e4',r:28},
+  parts:[
+   {id:'board',kind:'board',name:'Main board',w:200,h:110,slot:[250,310],needs:[]},
+   {id:'sens',kind:'cam',name:'Image sensor',w:64,h:64,slot:[250,300],needs:['board']},
+   {id:'batt',kind:'battery',name:'Battery',w:90,h:46,slot:[375,340],needs:['board']},
+   {id:'shell',kind:'lid',name:'Front shell',w:350,h:210,slot:[250,300],needs:['sens','batt'],color:'#fca5a5',r:26},
+   {id:'lens',kind:'cam',name:'Lens',w:120,h:120,slot:[250,300],needs:['shell']},
+   {id:'btn',kind:'btn',name:'Shutter button',w:40,h:40,slot:[380,225],needs:['shell']}],
+  decoys:[{id:'d1',kind:'screw',name:'Spare screw',w:34,h:34},{id:'d2',kind:'ribbon',name:'Loose ribbon cable',w:80,h:24}]},
+ {name:'Smartwatch',tint:'#a5b4fc',manual:null,showManual:false,
+  base:{x:250,y:300,w:220,h:260,color:'#cbd5e1',r:60},
+  parts:[
+   {id:'board',kind:'board',name:'Logic board',w:150,h:110,slot:[250,300],needs:[]},
+   {id:'batt',kind:'battery',name:'Battery',w:100,h:50,slot:[240,335],needs:['board']},
+   {id:'hap',kind:'motor',name:'Vibration motor',w:46,h:46,slot:[300,255],needs:['board']},
+   {id:'crown',kind:'btn',name:'Crown',w:36,h:36,slot:[372,285],needs:['board']},
+   {id:'scr',kind:'screen',name:'Screen',w:180,h:210,slot:[250,300],needs:['batt','hap']},
+   {id:'glass',kind:'lid',name:'Cover glass',w:206,h:246,slot:[250,300],needs:['scr','crown'],color:'#e0f2fe99',r:56}],
   decoys:[{id:'d1',kind:'screw',name:'Spare screw',w:34,h:34},{id:'d2',kind:'ribbon',name:'Loose ribbon cable',w:80,h:24}]}
 ];
 
@@ -131,6 +162,10 @@ function drawKind(p,x,y,alpha=1){
   case 'mic':box(x,y,w,h,'#a855f7',h/2);cx.fillStyle='#fff4d6';for(let i=-2;i<=2;i++){cx.beginPath();cx.arc(x+i*w*.17,y,4,0,7);cx.fill()}break;
   case 'mesh':box(x,y,w,h,p.color||'#ffd23f',p.r||30);cx.fillStyle=INK;for(let i=-4;i<=4;i++)for(let j=-5;j<=5;j++){cx.beginPath();cx.arc(x+i*w*.095,y+j*h*.085,2.4,0,7);cx.fill()}break;
   case 'screw':cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fillStyle='#c9ced9';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();cx.beginPath();cx.moveTo(x-w*.28,y);cx.lineTo(x+w*.28,y);cx.moveTo(x,y-w*.28);cx.lineTo(x,y+w*.28);cx.lineWidth=3;cx.stroke();break;
+  case 'motor':{if(p.prop){cx.save();cx.translate(x,y);cx.rotate((performance.now()/600)%7);cx.fillStyle='#1b1b2f55';for(let i=0;i<2;i++){cx.rotate(Math.PI/2);rr(-w*.5,-w*.07,w,w*.14,w*.07);cx.fill()}cx.restore()}
+    cx.beginPath();cx.arc(x,y,w*.3,0,7);cx.fillStyle='#94a3b8';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();cx.beginPath();cx.arc(x,y,w*.12,0,7);cx.fillStyle=INK;cx.fill();break}
+  case 'cam':{cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fillStyle='#2b2f4a';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();cx.beginPath();cx.arc(x,y,w*.32,0,7);cx.fillStyle='#3a86ff';cx.fill();cx.lineWidth=3;cx.stroke();cx.beginPath();cx.arc(x-w*.1,y-w*.1,w*.08,0,7);cx.fillStyle='#ffffffcc';cx.fill();break}
+  case 'btn':{cx.beginPath();cx.arc(x,y,w/2,0,7);cx.fillStyle='#ff4b4b';cx.fill();cx.lineWidth=4;cx.strokeStyle=INK;cx.stroke();cx.beginPath();cx.arc(x,y,w*.22,0,7);cx.fillStyle='#ffb3b3';cx.fill();break}
   case 'ribbon':box(x,y,w,h,'#ff6b9d',6);cx.strokeStyle=INK;cx.lineWidth=2.5;for(let i=-3;i<=3;i++){cx.beginPath();cx.moveTo(x+i*w*.12,y-h*.3);cx.lineTo(x+i*w*.12,y+h*.3);cx.stroke()}break;
   }
   cx.restore();
@@ -249,7 +284,7 @@ function draw(){
     if(G.installed.includes(p.id))continue;
     const hint=G.hintId===p.id;
     cx.save();cx.setLineDash([8,6]);cx.lineWidth=hint?5:3;cx.strokeStyle=hint?'#ff3b6b':'#1b1b2f66';
-    if(p.kind==='speaker'){cx.beginPath();cx.arc(p.slot[0],p.slot[1],p.w/2,0,7);cx.stroke()}else{rr(p.slot[0]-p.w/2,p.slot[1]-p.h/2,p.w,p.h,10);cx.stroke()}
+    if(['speaker','motor','cam','btn'].includes(p.kind)){cx.beginPath();cx.arc(p.slot[0],p.slot[1],p.w/2,0,7);cx.stroke()}else{rr(p.slot[0]-p.w/2,p.slot[1]-p.h/2,p.w,p.h,10);cx.stroke()}
     cx.restore();
   }
   // installed in order

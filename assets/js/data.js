@@ -29,14 +29,13 @@ window.PK_DATA = {
         { t: 'Mentor Match', d: 'A friendly, conversion-focused landing page for 1-on-1 online maths tutoring.', a: 'web', g: 4, img: '/img/web/mentor-match-1.webp', gal: ['/img/web/mentor-match-1.webp', '/img/web/mentor-match-2.webp', '/img/web/mentor-match-3.webp'] },
         { t: 'The Nest School', d: 'A UX audit and recommendations for a school enrolment landing page.', a: 'web', g: 1, img: '/img/web/nest-school-1-cover.webp', gal: ['/img/web/nest-school-1.webp'] },
         { t: 'OG Online Game', case: '/case-studies/og-online-game/', d: 'A landing page for a multiplayer gaming community, with a bold illustrated hero of a phone, headset and controller.', a: 'web', g: 1, img: '/img/web/og-1.webp', gal: ['/img/web/og-1.webp', '/img/web/og-2.webp'] },
-        { t: 'RC GPS fleet tracker', d: 'The customer web app for my GPS tracker: fleet overview, trips, geofences, alerts, vehicles and pricing, built in React.', a: 'web', g: 2, img: '/img/web/rcgps-app-1.webp', gal: ['/img/web/rcgps-app-1.webp', '/img/web/rcgps-app-2.webp', '/img/web/rcgps-app-3.webp', '/img/web/rcgps-app-4.webp', '/img/web/rcgps-app-5.webp', '/img/web/rcgps-app-6.webp'] },
         { t: 'Nike store concept', d: 'A sneaker store concept for desktop and mobile, with a customise-your-shoe carousel over a burst of colour.', a: 'web', g: 4, img: '/img/web/nike-concept-1.webp', gal: ['/img/web/nike-concept-1.webp', '/img/web/nike-concept-2.webp', '/img/web/nike-concept-3.webp'] },
         { t: 'Athletic brand concept', d: 'A bold sports landing page concept built on strong typography and energy.', a: 'web', g: 3, img: '/img/web/athletic-1.webp', gal: ['/img/web/athletic-1.webp'] }
       ] },
     { k: 'software', t: 'Software design', s: 'Tools, dashboards and IoT', a: 'signal', g: 2, cover: '/img/software/repopack-1.webp',
       intro: 'Software and hardware I design and build myself, from circuit boards to dashboards and small browser tools you can try right here.',
       projects: [
-        { t: 'RC GPS mobile app', d: 'The driver and customer app for my GPS tracker, built in React Native: live tracking, vehicles, trips and alerts, in light and dark themes.', a: 'signal', g: 2, img: '/img/software/rcgps-mobile-cover.webp', gal: ['/img/software/rcgps-mobile-cover.webp', '/img/software/rcgps-mobile-2.webp', '/img/software/rcgps-mobile-3.webp', '/img/software/rcgps-mobile-4.webp', '/img/software/rcgps-mobile-5.webp'] },
+        { t: 'RC GPS fleet tracker', d: 'The web app for my GPS tracker: fleet overview, trips, geofences, alerts, vehicles and pricing, built in React.', a: 'signal', g: 2, img: '/img/web/rcgps-app-1.webp', gal: ['/img/web/rcgps-app-1.webp', '/img/web/rcgps-app-2.webp', '/img/web/rcgps-app-3.webp', '/img/web/rcgps-app-4.webp', '/img/web/rcgps-app-5.webp', '/img/web/rcgps-app-6.webp'] },
         { t: 'RepoPack', case: '/play/tools/repopack/', d: 'Packs a project folder into one AI-ready file: skips junk and .env files, hides API keys, counts tokens. Runs in the browser.', a: 'signal', g: 1, img: '/img/software/repopack-1.webp' },
         { t: 'Gradient Lab', case: '/play/tools/gradient-lab/', d: 'A gradient generator with live card, button and poster previews, brand presets and one-click CSS.', a: 'signal', g: 4, img: '/img/software/gradient-lab-1.webp' },
         { t: 'Mockup Frame', case: '/play/tools/mockup-frame/', d: 'Drop in a screenshot and get a presentation mockup in a phone, laptop or browser frame, ready to download.', a: 'signal', g: 2, img: '/img/software/mockup-frame-1.webp' }
@@ -45,9 +44,10 @@ window.PK_DATA = {
       intro: 'Game interfaces, characters and worlds, and five games you can play right here in the browser.',
       projects: [
         { t: 'Overload', case: '/case-studies/overload/', d: 'Survive a workday in three minutes: an arcade roguelite of pings, emails and meetings. Case study and playable game.', a: 'game', g: 2, img: '/img/game/overload-1.webp', gal: ['/img/game/overload-1.webp', '/img/game/overload-2.webp', '/img/game/overload-3.webp'] },
-        { t: 'Pulse', case: '/play/pulse/', d: 'A beat-driven browser game with two modes, Rhythm and Orbit Hop, and synthesised music. Runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
+        { t: 'Orbit', case: '/play/orbit/', d: 'A one-tap space game: hop outward past six worlds, from a ringed giant to a black hole, in time with the music.', a: 'game', g: 2, img: '/img/game/orbit-1.webp' },
+        { t: 'Pulse', case: '/play/pulse/', d: 'A one-tap rhythm game where every good tap plays the next note of the tune. Runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
         { t: 'The Heist Trilogy', case: '/play/games/', d: 'Three short games, one heist: break a code in Cipher, find the combination in Vault, slip past guards in Nightshift.', a: 'game', g: 3, img: '/img/game/heist-1.webp', gal: ['/img/game/heist-1.webp', '/img/game/heist-2.webp', '/img/game/heist-3.webp', '/img/game/heist-4.webp'] },
-        { t: 'Reassemble', case: '/play/games/reassemble.html', d: 'A calm repair puzzle: put three gadgets back together on the bench, with less help each time.', a: 'game', g: 4, img: '/img/game/reassemble-1.webp' }
+        { t: 'Reassemble', case: '/play/games/reassemble.html', d: 'A calm repair puzzle: put six gadgets back together, from a GPS tracker to a drone, with less help each time.', a: 'game', g: 4, img: '/img/game/reassemble-1.webp' }
       ] },
     { k: 'video', t: 'Video and motion', s: 'Edits, motion graphics, AI video', a: 'video', g: 3,
       intro: 'Edits, motion graphics and AI-assisted video. Most films here are drawn entirely in code, picture and sound.', cover: '/img/video/ews-f1-1.webp',
@@ -117,6 +117,15 @@ window.PK_DATA = {
     { t: 'HomeAbroad', c: 'web', d: 'Cross-border property and mortgage platform helping global buyers purchase in the USA.', a: 'web', g: 4, img: '/img/web/homeabroad-1.webp' },
     { t: '92° Coffee', case: '/case-studies/92-coffee/', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp' },
     { t: 'Lyca Mobile', c: 'print', d: 'A five-panel 5G social carousel and a partnership pitch deck for a global mobile network.', a: 'social', g: 1, img: '/img/print/lyca-carousel-1.webp' }
+  ],
+  games: [
+    { t: 'Overload', k: 'Arcade', d: 'Survive a workday of pings, emails and meetings.', img: '/img/game/overload-1.webp', href: '/play/overload/' },
+    { t: 'Orbit', k: 'One tap', d: 'Hop past six worlds to a black hole and beyond.', img: '/img/game/orbit-1.webp', href: '/play/orbit/' },
+    { t: 'Pulse', k: 'Rhythm', d: 'Tap on the beat and play the melody yourself.', img: '/img/game/pulse-1.webp', href: '/play/pulse/' },
+    { t: 'Cipher', k: 'Deduction', d: 'Crack a colour code. Eight levels and a daily puzzle.', img: '/img/game/cipher-1.webp', href: '/play/games/cipher.html' },
+    { t: 'Vault', k: 'Feel and sound', d: 'Listen for the dial to find each number.', img: '/img/game/vault-1.webp', href: '/play/games/vault.html' },
+    { t: 'Nightshift', k: 'Stealth', d: 'Grab the drive and sneak out across six floors.', img: '/img/game/nightshift-1.webp', href: '/play/games/nightshift.html' },
+    { t: 'Reassemble', k: 'Repair puzzle', d: 'Put six gadgets back together in the right order.', img: '/img/game/reassemble-1.webp', href: '/play/games/reassemble.html' }
   ],
   tools: [
     { g: 'Design', items: ['Photoshop', 'Illustrator', 'InDesign', 'Figma', 'Affinity', 'Canva', 'PowerPoint', 'InVision'] },
