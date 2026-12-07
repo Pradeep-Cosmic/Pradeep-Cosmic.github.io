@@ -119,13 +119,14 @@ window.PK_DATA = {
     { t: 'Lyca Mobile', c: 'print', d: 'A five-panel 5G social carousel and a partnership pitch deck for a global mobile network.', a: 'social', g: 1, img: '/img/print/lyca-carousel-1.webp' }
   ],
   games: [
-    { t: 'Overload', k: 'Arcade', d: 'Survive a workday of pings, emails and meetings.', img: '/img/game/overload-1.webp', href: '/play/overload/' },
-    { t: 'Orbit', k: 'One tap', d: 'Hop past six worlds to a black hole and beyond.', img: '/img/game/orbit-1.webp', href: '/play/orbit/' },
-    { t: 'Pulse', k: 'Rhythm', d: 'Tap on the beat and play the melody yourself.', img: '/img/game/pulse-1.webp', href: '/play/pulse/' },
-    { t: 'Cipher', k: 'Deduction', d: 'Crack a colour code. Eight levels and a daily puzzle.', img: '/img/game/cipher-1.webp', href: '/play/games/cipher.html' },
-    { t: 'Vault', k: 'Feel and sound', d: 'Listen for the dial to find each number.', img: '/img/game/vault-1.webp', href: '/play/games/vault.html' },
-    { t: 'Nightshift', k: 'Stealth', d: 'Grab the drive and sneak out across six floors.', img: '/img/game/nightshift-1.webp', href: '/play/games/nightshift.html' },
-    { t: 'Reassemble', k: 'Repair puzzle', d: 'Put six gadgets back together in the right order.', img: '/img/game/reassemble-1.webp', href: '/play/games/reassemble.html' }
+    { t: 'Overload', k: 'Arcade', d: 'Survive a workday of pings, emails and meetings.', img: '/img/game/thumbs/overload.webp', href: '/play/overload/' },
+    { t: 'Orbit', k: 'One tap', d: 'Hop past six worlds to a black hole and beyond.', img: '/img/game/thumbs/orbit.webp', href: '/play/orbit/' },
+    { t: 'Pulse', k: 'Rhythm', d: 'Tap on the beat and play the melody yourself.', img: '/img/game/thumbs/pulse.webp', href: '/play/pulse/' },
+    { t: 'Cipher', k: 'Deduction', d: 'Crack a colour code. Eight levels and a daily puzzle.', img: '/img/game/thumbs/cipher.webp', href: '/play/games/cipher.html' },
+    { t: 'Vault', k: 'Feel and sound', d: 'Listen for the dial to find each number.', img: '/img/game/thumbs/vault.webp', href: '/play/games/vault.html' },
+    { t: 'Nightshift', k: 'Stealth', d: 'Grab the drive and sneak out across six floors.', img: '/img/game/thumbs/nightshift.webp', href: '/play/games/nightshift.html' },
+    { t: 'Reassemble', k: 'Repair puzzle', d: 'Put six gadgets back together in the right order.', img: '/img/game/thumbs/reassemble.webp', href: '/play/games/reassemble.html' },
+    { t: '3D playground', k: 'Interactive 3D', d: 'Spin, zoom and play with six Three.js scenes.', img: '/img/3d/arcade-cabinet-1.webp', href: '/play/3d/' }
   ],
   tools: [
     { g: 'Design', items: ['Photoshop', 'Illustrator', 'InDesign', 'Figma', 'Affinity', 'Canva', 'PowerPoint', 'InVision'] },
