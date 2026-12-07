@@ -81,6 +81,17 @@
   "pos": "center"
  },
  {
+  "slug": "case-rc-gps",
+  "kick": "Case study · Web design",
+  "title": "RC GPS fleet tracker",
+  "titleGrad": null,
+  "desc": "The web app for my own GPS tracking product: one calm dashboard for a fleet manager to see every vehicle, trip and alert at a glance.",
+  "imgs": [
+   "/img/web/rcgps-web-cover.webp"
+  ],
+  "pos": "center"
+ },
+ {
   "slug": "case-pepper",
   "kick": "Case study · Print and digital",
   "title": "Pepper AI Native carousel",

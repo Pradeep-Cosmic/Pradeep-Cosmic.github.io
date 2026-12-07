@@ -323,6 +323,19 @@ MINI = [
           ('The hero', 'One scene, every feature', 'A single illustration carries headset, controller and phone together, torn out of a diagonal colour field, so the page reads as "gaming" before anyone reads a word.', '/img/web/og-2.webp', 'Illustrated gamer with headset, controller and phone bursting from the page', ''),
           ('The pitch', 'Straight to the communities', 'The copy names two real communities, Family Barn and Goodgame Empire, and backs the claim with a player count, right above a single "Start Now" button.', '/img/web/og-1.webp', 'OG Online Game hero copy naming Family Barn and Goodgame Empire', '')],
     gal=[('og-2', 'Desktop hero'), ('og-1', 'Full landing page')], gdir='/img/web/',
+    next=('/case-studies/rc-gps/', 'RC GPS fleet tracker')),
+  dict(slug='rc-gps', cat='web', catt='Web design', t='RC GPS fleet tracker',
+    desc='The web app for my own GPS tracking product: one calm dashboard for a fleet manager to see every vehicle, trip and alert at a glance.',
+    lede='The web app for my own GPS tracking product. A fleet manager signs in and sees every vehicle, trip and alert in one calm dashboard, with no training needed.',
+    metrics=[('Product', 'RC GPS Solutions'), ('My role', 'UI design and React build'), ('Sidebar sections', '6', 6), ('Vehicle states', '4', 4)],
+    ratio='16/10',
+    hero=('/img/web/rcgps-web-cover.webp', 'RC GPS web app: the fleet overview and the vehicle list in two browser windows', 'center'),
+    rows=[('The brief', 'Know where the fleet is, without reading a map', 'Small fleets, a few cars, vans, bikes and trucks, rarely have someone watching a map all day. The app had to answer the morning questions fast: how many vehicles are out, which ones stopped, and is anything wrong. Sign-in leads with the brand and one promise: real-time tracking for cars, trucks and everything in between.', '/img/web/rcgps-web-1.webp', 'RC GPS sign-in screen with the brand panel on the left', ''),
+          ('The overview', 'The whole fleet in eight numbers', 'The first screen is a grid of eight cards: vehicles moving, stopped, idle and offline, then trips, distance and open alerts for today. Each state keeps one colour everywhere in the app, so green always means moving and red always means stopped, and a manager can scan the page instead of reading it.', '/img/web/rcgps-web-2.webp', 'Overview dashboard with vehicle status counts and daily totals', '<div class="swatch"><i style="background:#22C55E" title="Moving"></i><i style="background:#EAB308" title="Idle"></i><i style="background:#EF4444" title="Stopped"></i><i style="background:#64748B" title="Offline"></i></div>'),
+          ('The tables', 'Dense data that stays easy to read', 'Vehicles and trips are long lists, so they are plain tables with a quiet header, one row per vehicle and the status as a coloured word with a dot, not a colour alone. "Last update" reads as "2 minutes ago" instead of a timestamp, and every table exports to Excel for the office.', '/img/web/rcgps-web-3.webp', 'Vehicle list with type, driver, device, status and last update', ''),
+          ('Monitoring', 'Alerts you can act on', 'An alert carries the vehicle, what happened, where, the speed and the ignition state on one line, with a button to see it on the map and a status pill that turns green once resolved. Geofences around depots, the port and the head office decide which entries and exits raise an alert.', '/img/web/rcgps-web-5.webp', 'Alert list with overspeed, geofence and idle alerts', ''),
+          ('Plans', 'Three plans that grow with the fleet', 'Pricing lives inside the app, so an owner can upgrade without leaving it. Basic covers one vehicle, Standard adds history, playback and geofences, and Fleet adds users, roles and reports, with the middle plan highlighted as the usual pick.', '/img/web/rcgps-web-7.webp', 'Pricing page with Basic, Standard and Fleet plans', '')],
+    gal=[('rcgps-web-1', 'Sign in'), ('rcgps-web-2', 'Fleet overview'), ('rcgps-web-3', 'Vehicle list'), ('rcgps-web-4', 'Trips'), ('rcgps-web-5', 'Alerts'), ('rcgps-web-6', 'Geofences'), ('rcgps-web-7', 'Plans')], gdir='/img/web/',
     next=('/case-studies/pepper/', 'Pepper AI Native carousel')),
   dict(slug='pepper', cat='print', catt='Print and digital', t='Pepper AI Native carousel',
     desc='A seven-slide LinkedIn carousel and newsletter banner on how B2B brands get recommended by AI, in a collage style.',
@@ -338,7 +351,8 @@ MINI = [
 
 def mini_main(c):
     met = ''.join(f'<div><dt>{m[0]}</dt><dd class="big" data-n="{m[2]}"{" data-s=°" if m[1].endswith("°") else ""}>{m[1]}</dd></div>' if len(m) > 2 else f'<div><dt>{m[0]}</dt><dd>{m[1]}</dd></div>' for m in c['metrics'])
-    rows = ''.join(f'<div class="row"><div><p class="kick">{k}</p><h2>{h}</h2><p>{t}</p>{x}</div><div class="art"><img src="{src}" alt="{alt}" loading="lazy" decoding="async"></div></div>' for k, h, t, src, alt, x in c['rows'])
+    ar = f' style="aspect-ratio:{c["ratio"]}"' if c.get('ratio') else ''
+    rows = ''.join(f'<div class="row"><div><p class="kick">{k}</p><h2>{h}</h2><p>{t}</p>{x}</div><div class="art"{ar}><img src="{src}" alt="{alt}" loading="lazy" decoding="async"></div></div>' for k, h, t, src, alt, x in c['rows'])
     srcs = [c['gdir'] + f + '.webp' for f, _ in c['gal']]
     gal = ''.join(f'<a class="pm-t rv" href="{u}" data-gal="{" ".join(srcs)}" data-cursor="view" style="--i:{i % 3}"><img src="{u}" alt="{cap}" loading="lazy" decoding="async"><h3>{cap}</h3></a>' for i, (u, (_, cap)) in enumerate(zip(srcs, c['gal'])))
     src, alt, pos = c['hero']
