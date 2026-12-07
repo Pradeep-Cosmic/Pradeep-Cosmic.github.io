@@ -9,6 +9,9 @@
   const D = window.PK_DATA, CATS = D.categories, page = document.body.dataset.page;
   const catBy = k => CATS.find(c => c.k === k);
 
+  /* copyright year follows the visitor's clock, so it rolls over every new year */
+  const yr = $('#copyYear'); if (yr) yr.textContent = new Date().getFullYear();
+
   /* toast */
   const toastEl = $('#toast'); let tt;
   const toast = m => { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3400) };

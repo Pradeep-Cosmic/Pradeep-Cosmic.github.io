@@ -117,7 +117,7 @@ def page(title, desc, body_attrs, main, path, og):
 {GRADS}
 {TOP}
 {main}
-<footer class="copy"><p>© {COPY_YEAR} Pradeep. All rights reserved.</p></footer>
+<footer class="copy"><p>© <span id="copyYear">{COPY_YEAR}</span> Pradeep. All rights reserved.</p></footer>
 {DOCK}
 <script src="/assets/js/art.js?v={V['js/art.js']}"></script>
 <script src="/assets/js/data.js?v={V['js/data.js']}"></script>
