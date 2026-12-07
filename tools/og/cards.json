@@ -92,6 +92,17 @@
   "pos": "center"
  },
  {
+  "slug": "case-rc-gps",
+  "kick": "Case study · Web design",
+  "title": "RC GPS fleet tracker",
+  "titleGrad": null,
+  "desc": "The web app for my own GPS tracking product: live tracking of every vehicle on the map, plus trips, alerts and geofences in one calm dashboard.",
+  "imgs": [
+   "/img/web/rcgps-web-live-cover.webp"
+  ],
+  "pos": "center"
+ },
+ {
   "slug": "case-pepper",
   "kick": "Case study · Print and digital",
   "title": "Pepper AI Native carousel",
@@ -264,6 +275,17 @@
   "desc": "Interactive Three.js scenes: a designer's desk, a glass logo, an exploded GPS tracker and more. Drag to orbit, scroll to zoom.",
   "imgs": [
    "/img/3d/designers-desk-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-rc-gps",
+  "kick": "Play · Web design",
+  "title": "RC GPS Live Tracking",
+  "titleGrad": null,
+  "desc": "Live Tracking from the RC GPS web app as an interactive demo: watch the fleet move on the map, search a vehicle, and click one to follow it.",
+  "imgs": [
+   "/img/web/rcgps-web-live.webp"
   ],
   "pos": "center"
  },
