@@ -162,7 +162,7 @@
   "kick": "Work · Game UI, characters and worlds",
   "title": "Game design",
   "titleGrad": null,
-  "desc": "Game interfaces, characters and worlds, and five games you can play right here in the browser.",
+  "desc": "Game interfaces, characters and worlds, and six games you can play right here in the browser.",
   "imgs": [
    "/img/game/overload-1.webp"
   ],
@@ -231,6 +231,17 @@
   "desc": "Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.",
   "imgs": [
    "/img/game/overload-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-starlance",
+  "kick": "Play · Game design",
+  "title": "Starlance",
+  "titleGrad": null,
+  "desc": "A retro space shooter: fly from the Moon to a black hole, blast meteors, comets and aliens, catch stars for hull, ammo and fuel, and beat eight bosses.",
+  "imgs": [
+   "/img/game/starlance-1.webp"
   ],
   "pos": "center"
  },
