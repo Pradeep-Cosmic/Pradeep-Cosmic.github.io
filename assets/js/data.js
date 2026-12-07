@@ -41,9 +41,10 @@ window.PK_DATA = {
         { t: 'Mockup Frame', case: '/play/tools/mockup-frame/', d: 'Drop in a screenshot and get a presentation mockup in a phone, laptop or browser frame, ready to download.', a: 'signal', g: 2, img: '/img/software/mockup-frame-1.webp' }
       ] },
     { k: 'game', t: 'Game design', s: 'Game UI, characters and worlds', a: 'game', g: 1, cover: '/img/game/pulse-1.webp',
-      intro: 'Game interfaces, characters and worlds, and five games you can play right here in the browser.',
+      intro: 'Game interfaces, characters and worlds, and six games you can play right here in the browser.',
       projects: [
         { t: 'Overload', case: '/case-studies/overload/', d: 'Survive a workday in three minutes: an arcade roguelite of pings, emails and meetings. Case study and playable game.', a: 'game', g: 2, img: '/img/game/overload-1.webp', gal: ['/img/game/overload-1.webp', '/img/game/overload-2.webp', '/img/game/overload-3.webp'] },
+        { t: 'Starlance', case: '/play/starlance/', d: 'A retro space shooter: fly from the Moon to a black hole across eight levels, blast meteors and aliens, catch stars for hull, ammo and fuel, and beat eight bosses.', a: 'game', g: 3, img: '/img/game/starlance-1.webp' },
         { t: 'Orbit', case: '/play/orbit/', d: 'A one-tap space game: hop outward past six worlds, from a ringed giant to a black hole, in time with the music.', a: 'game', g: 2, img: '/img/game/orbit-1.webp' },
         { t: 'Pulse', case: '/play/pulse/', d: 'A one-tap rhythm game where every good tap plays the next note of the tune. Runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
         { t: 'The Heist Trilogy', case: '/play/games/', d: 'Three short games, one heist: break a code in Cipher, find the combination in Vault, slip past guards in Nightshift.', a: 'game', g: 3, img: '/img/game/heist-1.webp', gal: ['/img/game/heist-1.webp', '/img/game/heist-2.webp', '/img/game/heist-3.webp', '/img/game/heist-4.webp'] },
@@ -126,7 +127,7 @@ window.PK_DATA = {
     { t: 'Vault', k: 'Feel and sound', d: 'Listen for the dial to find each number.', img: '/img/game/thumbs/vault.webp', href: '/play/games/vault.html' },
     { t: 'Nightshift', k: 'Stealth', d: 'Grab the drive and sneak out across six floors.', img: '/img/game/thumbs/nightshift.webp', href: '/play/games/nightshift.html' },
     { t: 'Reassemble', k: 'Repair puzzle', d: 'Put six gadgets back together in the right order.', img: '/img/game/thumbs/reassemble.webp', href: '/play/games/reassemble.html' },
-    { t: '3D playground', k: 'Interactive 3D', d: 'Spin, zoom and play with six Three.js scenes.', img: '/img/3d/arcade-cabinet-1.webp', href: '/play/3d/' }
+    { t: 'Starlance', k: 'Space shooter', d: 'Blast across eight levels and beat the bosses.', img: '/img/game/thumbs/starlance.webp', href: '/play/starlance/' }
   ],
   tools: [
     { g: 'Design', items: ['Photoshop', 'Illustrator', 'InDesign', 'Figma', 'Affinity', 'Canva', 'PowerPoint', 'InVision'] },

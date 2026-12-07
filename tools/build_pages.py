@@ -426,6 +426,7 @@ for k, t, s, intro in CATS:
 # Hand-made pages under /play/ are not generated here; only their share tags and stats script are kept in step.
 PLAY = [
     ('play/overload/index.html', 'Overload | Play in your browser', 'Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.', 'Play · Game design', '/img/game/overload-1.webp'),
+    ('play/starlance/index.html', 'Starlance | Play in your browser', 'A retro space shooter: fly from the Moon to a black hole, blast meteors, comets and aliens, catch stars for hull, ammo and fuel, and beat eight bosses.', 'Play · Game design', '/img/game/starlance-1.webp'),
     ('play/orbit/index.html', 'Orbit | Play in your browser', 'A one-tap space game: hop outward past six worlds, from a ringed giant to a black hole, in time with the music.', 'Play · Game design', '/img/game/orbit-1.webp'),
     ('play/pulse/index.html', 'Pulse | Play in your browser', 'A one-tap rhythm game where every tap plays the next note of the tune. Synthesised music, runs on anything.', 'Play · Game design', '/img/game/pulse-1.webp'),
     ('play/games/index.html', 'The Heist Trilogy | Three browser games', 'Three short games: a code to break, a safe to open, a building to leave unseen. Each plays in under ten minutes.', 'Play · Game design', '/img/game/heist-1.webp'),
