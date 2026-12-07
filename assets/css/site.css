@@ -532,7 +532,7 @@ html.curs .panel input{cursor:text}
 .pr-more:hover{text-decoration:underline;text-underline-offset:4px}
 @media(prefers-reduced-motion:reduce){.pr-frame,.pr-step::before,.pr-d{transition:none}}
 /* section intros sit under the heading, like About me */
-#process .sec-head,#featured .sec-head{display:block;margin-bottom:32px}#process .sec-head p,#featured .sec-head p{margin-top:14px;max-width:56ch;font-size:clamp(17px,1.5vw,19px);color:var(--mute)}
+#process .sec-head,#featured .sec-head,#play .sec-head{display:block;margin-bottom:32px}#process .sec-head p,#featured .sec-head p,#play .sec-head p{margin-top:14px;max-width:56ch;font-size:clamp(17px,1.5vw,19px);color:var(--mute)}
 /* pencil sketch that draws itself */
 .sk-box{position:relative;width:100%;height:100%}
 .pr-inline .sk-box{height:auto;border-radius:16px;overflow:hidden}
