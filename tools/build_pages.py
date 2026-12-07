@@ -9,7 +9,8 @@ import json, re, pathlib, html
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 data_js = (ROOT / 'assets/js/data.js').read_text()
-import hashlib
+import hashlib, datetime
+COPY_YEAR = datetime.date.today().year  # copyright line in every page footer
 def ver(rel):  # short content hash, so browsers fetch a changed file instead of a cached one
     return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
 V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js', 'js/stats.js')}
@@ -116,6 +117,7 @@ def page(title, desc, body_attrs, main, path, og):
 {GRADS}
 {TOP}
 {main}
+<footer class="copy"><p>© {COPY_YEAR} Pradeep. All rights reserved.</p></footer>
 {DOCK}
 <script src="/assets/js/art.js?v={V['js/art.js']}"></script>
 <script src="/assets/js/data.js?v={V['js/data.js']}"></script>

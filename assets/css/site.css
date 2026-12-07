@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);o
 a{color:inherit}
 .wrap{max-width:1240px;margin-inline:auto}
 .band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-main{padding-bottom:120px}
+main{padding-bottom:40px}
 .prog{position:fixed;top:0;left:0;right:0;height:2px;background:var(--grad);transform-origin:0 50%;transform:scaleX(var(--sp,0));z-index:90;pointer-events:none}
 .top{padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:0}
 .top .wrap{display:flex;justify-content:flex-end;align-items:center;gap:16px}
@@ -558,3 +558,6 @@ html.curs .panel input{cursor:text}
 .tl li:nth-child(1){--c1:#7C3AED;--c2:#EC4899}.tl li:nth-child(2){--c1:#EC4899;--c2:#F97316}.tl li:nth-child(3){--c1:#F97316;--c2:#06B6D4}
 :root:not(.blend) .tl li::after{background:var(--line)}
 .blend .tl li.in .tl-ic{animation:pulse 2.4s ease-out 1}
+/* small copyright line, bottom right, clear of the dock */
+.copy{padding:0 max(5vw,16px) calc(104px + env(safe-area-inset-bottom,0px));text-align:right}
+.copy p{max-width:1240px;margin:0 auto;font-size:12px;letter-spacing:.02em;color:var(--mute)}
