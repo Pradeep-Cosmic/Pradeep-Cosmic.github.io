@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC GPS Live Tracking | Interactive demo</title>
+<!-- icons -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<!-- /icons -->
+<meta name="description" content="Live Tracking from the RC GPS web app as an interactive demo: watch the fleet move on the map, search a vehicle, and click one to follow it.">
+<style>
+:root{--primary:#1E1B4B;--primary2:#2c2870;--teal:#06B6D4;--muted:#64748B;--surface:#F8FAFC;--line:#E2E8F0;--moving:#22C55E;--idle:#EAB308;--stopped:#EF4444;--offline:#64748B}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:400 14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--primary);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+.demo-bar{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 16px;background:#0f0d2e;color:#c7d2fe;font-size:12.5px}
+.demo-bar b{color:#fff;font-weight:600}
+.demo-bar a{color:#fff;text-decoration:none;border:1px solid #ffffff33;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.demo-bar a:hover{background:#ffffff1a}
+.shell{flex:1;display:flex;min-height:0}
+/* sidebar, as in the app */
+.sidebar{width:214px;flex:none;background:var(--primary);color:#fff;display:flex;flex-direction:column;overflow:auto}
+.brand{display:flex;align-items:center;gap:8px;padding:16px 14px;border-bottom:1px solid #ffffff14;font-weight:700;font-size:14px}
+.brand img{width:30px;height:30px;filter:brightness(0) invert(1)}
+.nav{padding:8px 8px 16px}
+.nav h4{margin:14px 10px 6px;font-size:10.5px;letter-spacing:.08em;color:#a5b4fc99;font-weight:700}
+.nav span{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;color:#e0e7ffcc;font-size:13px;cursor:default}
+.nav span.on{background:#ffffff1f;color:#fff;font-weight:600}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:60px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#fff;border-bottom:1px solid var(--line)}
+.topbar h1{margin:0;font-size:18px;font-weight:700}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.who i{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 11px/1 Inter,system-ui;font-style:normal}
+.body{flex:1;display:flex;min-height:0}
+/* tracking panel */
+.panel{width:300px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.search{margin:14px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;outline:none;background:#fff}
+.search:focus{border-color:var(--teal)}
+.list{flex:1;overflow:auto;padding:0 10px 12px}
+.item{display:flex;gap:10px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:10px;cursor:pointer}
+.item:hover{background:#f1f5f9}
+.item:focus-visible{outline:2px solid var(--teal)}
+.item .dot{font-size:14px;line-height:20px}
+.item b{display:block;font-size:13.5px}
+.item small{display:block;color:var(--muted);font-size:12px}
+.item em{display:block;font-style:normal;font-size:12px;font-weight:600}
+.empty{color:var(--muted);padding:12px;font-size:13px}
+.detail{padding:16px;display:none;overflow:auto}
+.panel.sel .search,.panel.sel .list{display:none}
+.panel.sel .detail{display:block}
+.back{border:0;background:none;color:var(--teal);font-weight:600;cursor:pointer;padding:0;margin-bottom:12px}
+.detail h3{margin:0 0 4px;font-size:18px}
+.detail .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f1f5f9;font-size:13px}
+.row span{color:var(--muted)}
+.row strong{text-align:right;font-variant-numeric:tabular-nums}
+.spark{margin:14px 0 4px;height:54px;width:100%;display:block;background:#f8fafc;border:1px solid var(--line);border-radius:8px}
+.cap{font-size:11.5px;color:var(--muted)}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 6px;font-size:12.5px;font-weight:600;cursor:pointer}
+.acts button.pri{background:var(--primary);color:#fff;border-color:var(--primary)}
+/* map */
+.maparea{flex:1;position:relative;min-width:0;background:#e9eef0;overflow:hidden}
+#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+.chips{position:absolute;left:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.chip{background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;box-shadow:0 2px 10px rgba(30,27,75,.12)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+.live{position:absolute;right:14px;top:14px;background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;box-shadow:0 2px 10px rgba(30,27,75,.12)}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--moving);margin-right:7px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+.zoom{position:absolute;right:14px;bottom:30px;display:flex;flex-direction:column;background:#fff;border-radius:10px;box-shadow:0 2px 10px rgba(30,27,75,.15);overflow:hidden}
+.zoom button{width:38px;height:36px;border:0;background:#fff;cursor:pointer;font-size:18px;font-weight:600}
+.zoom button+button{border-top:1px solid var(--line)}
+.zoom button:hover{background:#f1f5f9}
+.zoom .fit{font-size:11px}
+.attr{position:absolute;left:14px;bottom:10px;font-size:11px;color:#64748bcc}
+.tip{position:absolute;pointer-events:none;background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 4px 18px rgba(30,27,75,.18);transform:translate(-50%,calc(-100% - 22px));white-space:nowrap;display:none}
+.tip b{display:block}
+/* svg map styles */
+.land{fill:#eef1ea}.sea{fill:#bfe3f2}.river{fill:none;stroke:#bfe3f2;stroke-linecap:round}
+.park{fill:#d4ebcf}.zone{fill:#e4e1ea}.runway{stroke:#c4c3cc;stroke-width:6;stroke-linecap:round}
+.minor{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.road-o{fill:none;stroke:#d9d4c3;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.road{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+.hw-o{fill:none;stroke:#e8c77a;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
+.hw{fill:none;stroke:#fbe7b0;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
+.lbl{font:600 15px Inter,system-ui,sans-serif;fill:#6b7280;paint-order:stroke;stroke:#eef1ea;stroke-width:4px;letter-spacing:.02em}
+.lbl.sm{font-size:12px;font-weight:500}.lbl.water{fill:#5aa8c8;stroke:#bfe3f2;font-style:italic}
+.rlbl{font:600 11px Inter,system-ui,sans-serif;fill:#8a7a4c;letter-spacing:.05em}
+.fence{fill:#06b6d414;stroke:#06B6D4;stroke-width:2;stroke-dasharray:7 6}
+.flbl{font:600 11px Inter,system-ui,sans-serif;fill:#0891b2;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.trail{fill:none;stroke:#06B6D4;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.veh{cursor:pointer}
+.veh .halo{opacity:.25}
+.veh.moving .halo{animation:halo 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes halo{0%{transform:scale(.6);opacity:.45}100%{transform:scale(1.7);opacity:0}}
+.veh.on .ring{stroke:#1E1B4B;stroke-width:3}
+.veh text{font-size:16px;text-anchor:middle;dominant-baseline:central}
+@media(max-width:900px){
+ body{overflow:auto;height:auto}
+ .sidebar{display:none}
+ .shell,.main{display:block}
+ .body{display:flex;flex-direction:column}
+ .maparea{order:-1;flex:none;height:62vh;min-height:380px}
+ .panel{width:auto;border-right:0;border-top:1px solid var(--line)}
+ .list{max-height:none}
+ .demo-bar{flex-wrap:wrap}
+ .live{display:none}
+}
+@media(prefers-reduced-motion:reduce){.veh.moving .halo,.live::before{animation:none}}
+</style>
+<!-- share -->
+<link rel="canonical" href="https://pradeep-cosmic.github.io/play/rc-gps/">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pradeep-cosmic.github.io/play/rc-gps/">
+<meta property="og:title" content="RC GPS Live Tracking | Interactive demo">
+<meta property="og:description" content="Live Tracking from the RC GPS web app as an interactive demo: watch the fleet move on the map, search a vehicle, and click one to follow it.">
+<meta property="og:image" content="https://pradeep-cosmic.github.io/assets/og/play-rc-gps.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RC GPS Live Tracking | Interactive demo: link preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RC GPS Live Tracking | Interactive demo">
+<meta name="twitter:description" content="Live Tracking from the RC GPS web app as an interactive demo: watch the fleet move on the map, search a vehicle, and click one to follow it.">
+<meta name="twitter:image" content="https://pradeep-cosmic.github.io/assets/og/play-rc-gps.jpg">
+<!-- /share -->
+</head>
+<body>
+<div class="demo-bar"><span><b>RC GPS Live Tracking</b> · an interactive demo of the web app. Drag the map, search, or click a vehicle to follow it.</span><a href="/case-studies/rc-gps/">← Back to the case study</a></div>
+<div class="shell">
+ <aside class="sidebar" aria-label="App navigation (demo)">
+  <div class="brand"><img src="logo.svg" alt="">RC GPS Solutions</div>
+  <nav class="nav">
+   <h4>DASHBOARD</h4><span>📊 Overview</span><span>🔔 Alerts Summary</span>
+   <h4>TRACKING</h4><span class="on">📍 Live Tracking</span><span>🛣️ Trips</span><span>⏮️ History / Playback</span>
+   <h4>VEHICLES</h4><span>🚗 Vehicle List</span><span>📋 Vehicle Details</span><span>📟 Device Details</span>
+   <h4>MONITORING</h4><span>🗺️ Geofence List</span><span>➕ Create Geofence</span><span>📥 Geofence Events</span><span>🚨 Alerts</span><span>📌 Places</span>
+   <h4>REPORTS</h4><span>📏 Distance Report</span><span>⚡ Speed Report</span>
+  </nav>
+ </aside>
+ <div class="main">
+  <header class="topbar"><h1>Live Tracking</h1><div class="who"><i>FM</i>Fleet Manager</div></header>
+  <div class="body">
+   <section class="panel" id="panel" aria-label="Vehicles">
+    <input class="search" id="search" placeholder="Search vehicle..." aria-label="Search vehicle or driver">
+    <div class="list" id="list"></div>
+    <div class="detail" id="detail" aria-live="polite"></div>
+   </section>
+   <section class="maparea" id="maparea" aria-label="Live map">
+    <svg id="map" viewBox="0 0 1200 800" role="img" aria-label="Map of the fleet in Chennai with moving vehicles">
+     <g id="world">
+      <rect class="land" x="-600" y="-400" width="2400" height="1600"/>
+      <path class="sea" d="M1085-400 L1800-400 L1800 1200 L1150 1200 C1140 1000 1120 900 1125 760 C1130 640 1105 560 1112 450 C1118 350 1095 260 1098 160 C1100 40 1080-150 1085-400Z"/>
+      <text class="lbl water" x="1260" y="420">Bay of Bengal</text>
+      <g id="minor"></g>
+      <path class="river" stroke-width="12" d="M-200 318 C40 300 180 345 340 330 C520 312 640 340 760 318 C880 296 980 300 1100 296"/>
+      <path class="river" stroke-width="16" d="M-200 560 C60 540 220 600 420 585 C600 572 760 520 900 525 C1000 528 1060 540 1118 545"/>
+      <text class="lbl water sm" x="600" y="352">Cooum River</text>
+      <text class="lbl water sm" x="640" y="530">Adyar River</text>
+      <path class="park" d="M600 590 C640 570 720 575 740 610 C760 650 720 690 670 692 C620 694 585 660 600 590Z"/>
+      <text class="lbl sm" x="625" y="645" style="fill:#4d7c4a;stroke:#d4ebcf">Guindy Park</text>
+      <path class="zone" d="M320 690 L480 660 L505 760 L345 790Z"/>
+      <path class="runway" d="M345 740 L480 712 M360 768 L470 746"/>
+      <path class="zone" d="M985 150 L1075 140 L1082 235 L995 240Z"/>
+      <g id="roads"></g>
+      <g id="fences"></g>
+      <g id="labels">
+       <text class="lbl" x="170" y="120">Ambattur</text>
+       <text class="lbl" x="400" y="235">Anna Nagar</text>
+       <text class="lbl" x="545" y="262">Koyambedu</text>
+       <text class="lbl" x="860" y="270">Egmore</text>
+       <text class="lbl" x="985" y="112">Chennai Port</text>
+       <text class="lbl" x="700" y="440">T. Nagar</text>
+       <text class="lbl" x="940" y="430">Mylapore</text>
+       <text class="lbl" x="925" y="610">Adyar</text>
+       <text class="lbl" x="470" y="600">Guindy</text>
+       <text class="lbl" x="800" y="720">Velachery</text>
+       <text class="lbl" x="360" y="660">Airport</text>
+       <text class="lbl" x="150" y="770">Tambaram</text>
+       <text class="lbl" x="990" y="790">OMR</text>
+       <text class="lbl sm" x="60" y="420">Poonamallee</text>
+      </g>
+      <g id="trailg"><path class="trail" id="trail" d=""/></g>
+      <g id="vehicles"></g>
+     </g>
+    </svg>
+    <div class="chips" id="chips"></div>
+    <div class="live" id="live">Live · updated just now</div>
+    <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" aria-label="Show the whole fleet">Fit</button></div>
+    <div class="attr">Illustrated map for this demo · sample vehicles and drivers</div>
+    <div class="tip" id="tip"></div>
+   </section>
+  </div>
+ </div>
+</div>
+<script>
+(()=>{
+const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const STATUS={moving:{label:'Moving',color:'#22C55E',emoji:'🟢'},idle:{label:'Idle',color:'#EAB308',emoji:'🟡'},stopped:{label:'Stopped',color:'#EF4444',emoji:'🔴'},offline:{label:'Offline',color:'#64748B',emoji:'⚫'}};
+const TYPE={car:['🚗','Car'],small_truck:['🚐','Small Truck'],two_wheeler:['🏍️','Two-wheeler'],big_truck:['🚚','Big Truck']};
+
+/* roads: [id, kind, label, path] */
+const ROADS=[
+ ['r-anna','hw','ANNA SALAI','M1030 262 C960 300 900 340 840 390 C780 440 700 500 640 548 C600 580 560 610 520 640'],
+ ['r-phr','road','POONAMALLEE HIGH RD','M1040 250 C900 262 800 290 700 292 C560 296 430 300 330 318 C220 338 120 360 -60 380'],
+ ['r-gst','hw','GST ROAD','M520 640 C470 680 420 690 360 720 C300 750 230 770 120 820'],
+ ['r-omr','road','OMR','M880 560 C900 620 920 680 935 760 C942 800 948 860 950 900'],
+ ['r-ring','road','INNER RING RD','M300 70 C320 160 330 250 335 330 C340 420 380 520 450 590 C480 620 500 632 520 640'],
+ ['r-ecr','road','BEACH RD','M1075 20 C1080 140 1070 260 1078 380 C1086 500 1090 620 1100 760'],
+ ['r-nh16','hw','NH16','M1040 250 C1030 170 1010 90 990 -40'],
+ ['r-amb','road','MTH ROAD','M335 330 C290 250 230 180 160 120 C120 85 80 60 20 30'],
+ ['r-vel','road','VELACHERY RD','M640 548 C690 600 740 660 800 690 C840 708 880 700 935 700'],
+ ['r-adyar','road','LB ROAD','M840 390 C860 450 870 500 880 560 C895 580 930 590 1000 590'],
+ ['r-kk','road','','M520 640 C580 560 640 470 700 292'],
+];
+const minor=$('minor');
+for(let x=-450;x<1150;x+=70)el('path',{class:'minor',d:`M${x} -400 L${x+90} 1200`,opacity:.7},minor);
+for(let y=-360;y<1200;y+=64)el('path',{class:'minor',d:`M-600 ${y} L1120 ${y-42}`,opacity:.7},minor);
+const rg=$('roads'), P={};
+for(const k of ['road','hw'])for(const [id,kind,,d] of ROADS)if(kind===k){el('path',{class:kind==='hw'?'hw-o':'road-o',d},rg);P[id]=el('path',{class:kind,d,id},rg)}
+for(const [id,,lab] of ROADS)if(lab){const p=P[id],L=p.getTotalLength(),a=p.getPointAtLength(L*.42),b=p.getPointAtLength(L*.42+2);let ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;el('text',{class:'rlbl',x:a.x,y:a.y+3.5,'text-anchor':'middle',transform:`rotate(${ang} ${a.x} ${a.y})`},rg).textContent=lab}
+
+/* geofences */
+const FENCES=[['Ambattur depot',165,150,48],['Port gate',1032,190,56],['Head office, Guindy',505,618,34]];
+for(const [n,x,y,r] of FENCES){el('circle',{class:'fence',cx:x,cy:y,r},$('fences'));el('text',{class:'flbl',x,y:y-r-6,'text-anchor':'middle'},$('fences')).textContent=n}
+
+/* fleet: path + start fraction + base speed for moving vehicles; fixed point for parked ones */
+const V=[
+ {n:'TN 01 RC 0101',name:'Sales car',type:'car',driver:'Arun K',dev:'RC-1001',road:'r-anna',t:.15,dir:1,base:42},
+ {n:'TN 01 RC 0102',name:'Delivery van',type:'small_truck',driver:'Meena S',dev:'RC-1002',at:[178,160],status:'stopped',ago:51,place:'Ambattur depot'},
+ {n:'TN 01 RC 0103',name:'Courier bike',type:'two_wheeler',driver:'Karthik R',dev:'RC-1003',at:[905,600],status:'idle',spd:3,ago:64,place:'Adyar'},
+ {n:'TN 01 RC 0104',name:'Freight truck',type:'big_truck',driver:'Divya P',dev:'RC-1004',road:'r-gst',t:.2,dir:1,base:56},
+ {n:'TN 01 RC 0105',name:'Pool car',type:'car',driver:'Suresh M',dev:'RC-1005',at:[872,296],status:'stopped',ago:132,place:'Egmore'},
+ {n:'TN 01 RC 0106',name:'Service van',type:'small_truck',driver:'Lakshmi V',dev:'RC-1006',road:'r-omr',t:.1,dir:1,base:28},
+ {n:'TN 01 RC 0107',name:'Courier bike 2',type:'two_wheeler',driver:'Rahul J',dev:'RC-1007',at:[960,452],status:'stopped',ago:188,place:'Mylapore'},
+ {n:'TN 01 RC 0108',name:'Cold-chain truck',type:'big_truck',driver:'Priya N',dev:'RC-1008',road:'r-phr',t:.55,dir:-1,base:48},
+ {n:'TN 01 RC 0109',name:'Spare car',type:'car',driver:'',dev:'RC-1009',status:'offline'},
+];
+const vg=$('vehicles');
+V.forEach((v,i)=>{
+ v.i=i;v.hist=[];
+ if(v.road){v.p=P[v.road];v.L=v.p.getTotalLength();v.status='moving';v.spd=v.base;v.odo=0}
+ if(v.status==='offline')return;
+ const g=el('g',{class:'veh '+v.status,tabindex:0,role:'button','aria-label':v.n},vg);
+ el('circle',{class:'halo',r:24,fill:STATUS[v.status].color},g);
+ el('circle',{class:'ring',r:17,fill:'#fff',stroke:STATUS[v.status].color,'stroke-width':4},g);
+ el('text',{y:1},g).textContent=TYPE[v.type][0];
+ g.addEventListener('click',e=>{e.stopPropagation();select(v)});
+ g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(v)}});
+ g.addEventListener('pointerenter',()=>showTip(v));g.addEventListener('pointerleave',hideTip);
+ v.g=g;
+});
+
+/* map coords to lat/lng around Chennai */
+const ll=(x,y)=>[(13.16-y/800*.26),(80.05+x/1200*.30)];
+const pos=v=>v.p?v.p.getPointAtLength(v.t*v.L):(v.at?{x:v.at[0],y:v.at[1]}:null);
+
+/* view box: pan and zoom */
+const svg=$('map');let view={x:0,y:0,w:1200,h:800},target=null,follow=null;
+const setView=()=>svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
+const clampW=w=>Math.max(260,Math.min(1500,w));
+function zoomAt(f,cx,cy){const w=clampW(view.w*f),h=w*view.h/view.w;cx??=view.x+view.w/2;cy??=view.y+view.h/2;
+ target={x:cx-(cx-view.x)*w/view.w,y:cy-(cy-view.y)*h/view.h,w,h}}
+function aspect(){const r=svg.getBoundingClientRect();return r.height/r.width||800/1200}
+function fit(){const a=aspect(),w=a>1?Math.max(620,800/a):a>800/1200?1200:800/a,h=w*a,cx=a>1?680:600;target={x:cx-w/2,y:430-h/2,w,h};follow=null}
+$('zin').onclick=()=>{zoomAt(.7,follow&&pos(follow).x,follow&&pos(follow).y)};
+$('zout').onclick=()=>zoomAt(1/.7);
+$('zfit').onclick=()=>{fit()};
+svg.addEventListener('wheel',e=>{e.preventDefault();const pt=toMap(e);zoomAt(e.deltaY>0?1.15:1/1.15,pt.x,pt.y);follow=null},{passive:false});
+function toMap(e){const r=svg.getBoundingClientRect(),s=Math.max(view.w/r.width,view.h/r.height),ox=(r.width*s-view.w)/2,oy=(r.height*s-view.h)/2;return{x:view.x+(e.clientX-r.left)*s-ox,y:view.y+(e.clientY-r.top)*s-oy,s}}
+let drag=null;
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('.veh'))return;drag={x:e.clientX,y:e.clientY,v:{...view},moved:0};svg.setPointerCapture(e.pointerId);svg.classList.add('drag')});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const s=toMap(e).s,dx=(e.clientX-drag.x)*s,dy=(e.clientY-drag.y)*s;drag.moved=Math.abs(dx)+Math.abs(dy);if(drag.moved>4){follow=null;target=null;view.x=drag.v.x-dx;view.y=drag.v.y-dy;setView()}});
+const endDrag=()=>{drag=null;svg.classList.remove('drag')};
+svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+
+/* tooltip */
+const tip=$('tip');
+function showTip(v){const p=pos(v);if(!p)return;const r=svg.getBoundingClientRect(),m=$('maparea').getBoundingClientRect(),s=Math.max(view.w/r.width,view.h/r.height),ox=(r.width*s-view.w)/2,oy=(r.height*s-view.h)/2;
+ tip.style.left=(r.left-m.left+(p.x-view.x+ox)/s)+'px';tip.style.top=(r.top-m.top+(p.y-view.y+oy)/s)+'px';
+ tip.innerHTML=`<b>${v.n}</b>${Math.round(v.spd||0)} km/h · ${STATUS[v.status].label}`;tip.style.display='block'}
+function hideTip(){tip.style.display='none'}
+
+/* list + detail panel, as in the app */
+const list=$('list'),panel=$('panel'),detail=$('detail');let selected=null;
+const ago=s=>s<5?'just now':s<60?`${Math.round(s)} seconds ago`:`${Math.floor(s/60)} minute${s>=120?'s':''} ago`;
+function renderList(){const q=$('search').value.toLowerCase();
+ const rows=V.filter(v=>(v.n+' '+v.driver+' '+v.name).toLowerCase().includes(q));
+ list.innerHTML=rows.map(v=>{const m=STATUS[v.status];return `<button class="item" data-i="${v.i}"><span class="dot">${m.emoji}</span><span><b>${v.n}</b><small>${v.driver||'Unassigned'} · ${v.name}</small><em style="color:${m.color}">${m.label} • ${v.status==='offline'?'no data':Math.round(v.spd||0)+' km/h'}</em></span></button>`}).join('')||'<p class="empty">No vehicles match your search.</p>'}
+list.addEventListener('click',e=>{const b=e.target.closest('.item');if(b)select(V[+b.dataset.i])});
+$('search').addEventListener('input',renderList);
+function select(v){selected=v;panel.classList.add('sel');V.forEach(x=>x.g&&x.g.classList.toggle('on',x===v));
+ if(v.status!=='offline'){follow=v;const p=pos(v),a=aspect(),w=Math.min(view.w,640),h=w*a;target={x:p.x-w/2,y:p.y-h/2,w,h}}
+ renderDetail(true)}
+function deselect(){selected=null;follow=null;panel.classList.remove('sel');V.forEach(x=>x.g&&x.g.classList.remove('on'));$('trail').setAttribute('d','');renderList()}
+function renderDetail(full){const v=selected;if(!v)return;const m=STATUS[v.status],p=pos(v),L=p&&ll(p.x,p.y);
+ const rows=`<div class="row"><span>Status</span><strong style="color:${m.color}">${m.label}</strong></div>
+ <div class="row"><span>Speed</span><strong>${v.status==='offline'?'—':Math.round(v.spd||0)+' km/h'}</strong></div>
+ <div class="row"><span>Ignition</span><strong>${v.status==='moving'||v.status==='idle'?'ON':'OFF'}</strong></div>
+ <div class="row"><span>Driver</span><strong>${v.driver||'—'}</strong></div>
+ <div class="row"><span>Vehicle</span><strong>${TYPE[v.type][0]} ${TYPE[v.type][1]}</strong></div>
+ <div class="row"><span>Location</span><strong>${L?L[0].toFixed(4)+', '+L[1].toFixed(4):'No data'}</strong></div>
+ <div class="row"><span>${v.road?'Distance today':'Place'}</span><strong>${v.road?(v.odo/1000+v.base/6).toFixed(1)+' km':(v.place||'—')}</strong></div>
+ <div class="row"><span>Last Update</span><strong>${v.status==='offline'?'Never':v.road?'just now':ago(v.ago+(performance.now()-t0)/1000)}</strong></div>`;
+ if(full){detail.innerHTML=`<button class="back" id="back">← Back to list</button><h3>${v.n}</h3><div class="sub">${v.name} · ${v.dev}</div><div id="rows">${rows}</div>${v.road?'<canvas class="spark" id="spark" width="536" height="108"></canvas><div class="cap">Speed, last 60 seconds</div>':''}<div class="acts"><button class="pri" id="follow">${v.status==='offline'?'No signal':'Follow'}</button><button id="fitb">Whole fleet</button></div>`;
+  $('back').onclick=deselect;$('fitb').onclick=()=>{fit()};$('follow').onclick=()=>{if(v.status!=='offline')select(v)}}
+ else $('rows').innerHTML=rows;
+ const c=$('spark');if(c&&v.hist.length>1){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.beginPath();const n=v.hist.length;v.hist.forEach((s,i)=>{const X=i/(60-1)*c.width,Y=c.height-6-(s/90)*(c.height-12);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.strokeStyle='#06B6D4';x.lineWidth=3;x.lineJoin='round';x.stroke()}}
+
+/* chips */
+function renderChips(){const c={moving:0,idle:0,stopped:0,offline:0};V.forEach(v=>c[v.status]++);
+ $('chips').innerHTML=`<span class="chip">${V.length} vehicles</span>`+Object.keys(c).map(k=>`<span class="chip"><i style="background:${STATUS[k].color}"></i>${STATUS[k].label} ${c[k]}</span>`).join('')}
+
+/* simulation */
+const t0=performance.now();let last=t0,acc=0,tick=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function place(v){const p=pos(v);if(p&&v.g)v.g.setAttribute('transform',`translate(${p.x} ${p.y})`)}
+V.forEach(place);
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ for(const v of V)if(v.road){
+  v.spd+= (Math.random()-.5)*6*dt*4; v.spd+= (v.base-v.spd)*dt*.4; v.spd=Math.max(8,Math.min(78,v.spd));
+  const px=v.spd*(reduce?.2:1.1)*dt; v.t+=v.dir*px/v.L; v.odo+=v.spd/3.6*dt*12;
+  if(v.t>1){v.t=1;v.dir=-1}if(v.t<0){v.t=0;v.dir=1}
+  place(v)}
+ if(target){const k=1-Math.pow(.001,dt);for(const q of ['x','y','w','h'])view[q]+=(target[q]-view[q])*k;if(Math.abs(target.w-view.w)<.5&&Math.abs(target.x-view.x)<.5&&Math.abs(target.y-view.y)<.5){view={...target};target=null}setView()}
+ else if(follow&&!drag){const p=pos(follow);view.x+=(p.x-view.w/2-view.x)*.08;view.y+=(p.y-view.h/2-view.y)*.08;setView()}
+ acc+=dt;
+ if(acc>=1){acc=0;tick++;
+  for(const v of V)if(v.road){v.hist.push(v.spd);if(v.hist.length>60)v.hist.shift()}
+  if(selected&&selected.road){const p=pos(selected);selected.trailPts=(selected.trailPts||[]).concat([[p.x,p.y]]).slice(-40);$('trail').setAttribute('d','M'+selected.trailPts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L'))}
+  else $('trail').setAttribute('d','');
+  if(selected)renderDetail(false);else renderList();
+  $('live').textContent='Live · updated just now'}
+ requestAnimationFrame(frame)}
+/* warm up history so the speed line has data straight away */
+for(const v of V)if(v.road)for(let i=0;i<40;i++){v.spd=Math.max(8,Math.min(78,v.spd+(Math.random()-.5)*8+(v.base-v.spd)*.2));v.hist.push(v.spd)}
+renderList();renderChips();fit();view={...target};target=null;setView();
+addEventListener('resize',()=>{if(!follow)fit()});
+requestAnimationFrame(frame);
+})();
+</script>
+<script src="/assets/js/stats.js?v=e2b7ce72" defer></script>
+</body>
+</html>
