@@ -32,7 +32,7 @@
   "imgs": [
    "/img/case/paramantra/hero.webp",
    "/img/game/overload-1.webp",
-   "/img/packaging/92-coffee-1.webp"
+   "/img/game/orbit-1.webp"
   ],
   "pos": "center"
  },
@@ -44,6 +44,17 @@
   "desc": "Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.",
   "imgs": [
    "/img/game/overload-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-browser-games",
+  "kick": "Case study · Game design",
+  "title": "Seven browser games",
+  "titleGrad": null,
+  "desc": "Orbit, Pulse, Cipher, Vault, Nightshift, Reassemble and Overload: small games that teach themselves, sound good and run on any phone.",
+  "imgs": [
+   "/img/game/orbit-1.webp"
   ],
   "pos": "center"
  },
@@ -224,11 +235,22 @@
   "pos": "center"
  },
  {
+  "slug": "play-orbit",
+  "kick": "Play · Game design",
+  "title": "Orbit",
+  "titleGrad": null,
+  "desc": "A one-tap space game: hop outward past six worlds, from a ringed giant to a black hole, in time with the music.",
+  "imgs": [
+   "/img/game/orbit-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
   "slug": "play-pulse",
   "kick": "Play · Game design",
   "title": "Pulse",
   "titleGrad": null,
-  "desc": "A one-tap rhythm game with two modes, Rhythm and Orbit Hop. Synthesised music and sound, runs on anything.",
+  "desc": "A one-tap rhythm game where every tap plays the next note of the tune. Synthesised music, runs on anything.",
   "imgs": [
    "/img/game/pulse-1.webp"
   ],

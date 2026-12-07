@@ -52,6 +52,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
     <div class="meter" title="Alert"><i id="hA"></i></div>
     <button class="btn" id="bShade" title="Hold still in the shadows (Space / Shift)">Shadow</button>
     <button class="btn" id="bRestart">Restart</button>
+    <button class="btn on" id="bSnd" title="Sound (M)">Sound</button>
   </div>
 
   <div class="stage">
@@ -65,7 +66,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
     </div>
   </div>
 
-  <p class="foot">Move with WASD or arrow keys, or press and hold anywhere on the floor on touch screens. Hold Space or Shift (or toggle Shadow) to move slowly and stay half as visible. Take the drive, then reach the exit. Guards see in a cone, and walls block their view.</p>
+  <p class="foot"><b>You</b> wear the yellow mask. <b>Guards</b> wear navy caps and carry torches: the pink cone is what they see. Grab the <b>green USB drive</b>, then the <b>exit door</b> turns yellow and opens. Six floors.<br>Move with WASD or arrow keys, or press and hold anywhere on the floor on touch screens. Hold Space or Shift (or toggle Shadow) to move slowly and stay half as visible. Walls block their view. R restarts, M mutes.</p>
 </main>
 
 <script>
@@ -99,8 +100,44 @@ const LEVELS=[
    {pts:[[360,70],[570,70],[570,470],[360,470]],sp:66,wait:.4},
    {pts:[[480,470]],sp:0,base:-Math.PI/2,sweep:{amp:1.1,rate:.55},range:200},
    {pts:[[670,90],[900,90],[900,450],[670,450]],sp:64,wait:.5}
+  ]},
+ {name:'Archive',start:[60,270],drive:[480,90],exit:[905,450],
+  walls:[[180,80,20,160],[180,300,20,160],[340,140,20,260],[500,140,180,20],[500,380,180,20],[780,20,20,180],[780,300,20,220]],
+  guards:[
+   {pts:[[260,60],[260,480]],sp:70,wait:.8,pingpong:true},
+   {pts:[[420,100],[730,100],[730,470],[420,470]],sp:66,wait:.4},
+   {pts:[[560,270],[640,270]],sp:40,wait:1.2,pingpong:true},
+   {pts:[[880,250]],sp:0,base:Math.PI,sweep:{amp:.9,rate:.7},range:190}
+  ]},
+ {name:'Executive floor',start:[60,480],drive:[480,270],exit:[905,70],
+  walls:[[200,20,20,200],[200,320,20,200],[380,170,200,20],[380,350,200,20],[380,170,20,80],[380,290,20,80],[560,170,20,200],[740,120,20,400]],
+  guards:[
+   {pts:[[290,60],[290,480]],sp:72,wait:.6,pingpong:true},
+   {pts:[[340,120],[640,120],[640,420],[340,420]],sp:70,wait:.3},
+   {pts:[[820,470],[820,170],[900,170],[900,470]],sp:66,wait:.5},
+   {pts:[[660,480]],sp:0,base:-Math.PI/2,sweep:{amp:1,rate:.6},range:170}
+  ]},
+ {name:'Rooftop exit',start:[60,60],drive:[880,470],exit:[60,470],
+  walls:[[160,20,20,380],[320,140,20,380],[480,20,20,380],[640,140,20,380],[800,20,20,380]],
+  guards:[
+   {pts:[[240,60],[240,480]],sp:80,wait:.5,pingpong:true},
+   {pts:[[400,480],[400,60]],sp:85,wait:.5,pingpong:true},
+   {pts:[[560,60],[560,480]],sp:85,wait:.5,pingpong:true},
+   {pts:[[720,480],[720,60]],sp:90,wait:.4,pingpong:true},
+   {pts:[[880,90]],sp:0,base:Math.PI/2,sweep:{amp:.7,rate:.9},range:200}
   ]}
 ];
+// ---------- sound: footsteps, a rising alarm beep, pickup and door chimes ----------
+let ac=null,sound=true;try{sound=localStorage.getItem('nightshift.mute')!=='1'}catch(e){}
+function tone(f,d,type='triangle',v=.1,when=0,f2){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const SND={
+ step:sh=>tone(sh?90:130,.05,'triangle',sh?.025:.06),
+ beep:a=>tone(500+a*900,.07,'square',.04+a*.05),
+ drive:()=>[784,988,1319].forEach((f,i)=>tone(f,.18,'triangle',.12,i*.07)),
+ locked:()=>tone(150,.2,'sawtooth',.07),
+ caught:()=>{for(let i=0;i<4;i++)tone(700,.22,'sawtooth',.08,i*.25,1100)},
+ clear:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.1))
+};
 
 // ---------- geometry ----------
 function segsOf(rects){const s=[];for(const[r0,r1,w,h]of rects){s.push([r0,r1,r0+w,r1],[r0+w,r1,r0+w,r1+h],[r0+w,r1+h,r0,r1+h],[r0,r1+h,r0,r1])}return s}
@@ -134,8 +171,8 @@ function load(i){
   }));
   if(guards.length&&guards[0].pts.length>1){for(const g of guards){const n=g.pts[1]||g.pts[0];g.face=g.a=Math.atan2(n[1]-g.y,n[0]-g.x)}}
   G.t=0;G.drive=false;G.alert=0;G.sightings=0;G.seen=false;G.maxAlert=0;G.mode='play';
-  $('#ov').hidden=true;
-  $('#hL').textContent=i+1;$('#hN').textContent=lv.name;
+  $('#ov').hidden=true;G.stepT=0;G.beepT=0;G.lockT=0;
+  $('#hL').textContent=(i+1)+' / '+LEVELS.length;$('#hN').textContent=lv.name;
   updHud();
 }
 function updHud(){
@@ -191,11 +228,13 @@ function update(dt){
   const shade=!!(keys.Shift||keys[' ']||G.shade);
   G.shadeNow=shade;
   const m=Math.hypot(mx,my);
-  if(m>0){const sp=(shade?62:132)*dt;collide(P.x+mx/m*sp,P.y+my/m*sp)}
+  if(m>0){const sp=(shade?62:132)*dt;collide(P.x+mx/m*sp,P.y+my/m*sp);G.stepT-=dt;if(G.stepT<=0){G.stepT=shade?.42:.26;SND.step(shade)}}
   for(const g of guards)moveGuard(g,dt,G.t);
 
   // detection
   let v=0;for(const g of guards)v=Math.max(v,visibleBy(g,shade));
+  G.seenNow=v>0;
+  if(G.alert>.05){G.beepT-=dt;if(G.beepT<=0){G.beepT=.45-Math.min(.33,G.alert*.33);SND.beep(Math.min(1,G.alert))}}
   if(v>0){
     G.alert+=dt*(.7+v*1.6);
     if(!G.seen){G.sightings++;G.seen=true}
@@ -204,21 +243,22 @@ function update(dt){
   if(G.alert>=1){caught();return}
 
   // objectives
-  if(!G.drive&&Math.hypot(P.x-L.drive[0],P.y-L.drive[1])<16){G.drive=true;hint('Drive secured. Get out.')}
+  if(!G.drive&&Math.hypot(P.x-L.drive[0],P.y-L.drive[1])<16){G.drive=true;SND.drive();hint('Drive secured. The exit is open')}
   const ex=L.exit;
   if(Math.abs(P.x-ex[0])<22&&Math.abs(P.y-ex[1])<34){
-    if(G.drive){complete();return}else hint('Take the drive first');
+    if(G.drive){complete();return}else{hint('Locked. Take the green drive first');if(G.lockT<=0){SND.locked();G.lockT=1}}
   }
+  if(G.lockT>0)G.lockT-=dt;
   if(G.hint>0)G.hint-=dt; else $('#hint').style.opacity=0;
   updHud();
 }
 function hint(t){const h=$('#hint');h.textContent=t;h.style.opacity=1;G.hint=1.8}
 function caught(){
-  G.mode='over';updHud();
+  G.mode='over';updHud();SND.caught();
   overlay('Spotted','Security locked the floor down. Stay out of the cones, hold still in the shadows, and watch the guards\' timing.','','Try again',()=>load(G.level));
 }
 function complete(){
-  G.mode='done';updHud();
+  G.mode='done';updHud();SND.clear();
   const rank=G.sightings===0?'Ghost':G.sightings<=2?'Shadow':'Operative';
   const key='L'+G.level, prev=rec[key];
   const ord={Ghost:0,Shadow:1,Operative:2};
@@ -240,19 +280,28 @@ function draw(){
   for(let x=0;x<W;x+=40)for(let y=0;y<H;y+=40)if(((x+y)/40)%2===0)cx.fillRect(x,y,40,40);
   if(!L)return;
 
-  // exit door
+  // exit door: locked (padlock) until the drive is taken, then yellow with a green EXIT sign
   const unlocked=G.drive,ex=L.exit;
   cx.save();cx.translate(ex[0],ex[1]);
   cx.fillStyle=unlocked?'#ffd23f':'#8a88d8';cx.fillRect(-18,-30,36,60);
   cx.strokeStyle=INK;cx.lineWidth=4;cx.strokeRect(-18,-30,36,60);
-  cx.fillStyle=INK;cx.beginPath();cx.arc(8,0,3,0,7);cx.fill();cx.restore();
+  cx.fillStyle=INK;cx.beginPath();cx.arc(8,0,3,0,7);cx.fill();
+  cx.font='900 10px "Trebuchet MS",sans-serif';cx.textAlign='center';cx.textBaseline='middle';
+  if(unlocked){cx.fillStyle='#3ddc84';cx.fillRect(-20,-46,40,14);cx.lineWidth=2.5;cx.strokeRect(-20,-46,40,14);cx.fillStyle=INK;cx.fillText('EXIT',0,-38)}
+  else{cx.fillStyle='#fff4d6';cx.fillRect(-8,-6,16,13);cx.lineWidth=2.5;cx.strokeRect(-8,-6,16,13);cx.beginPath();cx.arc(0,-6,5,Math.PI,0);cx.stroke()}
+  cx.restore();
 
   // drive
   if(!G.drive){
     const pu=1+Math.sin(performance.now()/260)*.18;
+    // a USB drive with a pulsing glow
     cx.save();cx.translate(L.drive[0],L.drive[1]);
-    cx.fillStyle='#3ddc84';cx.fillRect(-8*pu,-8*pu,16*pu,16*pu);
-    cx.strokeStyle=INK;cx.lineWidth=3;cx.strokeRect(-8*pu,-8*pu,16*pu,16*pu);cx.restore();
+    cx.globalAlpha=.35;cx.fillStyle='#3ddc84';cx.beginPath();cx.arc(0,0,18*pu,0,7);cx.fill();cx.globalAlpha=1;
+    cx.fillStyle='#c9ced9';cx.fillRect(-6,-16,12,8);cx.strokeStyle=INK;cx.lineWidth=2.5;cx.strokeRect(-6,-16,12,8);
+    cx.fillStyle=INK;cx.fillRect(-3,-14,2,3);cx.fillRect(1,-14,2,3);
+    cx.fillStyle='#3ddc84';cx.fillRect(-9,-8,18,22);cx.lineWidth=3;cx.strokeRect(-9,-8,18,22);
+    cx.fillStyle=INK;cx.font='900 7px "Trebuchet MS",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('USB',0,3);
+    cx.restore();
   }
 
   // vision cones (flat colour)
@@ -274,19 +323,26 @@ function draw(){
   }
 
   // guards
+  // guards, seen from above: shoulders, a navy cap with its brim facing forward, and a torch
   for(const g of guards){
     cx.save();cx.translate(g.x,g.y);cx.rotate(g.face);
-    cx.fillStyle='#ff4b4b';cx.beginPath();cx.arc(0,0,11,0,7);cx.fill();
-    cx.strokeStyle=INK;cx.lineWidth=3.5;cx.stroke();
-    cx.fillStyle='#fff';cx.beginPath();cx.moveTo(18,0);cx.lineTo(7,-6);cx.lineTo(7,6);cx.closePath();cx.fill();cx.stroke();
+    cx.strokeStyle=INK;cx.lineWidth=3;
+    cx.fillStyle='#3a5ba8';cx.beginPath();cx.ellipse(-2,0,9,15,0,0,7);cx.fill();cx.stroke();
+    cx.fillStyle='#ffd23f';cx.fillRect(8,7,10,5);cx.lineWidth=2;cx.strokeRect(8,7,10,5);
+    cx.fillStyle='#f4c9a0';cx.beginPath();cx.arc(0,0,8,0,7);cx.fill();cx.lineWidth=3;cx.stroke();
+    cx.fillStyle='#1d2b5c';cx.beginPath();cx.arc(-1,0,7.5,Math.PI/2,Math.PI*1.5);cx.lineTo(6,-6);cx.lineTo(11,0);cx.lineTo(6,6);cx.closePath();cx.fill();cx.lineWidth=2;cx.stroke();
     cx.restore();
+    if(G.mode==='play'&&visibleBy(g,G.shadeNow)>0){cx.fillStyle='#ff4b4b';cx.strokeStyle=INK;cx.lineWidth=3;cx.font='900 20px "Trebuchet MS",sans-serif';cx.textAlign='center';cx.strokeText('!',g.x,g.y-20);cx.fillText('!',g.x,g.y-20)}
   }
 
   // player
-  const sh=G.shadeNow;
+  // you: a round head in a black eye mask, crouching smaller in the shadows
+  const sh=G.shadeNow,hr=sh?8:P.r+3;
   cx.save();cx.translate(P.x,P.y);
-  cx.globalAlpha=sh?.6:1;cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(0,0,sh?7:P.r+2,0,7);cx.fill();
-  cx.strokeStyle=INK;cx.lineWidth=3.5;cx.stroke();
+  cx.globalAlpha=sh?.65:1;cx.fillStyle='#ffd23f';cx.beginPath();cx.arc(0,0,hr,0,7);cx.fill();
+  cx.strokeStyle=INK;cx.lineWidth=3;cx.stroke();
+  cx.fillStyle=INK;cx.fillRect(-hr,-hr*.35,hr*2,hr*.55);
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(-hr*.4,-hr*.08,hr*.16,0,7);cx.arc(hr*.4,-hr*.08,hr*.16,0,7);cx.fill();
   cx.restore();
 
   // alert frame (flat red border that thickens)
@@ -312,6 +368,7 @@ addEventListener('keydown',e=>{
   keys[k]=true;
   if(k===' '||k.startsWith('Arrow'))e.preventDefault();
   if(k==='r'&&G.mode!=='idle')load(G.level);
+  if(k==='m')$('#bSnd').click();
 });
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptr=null});
@@ -320,10 +377,12 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr=toLo
 cv.addEventListener('pointermove',e=>{if(ptr)ptr=toLogical(e)});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{ptr=null}));
 $('#bShade').onclick=()=>{G.shade=!G.shade;$('#bShade').classList.toggle('on',G.shade)};
+$('#bSnd').onclick=()=>{sound=!sound;try{localStorage.setItem('nightshift.mute',sound?'0':'1')}catch(e){}$('#bSnd').classList.toggle('on',sound);$('#bSnd').textContent=sound?'Sound':'Muted'};
+$('#bSnd').classList.toggle('on',sound);$('#bSnd').textContent=sound?'Sound':'Muted';
 $('#bRestart').onclick=()=>{if(G.mode!=='idle')load(G.level)};
 
 // start
-overlay('Nightshift','The building is empty except for the guards. Take the drive from each floor and reach the exit without being seen. Three floors, each with tighter patrols.','','Begin',()=>load(0));
+overlay('Nightshift','The building is empty except for the guards. Take the drive from each floor and reach the exit without being seen. Six floors, each with tighter patrols.','','Begin',()=>load(0));
 requestAnimationFrame(frame);
 })();
 </script>

@@ -44,9 +44,10 @@ window.PK_DATA = {
       intro: 'Game interfaces, characters and worlds, and five games you can play right here in the browser.',
       projects: [
         { t: 'Overload', case: '/case-studies/overload/', d: 'Survive a workday in three minutes: an arcade roguelite of pings, emails and meetings. Case study and playable game.', a: 'game', g: 2, img: '/img/game/overload-1.webp', gal: ['/img/game/overload-1.webp', '/img/game/overload-2.webp', '/img/game/overload-3.webp'] },
-        { t: 'Pulse', case: '/play/pulse/', d: 'A beat-driven browser game with two modes, Rhythm and Orbit Hop, and synthesised music. Runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
+        { t: 'Orbit', case: '/play/orbit/', d: 'A one-tap space game: hop outward past six worlds, from a ringed giant to a black hole, in time with the music.', a: 'game', g: 2, img: '/img/game/orbit-1.webp' },
+        { t: 'Pulse', case: '/play/pulse/', d: 'A one-tap rhythm game where every good tap plays the next note of the tune. Runs on anything.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
         { t: 'The Heist Trilogy', case: '/play/games/', d: 'Three short games, one heist: break a code in Cipher, find the combination in Vault, slip past guards in Nightshift.', a: 'game', g: 3, img: '/img/game/heist-1.webp', gal: ['/img/game/heist-1.webp', '/img/game/heist-2.webp', '/img/game/heist-3.webp', '/img/game/heist-4.webp'] },
-        { t: 'Reassemble', case: '/play/games/reassemble.html', d: 'A calm repair puzzle: put three gadgets back together on the bench, with less help each time.', a: 'game', g: 4, img: '/img/game/reassemble-1.webp' }
+        { t: 'Reassemble', case: '/play/games/reassemble.html', d: 'A calm repair puzzle: put six gadgets back together, from a GPS tracker to a drone, with less help each time.', a: 'game', g: 4, img: '/img/game/reassemble-1.webp' }
       ] },
     { k: 'video', t: 'Video and motion', s: 'Edits, motion graphics, AI video', a: 'video', g: 3,
       intro: 'Edits, motion graphics and AI-assisted video. Most films here are drawn entirely in code, picture and sound.', cover: '/img/video/ews-f1-1.webp',
@@ -116,6 +117,15 @@ window.PK_DATA = {
     { t: 'HomeAbroad', c: 'web', d: 'Cross-border property and mortgage platform helping global buyers purchase in the USA.', a: 'web', g: 4, img: '/img/web/homeabroad-1.webp' },
     { t: '92° Coffee', case: '/case-studies/92-coffee/', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp' },
     { t: 'Lyca Mobile', c: 'print', d: 'A five-panel 5G social carousel and a partnership pitch deck for a global mobile network.', a: 'social', g: 1, img: '/img/print/lyca-carousel-1.webp' }
+  ],
+  games: [
+    { t: 'Overload', k: 'Arcade', d: 'Survive a workday of pings, emails and meetings.', img: '/img/game/overload-1.webp', href: '/play/overload/' },
+    { t: 'Orbit', k: 'One tap', d: 'Hop past six worlds to a black hole and beyond.', img: '/img/game/orbit-1.webp', href: '/play/orbit/' },
+    { t: 'Pulse', k: 'Rhythm', d: 'Tap on the beat and play the melody yourself.', img: '/img/game/pulse-1.webp', href: '/play/pulse/' },
+    { t: 'Cipher', k: 'Deduction', d: 'Crack a colour code. Eight levels and a daily puzzle.', img: '/img/game/cipher-1.webp', href: '/play/games/cipher.html' },
+    { t: 'Vault', k: 'Feel and sound', d: 'Listen for the dial to find each number.', img: '/img/game/vault-1.webp', href: '/play/games/vault.html' },
+    { t: 'Nightshift', k: 'Stealth', d: 'Grab the drive and sneak out across six floors.', img: '/img/game/nightshift-1.webp', href: '/play/games/nightshift.html' },
+    { t: 'Reassemble', k: 'Repair puzzle', d: 'Put six gadgets back together in the right order.', img: '/img/game/reassemble-1.webp', href: '/play/games/reassemble.html' }
   ],
   tools: [
     { g: 'Design', items: ['Photoshop', 'Illustrator', 'InDesign', 'Figma', 'Affinity', 'Canva', 'PowerPoint', 'InVision'] },
