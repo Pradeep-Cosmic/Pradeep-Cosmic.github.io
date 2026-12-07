@@ -97,7 +97,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
   <div class="banner" id="banner"><b id="bT"></b><span id="bS"></span></div>
   <div class="overlay" id="start">
     <h1>Orbit</h1>
-    <p>Tap anywhere to hop out to the next orbit. Climb past six worlds, from your home planet to a black hole and beyond.</p>
+    <p>Tap anywhere to hop out to the next orbit. It starts slow. Every four orbits is a new level, a little faster with a few more objects, across six worlds from your home planet to a black hole and beyond.</p>
     <div class="how">
       <div><canvas data-i="you" width="68" height="68"></canvas><span><b>Tap to hop</b>You jump one ring outward.</span></div>
       <div><canvas data-i="sat" width="68" height="68"></canvas><span><b>Don't land on these</b>Satellites, rocks and comets.</span></div>
@@ -217,14 +217,18 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
   const audioNow = () => ac ? ac.currentTime : (performance.now() - t0) / 1000;
 
   /* ---------- state ---------- */
-  let state = 'start', score, lives, bpm, combo, maxCombo, mult, particles, beats, step, nextStepTime, shake = 0, flash = 0, toastT = 0, bannerTimer = 0, world, worldFade;
+  let state = 'start', score, lives, bpm, combo, maxCombo, mult, particles, beats, step, nextStepTime, shake = 0, flash = 0, toastT = 0, bannerTimer = 0, world, worldFade, level;
+  // levels: every 4 orbits is a new level. It starts slow and each level adds a little speed and a few more objects
+  const LV = 4, levelOf = n => Math.floor(Math.max(0, n) / LV) + 1;
+  const bpmFor = L => Math.min(144, 72 + (L - 1) * 5);
+  const countFor = L => Math.min(5, 1 + Math.floor((L - 1) / 2));
   let orb;
   const stepDur = () => 30 / bpm;
   const chordAt = s => WORLDS[world].prog[Math.floor(s / 8) % 4];
   let curChord = WORLDS[0].prog[0];
 
   function reset(){
-    score = 0; lives = 3; bpm = 92; combo = 0; maxCombo = 0; mult = 1; world = 0; worldFade = 1;
+    score = 0; lives = 3; level = 1; bpm = bpmFor(1); combo = 0; maxCombo = 0; mult = 1; world = 0; worldFade = 1;
     particles = []; beats = []; step = 0;
     orb = { ring: 0, top: 0, ang: -Math.PI / 2, cam: 0, hopT: -1, hopDir: 1, inv: 0, rings: new Map(), trail: [], stay: 0, note: 0, stars: 0 };
     $('score').textContent = '0';
@@ -290,13 +294,13 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
     if (orb.rings.has(n)) return;
     const foes = [], wi = worldOf(n), w = WORLDS[wi], inW = n % PER, loop = Math.floor(n / (PER * WORLDS.length));
     if (n >= 1){
-      const count = Math.min(5, 1 + Math.floor(inW / 3) + Math.floor(wi / 2) + loop + (Math.random() < 0.25 ? 1 : 0));
+      const L = levelOf(n), count = n < 2 ? 0 : Math.min(5, countFor(L) + loop + (L >= 4 && Math.random() < 0.2 ? 1 : 0));
       let tries = 0;
       while (foes.length < count && tries++ < 60){
         const a = Math.random() * TAU - Math.PI;
         if (foes.some(o => Math.abs(wrapA(o.a - a)) < 0.75)) continue;
         const kind = w.foes[Math.floor(Math.random() * w.foes.length)], dir = Math.random() < 0.6 ? -1 : 1;
-        const sp = Math.min(0.35, n * 0.008);
+        const sp = Math.min(0.35, (L - 1) * 0.03);
         if (kind === 'sat') foes.push({ kind, a, v: dir * (0.35 + Math.random() * 0.5 + sp), s: 0.9 + Math.random() * 0.45 });
         else if (kind === 'rock') foes.push({ kind, a, v: dir * (0.15 + Math.random() * 0.3 + sp * 0.5), s: 1.2 + Math.random() * 0.6, spin: (Math.random() - 0.5) * 3, seed: Math.random() * 100 });
         else foes.push({ kind, a, v: dir * (1.1 + Math.random() * 0.5 + sp), s: 0.85 });
@@ -313,7 +317,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
     for (let n = 0; n <= 6; n++) genRing(n);
     startEl.classList.add('hide'); overEl.classList.add('hide');
     nextStepTime = audioNow() + 0.15;
-    banner('WORLD 1 · ' + WORLDS[0].name.toUpperCase(), WORLDS[0].tip);
+    banner('LEVEL 1 · ' + WORLDS[0].name.toUpperCase(), 'A slow start. ' + WORLDS[0].tip);
   }
   function endGame(){
     state = 'over'; sfx.over(); bannerEl.classList.remove('show');
@@ -321,7 +325,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
     if (score > best){ best = score; isBest = true; store.set('orbit-best', String(best)); }
     $('best').textContent = best;
     $('finalScore').textContent = score.toLocaleString();
-    $('stats').innerHTML = '<span>World <b>' + (world + 1) + ' · ' + WORLDS[world].name + '</b></span><span>Orbits <b>' + orb.top + '</b></span><span>Stars <b>' + orb.stars + '</b></span><span>Beat streak <b>' + maxCombo + '</b></span>';
+    $('stats').innerHTML = '<span>Level <b>' + level + '</b></span><span>World <b>' + (world + 1) + ' · ' + WORLDS[world].name + '</b></span><span>Orbits <b>' + orb.top + '</b></span><span>Stars <b>' + orb.stars + '</b></span><span>Beat streak <b>' + maxCombo + '</b></span>';
     $('newBest').style.display = isBest ? 'block' : 'none';
     setTimeout(() => overEl.classList.remove('hide'), 500);
   }
@@ -330,9 +334,8 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
   function enterWorld(wi){
     if (wi === world) return;
     world = wi; worldFade = 0;
-    bpm = Math.min(150, 92 + wi * 8 + Math.floor(orb.top / (PER * WORLDS.length)) * 6);
     sfx.world();
-    banner('WORLD ' + (wi + 1) + ' · ' + WORLDS[wi].name.toUpperCase(), WORLDS[wi].tip, '#06B6D4');
+    banner('WORLD ' + (wi + 1) + ' · ' + WORLDS[wi].name.toUpperCase(), 'Level ' + level + '. ' + WORLDS[wi].tip, '#06B6D4');
     if (wi > reached){ reached = wi; store.set('orbit-world', String(wi)); }
   }
 
@@ -359,7 +362,13 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
       if (fresh) addScore(10);
     }
     if (orb.ring % (PER * WORLDS.length) === 0 && fresh && orb.ring > 0){
-      bpm = Math.min(150, bpm + 6); banner('LOOP ' + (orb.ring / (PER * WORLDS.length) + 1), 'Faster this time', '#FACC15');
+      banner('LOOP ' + (orb.ring / (PER * WORLDS.length) + 1), 'More objects this time', '#FACC15');
+    }
+    const nl = levelOf(orb.top);
+    if (nl > level){
+      level = nl; bpm = bpmFor(level);
+      const wNext = worldOf(orb.ring);
+      if (wNext === world){ sfx.world(); banner('LEVEL ' + level, (bpm > bpmFor(level - 1) ? 'A little faster' : 'Top speed') + ' · up to ' + Math.min(5, countFor(level)) + ' object' + (countFor(level) > 1 ? 's' : '') + ' per ring', '#84CC16'); }
     }
     enterWorld(worldOf(orb.ring));
   }
@@ -600,7 +609,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '500 11px "Geist Mono", monospace'; ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.fillText('WORLD ' + (world + 1) + ' · ' + WORLDS[world].name.toUpperCase() + ' · ' + (orb.top % PER) + '/' + PER + (combo >= 2 ? ' · BEAT ×' + mult : ''), cx, 40);
+    ctx.fillText('LV ' + level + ' · WORLD ' + (world + 1) + ' · ' + WORLDS[world].name.toUpperCase() + ' · ' + (orb.top % PER) + '/' + PER + (combo >= 2 ? ' · BEAT ×' + mult : ''), cx, 40);
   }
 
   function frame(){
@@ -665,7 +674,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
     if (document.hidden) ac.suspend(); else if (state !== 'start') ac.resume();
   });
 
-  window.__orbit = { get state(){ return state; }, get orb(){ return orb; }, get world(){ return world; }, god: () => { orb.inv = 1e9; }, enterWorld: wi => { orb.ring = orb.top = wi * PER; orb.cam = orb.ring; for (let n = orb.ring; n <= orb.ring + 6; n++) genRing(n); enterWorld(wi); } };
+  window.__orbit = { get state(){ return state; }, get orb(){ return orb; }, get world(){ return world; }, god: () => { orb.inv = 1e9; }, get level(){ return level; }, get bpm(){ return bpm; }, enterWorld: wi => { orb.ring = orb.top = wi * PER; level = levelOf(orb.top); bpm = bpmFor(level); orb.cam = orb.ring; for (let n = orb.ring; n <= orb.ring + 6; n++) genRing(n); enterWorld(wi); } };
   resize();
   requestAnimationFrame(frame);
 })();

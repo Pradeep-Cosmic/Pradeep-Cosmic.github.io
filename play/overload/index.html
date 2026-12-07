@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:600 15p
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:none;touch-action:none}
 .ov{position:absolute;inset:0;background:#ffe08af5;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2%;gap:1.2%;overflow:auto}
 .ov[hidden]{display:none}
+.ov{justify-content:flex-start}.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
 .eyebrow{font:800 11px/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
 h1{font:900 clamp(36px,6.4vw,70px)/1.02 "Arial Black","Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0;color:#ff4b8b;text-shadow:4px 4px 0 var(--ink)}
 h2{font:900 clamp(24px,3.6vw,40px)/1.08 "Arial Black","Trebuchet MS",system-ui,sans-serif;margin:0;letter-spacing:.02em;color:#3a86ff;text-shadow:3px 3px 0 var(--ink)}
@@ -49,9 +50,13 @@ p{margin:0;color:var(--ink);max-width:60ch;font-size:clamp(12px,1.5vw,15px)}
 .idea small{display:block;font:900 10px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
 .sl{display:flex;align-items:center;gap:10px;font:700 12px "Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
 .sl input{accent-color:#ff4b8b}
-.who{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;max-width:760px}
-.who span{display:flex;align-items:center;gap:4px;font:800 11px "Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:10px;padding:2px 8px 2px 2px}
-.who canvas{position:static;width:30px;height:30px;cursor:default}
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(96%,900px);text-align:left}
+.who .grp{background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 8px 8px;box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;gap:3px}
+.who .grp>b{font:900 11px "Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;border-radius:6px;padding:3px 7px;align-self:flex-start;margin-bottom:2px}
+.who span{display:flex;align-items:center;gap:6px;font:700 11px/1.2 "Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+.who span em{font-style:normal;color:var(--mut);font-weight:600}
+.who canvas{position:static;width:28px;height:28px;cursor:default;flex:none}
+@media (max-width:700px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tc{position:absolute;right:2%;bottom:3%;display:none;gap:8px;z-index:3}
 .tc button{width:clamp(48px,9vw,72px);height:clamp(48px,9vw,72px);border-radius:50%;border:3px solid var(--ink);background:#fffc;font:900 10px "Trebuchet MS",sans-serif;color:var(--ink);box-shadow:3px 3px 0 var(--ink);touch-action:none;-webkit-user-select:none;user-select:none}
 .tc button.on{background:#b66dff;color:#fff}
@@ -85,7 +90,7 @@ p{margin:0;color:var(--ink);max-width:60ch;font-size:clamp(12px,1.5vw,15px)}
   <div class="ov" id="title">
     <div class="eyebrow"><a href="/work/game/" style="color:inherit">‹ Game design</a> · A three-minute arcade roguelite</div>
     <h1>Overload</h1>
-    <p>You are one tired designer in headphones on an overloaded desktop. Clear the pings, emails and meetings, grab the gold keys to level up, collect idea bulbs, and take a prompt back to your real work.</p>
+    <p>You are one tired designer in headphones. Shoot the work that swarms in, grab what helps you, dodge the red dots, and survive from 09:00 to 17:00. The threat rises from Low to Peak as the clock runs.</p>
     <div class="row">
       <div class="seg" id="mode"><button data-v="random" class="on">Random shift</button><button data-v="daily">Daily shift</button></div>
       <div class="seg" id="diff"><button data-v="zen">Zen</button><button data-v="std" class="on">Standard</button><button data-v="ot">Overtime</button></div>
@@ -224,6 +229,17 @@ let G={scr:'title',mode:'random',diff:'std'};
 let P,en,pb,eb,orbs,pk,parts,rings,texts;
 const PILLARS=[{x:400,y:230,r:38},{x:880,y:230,r:38},{x:400,y:490,r:38},{x:880,y:490,r:38}];
 const ELITE_OUT='#ff9f1c';
+// what every thing on screen is, shown the first time it appears in a run
+const KIND={shoot:['SHOOT','#e63946'],grab:['GRAB','#1f9d55'],avoid:['AVOID','#f77f00'],mini:['SMALL BOSS','#7b2cbf'],big:['BIG BOSS','#3c096c']};
+const TIPS={ping:['shoot','Ping: chases you'],spam:['shoot','Spam: comes in fives'],chain:['shoot','Email chain: splits in two'],
+ deadline:['shoot','Deadline: blows up at 0, shoot it or run'],chat:['shoot','Chat: fires red dots'],
+ meeting:['mini','Lunch meeting: clear it for coffee'],boss:['big','Quarterly Review: beat it to win'],
+ key:['grab','Gold key: fills LEVEL, pick an upgrade'],coffee:['grab','Coffee: HEALS +20 composure'],shard:['grab','Idea bulb: bonus points and ideas'],
+ bullet:['avoid','Red dots hurt you. Dodge them'],elite:['shoot','Orange ring: tougher version']};
+const THREAT=[['LOW','#2bb673'],['MEDIUM','#f4b400'],['HIGH','#f77f00'],['PEAK','#e63946']];
+const threatOf=t=>clamp(t/160,0,1);
+const threatLvl=f=>f<.25?0:f<.5?1:f<.8?2:3;
+function tip(k,o){if(G.seen[k])return;G.seen[k]=1;G.tips.push({k,o,x:o.x,y:o.y,l:3.2})}
 
 function newRun(){
   RNG=G.mode==='daily'?mulberry(hashStr('overload-'+today())):Math.random;
@@ -234,7 +250,7 @@ function newRun(){
   en=[];pb=[];eb=[];orbs=[];pk=[];parts=[];rings=[];texts=[];
   Object.assign(G,{scr:'play',t:0,hour:-1,score:0,combo:0,comboT:0,kills:0,bestCombo:0,shards:0,level:1,xp:0,need:25,
     ups:{},nUps:0,shake:0,hitstop:0,spawnT:1,breather:0,banner:null,bannerT:0,boss:null,done:false,won:false,acc:0,
-    hurtT:0,flash:0,meetingDone:false,startedAt:performance.now()});
+    hurtT:0,flash:0,meetingDone:false,startedAt:performance.now(),seen:{},tips:[],threat:0,thrT:0});
   hide('title');hide('res');hide('lvl');hide('pause');
 }
 const hide=id=>$('#'+id).hidden=true, show=id=>$('#'+id).hidden=false;
@@ -348,7 +364,7 @@ function update(dt){
   if(hr!==G.hour){
     G.hour=hr;SFX.bell();
     const names=['Pings','Spam','Email chains','Lunch meeting','Deadlines','Chat storm','Mixed load','Overtime','Quarterly review'];
-    const subs=['Red notification pings chase you. Clear them before they reach you.','New: spam envelopes arrive in swarms of five.','New: email chains split in two when you hit them.','A big video meeting. Clear it for a coffee break.','New: deadlines explode when their countdown hits 0. Clear them or step away.','New: chat bubbles keep their distance and fire. Dodge the red dots.','Everything at once. Pick up the gold keys to level up.','Faster and tougher. Mute blast clears the space around you.','The boss is here. Bring the Quarterly Review down.'];
+    const subs=['Red notification pings chase you. Clear them before they reach you.','New: spam envelopes arrive in swarms of five.','New: email chains split in two when you hit them.','SMALL BOSS: a big video meeting. Clear it for a coffee break.','New: deadlines explode when their countdown hits 0. Clear them or step away.','New: chat bubbles keep their distance and fire. Dodge the red dots.','Everything at once. Pick up the gold keys to level up.','Faster and tougher. Mute blast clears the space around you.','BIG BOSS: the Quarterly Review. Beat it to finish the shift.'];
     G.banner=String(9+hr).padStart(2,'0')+':00 · '+names[hr];G.sub=subs[hr];G.bannerT=hr===0?4:3.4;
     if(hr>0)addScore(500);
     if(hr===3){const p=edgePos();G.boss2=mk('meeting',p.x,p.y)}
@@ -423,7 +439,7 @@ function update(dt){
       e.cd-=dt*ts;e.warn=e.cd<.6?1:0;
       if(e.cd<=0){e.cd=3;e.ph+=.3;for(let k=0;k<12;k++)ebullet(e.x,e.y,e.ph+k*TAU/12,150,5)}
     }else if(e.type==='boss'){
-      if(e.y<130)e.y+=60*dt;else{e.x+=Math.sin(e.t*.5)*60*dt}
+      if(e.y<240)e.y+=60*dt;else{e.x+=Math.sin(e.t*.5)*60*dt}
       const frac=e.hp/e.mhp,phase=frac>.66?1:frac>.33?2:3;
       e.cd-=dt*ts;e.warn=e.cd<.6?1:0;
       if(e.cd<=0){
@@ -476,6 +492,18 @@ function update(dt){
   for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.l-=dt;r.r=r.mr*(1-r.l/r.m);if(r.l<=0)rings.splice(i,1)}
   for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.l-=dt;t.y-=24*dt;if(t.l<=0)texts.splice(i,1)}
   G.shake=Math.max(0,G.shake-dt*40);G.hurtT=Math.max(0,G.hurtT-dt);G.bannerT=Math.max(0,G.bannerT-dt);
+  // threat meter follows the clock
+  const th=threatLvl(threatOf(G.t));if(th!==G.threat){G.threat=th;G.thrT=2.5;if(th>0){SFX.warn();floatText(W/2,96,'Threat '+THREAT[th][0],'#ffffff')}}
+  G.thrT=Math.max(0,G.thrT-dt);
+  // first-time labels
+  const on=o=>o.x>30&&o.x<W-30&&o.y>30&&o.y<H-30;
+  if(G.tips.length<2){
+    for(const e of en)if(on(e)){if(e.el&&!G.seen.elite){tip('elite',e);break}if(!G.seen[e.type]){tip(e.type,e);break}}
+    if(!G.seen.key&&orbs.length)tip('key',orbs[0]);
+    for(const o of pk)if(!G.seen[o.k]){tip(o.k,o);break}
+    for(const b of eb)if(on(b)&&!G.seen.bullet){tip('bullet',b);break}
+  }
+  for(let i=G.tips.length-1;i>=0;i--){const q=G.tips[i];q.l-=dt;if(q.o){q.x=q.o.x;q.y=q.o.y}if(q.l<=0)G.tips.splice(i,1)}
 }
 
 // ---------------- level up ----------------
@@ -614,6 +642,7 @@ function draw(){
     const bob=Math.sin(o.t*4)*2;
     if(o.k==='shard')bulb(o.x,o.y+bob,o.t);
     else cup(o.x,o.y+bob,o.t);
+    tag(o.x,o.y+bob+26,o.k==='shard'?'BONUS':'HEAL',o.k==='shard'?'#ff9f1c':'#1f9d55');
   }
   // enemies
   for(const e of en){ctx.save();ctx.translate(e.x,e.y);foe(e,G.t);ctx.restore()}
@@ -637,10 +666,26 @@ function draw(){
   }
   for(const t of texts){ctx.globalAlpha=Math.min(1,t.l*2);ctx.font='900 14px "Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#1b1b2f';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.t,t.x,t.y)}
   ctx.globalAlpha=1;
+  for(const q of G.tips)drawTip(q);
   drawCursor();
   ctx.restore();
   hud();
   if(G.hurtT>0){ctx.fillStyle=`rgba(255,79,100,${G.hurtT*.35})`;ctx.fillRect(0,0,W,H)}
+}
+function tag(x,y,t,c){ctx.save();ctx.font='900 11px "Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(t).width+10;ctx.fillStyle=c;ctx.strokeStyle=INK;ctx.lineWidth=2;rrect(x-w/2,y-8,w,16,5);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(t,x,y+.5);ctx.restore()}
+function drawTip(q){
+  const [kind,txt]=TIPS[q.k],[lab,col]=KIND[kind];
+  ctx.save();ctx.globalAlpha=Math.min(1,q.l*2);
+  ctx.font='900 15px "Trebuchet MS",sans-serif';const w1=ctx.measureText(lab).width;ctx.font='800 15px "Trebuchet MS",sans-serif';const w2=ctx.measureText(txt).width;
+  const w=w1+w2+30,h=30,up=q.y>270,bx=clamp(q.x-w/2,8,W-w-8),by=up?q.y-62-h/2:q.y+46;
+  ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.moveTo(clamp(q.x,bx+14,bx+w-14)-8,up?by+h:by);ctx.lineTo(q.x,up?q.y-24:q.y+24);ctx.lineTo(clamp(q.x,bx+14,bx+w-14)+8,up?by+h:by);ctx.closePath();ctx.fill();ctx.stroke();
+  rrect(bx,by,w,h,8);ctx.fill();ctx.stroke();
+  rrect(bx+4,by+4,w1+12,h-8,5);ctx.fillStyle=col;ctx.fill();
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='900 15px "Trebuchet MS",sans-serif';ctx.fillText(lab,bx+10,by+h/2+1);
+  ctx.fillStyle=INK;ctx.font='800 15px "Trebuchet MS",sans-serif';ctx.fillText(txt,bx+w1+22,by+h/2+1);
+  ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash([5,4]);ctx.beginPath();ctx.arc(q.x,q.y,26+Math.sin(G.t*8)*2,0,TAU);ctx.stroke();ctx.setLineDash([]);
+  ctx.restore();
 }
 function drawCursor(){
   ctx.save();ctx.strokeStyle='#1b1b2f';ctx.lineWidth=3;ctx.beginPath();ctx.arc(M.x,M.y,9,0,TAU);ctx.moveTo(M.x-15,M.y);ctx.lineTo(M.x-5,M.y);ctx.moveTo(M.x+5,M.y);ctx.lineTo(M.x+15,M.y);ctx.moveTo(M.x,M.y-15);ctx.lineTo(M.x,M.y-5);ctx.moveTo(M.x,M.y+5);ctx.lineTo(M.x,M.y+15);ctx.stroke();
@@ -662,6 +707,18 @@ function hud(){
   ctx.textAlign='left';ctx.fillStyle='#1f3b57';ctx.fillText('LEVEL '+G.level,24,H-40);bar(24,H-30,260,10,G.xp/G.need,'#3a86ff');
   const cd=(x,label,t,max)=>{ctx.textAlign='center';ctx.fillStyle=t<=0?'#1b1b2f':'#4f7f73';ctx.font=mono;ctx.fillText(label,x,H-40);bar(x-40,H-30,80,10,1-t/max,t<=0?'#3ddc84':'#7bb8a8')};
   if(G.touch){cd(W/2-60,'BLAST',P.muteT,P.muteCd);cd(W/2+60,'DASH',P.dashT,P.dashCd)}else{cd(W-150,'MUTE [RMB]',P.muteT,P.muteCd);cd(W-50,'DASH [SHIFT]',P.dashT,P.dashCd)}
+  // threat meter: low to peak as the shift goes on
+  {const f=threatOf(G.t),lv=threatLvl(f),x0=W/2-170,y0=22,w=340;
+   ctx.textAlign='center';ctx.font='900 13px "Trebuchet MS",sans-serif';ctx.fillStyle='#1f3b57';ctx.fillText('THREAT',W/2,y0-4+0);
+   const segs=[[0,.25],[.25,.5],[.5,.8],[.8,1]];
+   segs.forEach(([a,b],i)=>{const sx=x0+a*w,sw=(b-a)*w;ctx.fillStyle='#ffffff';ctx.fillRect(sx,y0+2,sw,14);ctx.fillStyle=THREAT[i][1];ctx.fillRect(sx,y0+2,sw*clamp((f-a)/(b-a),0,1),14);
+     ctx.fillStyle=i<=lv?'#1b1b2f':'#6b7a90';ctx.font=(i===lv?'900 ':'700 ')+'11px "Trebuchet MS",sans-serif';ctx.fillText(THREAT[i][0],sx+sw/2,y0+32)});
+   ctx.strokeStyle='#1b1b2f';ctx.lineWidth=2.5;ctx.strokeRect(x0,y0+2,w,14);segs.slice(1).forEach(([a])=>{ctx.beginPath();ctx.moveTo(x0+a*w,y0+2);ctx.lineTo(x0+a*w,y0+16);ctx.stroke()});
+   if(G.thrT>0&&Math.floor(G.thrT*6)%2===0){ctx.strokeStyle=THREAT[lv][1];ctx.lineWidth=4;ctx.strokeRect(x0-4,y0-2,w+8,22)}}
+  // boss health bars, named small boss / big boss
+  {let y=72;for(const e of en){if(e.type!=='meeting'&&e.type!=='boss')continue;const big=e.type==='boss',w=big?420:300,x=W/2-w/2;
+    ctx.textAlign='center';ctx.font='900 13px "Trebuchet MS",sans-serif';ctx.fillStyle=big?'#3c096c':'#7b2cbf';ctx.fillText((big?'BIG BOSS · QUARTERLY REVIEW':'SMALL BOSS · LUNCH MEETING'),W/2,y);
+    bar(x,y+6,w,12,e.hp/e.mhp,big?'#9d4edd':'#c77dff');y+=40}}
   // banner
   if(G.bannerT>0&&G.banner){ctx.globalAlpha=Math.min(1,G.bannerT);ctx.textAlign='center';ctx.font='900 44px "Arial Black",sans-serif';ctx.lineWidth=8;ctx.lineJoin='round';ctx.strokeStyle='#1b1b2f';ctx.strokeText(G.banner,W/2,150);ctx.fillStyle='#fff';ctx.fillText(G.banner,W/2,150);
     if(G.sub){ctx.font='900 20px "Trebuchet MS",sans-serif';ctx.lineWidth=6;ctx.strokeText(G.sub,W/2,186);ctx.fillStyle='#ffd23f';ctx.fillText(G.sub,W/2,186)}ctx.globalAlpha=1}
@@ -734,14 +791,23 @@ function updMeta(){
 }
 window.__ov={get G(){return G},get P(){return P},mk:(...a)=>mk(...a)};
 updMeta();
-// title screen: who is who, drawn with the same code as the game
-(()=>{const items=[['you','You'],['key','Key: level up'],['bulb','Idea bulb'],['cup','Coffee: heal'],['ping','Ping'],['spam','Spam'],['chain','Email chain: splits'],['deadline','Deadline: explodes'],['chat','Chat: shoots'],['meeting','Meeting'],['boss','Quarterly Review']];
+// title screen: who is who, grouped by what to do with it, drawn with the same code as the game
+(()=>{const groups=[
+  ['shoot','Shoot these',[['ping','Ping','chases you'],['spam','Spam','comes in fives'],['chain','Email chain','splits in two'],['chat','Chat','fires red dots'],['deadline','Deadline','blows up at 0']]],
+  ['grab','Grab these',[['cup','Coffee','HEALS +20'],['key','Gold key','fills LEVEL'],['bulb','Idea bulb','bonus points']]],
+  ['avoid','Avoid',[['dot','Red dots','hurt you'],['blast','Deadline blast','stay out of the ring'],['elite','Orange ring','tougher enemy']]],
+  ['mini','Bosses',[['meeting','Small boss','Lunch meeting, 12:00'],['boss','Big boss','Quarterly Review, 17:00'],['you','You','headphones on']]]];
   const box=$('#who'),main=ctx;
-  for(const [k,label] of items){const c=document.createElement('canvas');c.width=60;c.height=60;const sp=document.createElement('span');sp.append(c,label);box.append(sp);
-    ctx=c.getContext('2d');ctx.translate(30,30);
+  for(const [kind,title,items] of groups){const g=document.createElement('div');g.className='grp';const h=document.createElement('b');h.textContent=title;h.style.background=KIND[kind][1];g.append(h);
+   for(const [k,name,what] of items){const c=document.createElement('canvas');c.width=56;c.height=56;const sp=document.createElement('span');const t=document.createElement('div');t.innerHTML='<b>'+name+'</b> <em>'+what+'</em>';sp.append(c,t);g.append(sp);
+    ctx=c.getContext('2d');ctx.translate(28,28);
     if(k==='you')head(0,0,15,.6,false);else if(k==='key')keyIcon(0,0,2.2,-.5);else if(k==='bulb')bulb(0,0,0);else if(k==='cup')cup(0,2,0);
+    else if(k==='dot'){ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.fillStyle='#ff4b4b';[[-8,-4],[6,-8],[2,8]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();ctx.stroke()})}
+    else if(k==='blast'){ctx.strokeStyle='#ff4b4b';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.stroke()}
+    else if(k==='elite'){ctx.scale(1.4,1.4);foe({type:'ping',r:9,t:0,hp:1,mhp:1,hitT:0,warn:0,el:true},0)}
     else{const d=DEF[k],sc=Math.min(1.6,22/(d.r+(k==='meeting'||k==='boss'?12:3)));ctx.scale(sc,sc);foe({type:k,r:d.r,t:0,tm:3,hp:1,mhp:1,hitT:0,warn:0,el:false},0)}
-    ctx=main}})();
+    ctx=main}
+   box.append(g)}})();
 requestAnimationFrame(frame);
 })();
 </script>

@@ -261,7 +261,7 @@
   "kick": "Play · Game design",
   "title": "Pulse",
   "titleGrad": null,
-  "desc": "A one-tap rhythm game where every tap plays the next note of the tune. Synthesised music, runs on anything.",
+  "desc": "A one-tap rhythm game with five music styles, from calm piano to rock guitar. Every tap plays the next note.",
   "imgs": [
    "/img/game/pulse-1.webp"
   ],
