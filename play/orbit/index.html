@@ -56,6 +56,8 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
 .banner b{display:block;font:700 15px var(--mono);letter-spacing:.18em;color:#fff}
 .banner span{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
 .banner.show{opacity:1}
+/* small screens: the title screen scrolls and starts below the header instead of being cut off */
+@media (max-width:480px),(max-height:700px){#start{justify-content:flex-start;overflow:auto;padding-top:64px;touch-action:pan-y}}
 @media (max-width:480px){.back span{display:none}.hud{gap:10px;font-size:13px}header{gap:8px}.how{grid-template-columns:1fr}}
 </style>
 <!-- share -->
@@ -116,6 +118,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
     <button class="tap" id="go2">Play again ▸</button>
   </div>
 </div>
+<script src="/assets/js/game-menu.js"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -130,7 +133,8 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
   document.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   let lastEnd = 0;
   document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastEnd < 350 && notUI(e.target)) e.preventDefault(); lastEnd = n; }, { passive: false });
-  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  // the title screen may scroll on small phones; nothing else does
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 || !(e.target.closest && e.target.closest('#start:not(.hide)'))) e.preventDefault(); }, { passive: false });
   ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
 
   let W, H, cx, cy, dpr;
@@ -235,6 +239,25 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
   }
   reset();
 
+  /* ---------- shared game menu: pause, restart, how to play, exit, saved level ---------- */
+  const menu = GameMenu.create({
+    id: 'orbit', title: 'Orbit', accent: '#7C3AED',
+    mount: document.querySelector('header .right'),
+    startSlot: startEl, slotBefore: document.querySelector('#start .hint'),
+    instructions: '<p>Your planet sits in the middle with rings of orbits around it. You circle one ring.</p><ul>' +
+      '<li><b>Tap, click or Space</b> to hop out one ring.</li>' +
+      "<li><b>Don't land on</b> satellites, rocks or comets. You have 3 lives.</li>" +
+      '<li><b>Grab stars</b> for a life back or bonus points.</li>' +
+      '<li><b>Hop on the beat</b> to score double and build a streak.</li>' +
+      '<li>Every 4 orbits is a new level, a little faster. Every 8 orbits is a new world, up to a black hole and a supernova.</li></ul>' +
+      '<p>Your level is saved, so next time you carry on from it.</p>',
+    isPlaying: () => state === 'playing',
+    pause(){ state = 'paused'; bannerEl.classList.remove('show'); if (ac) ac.suspend(); },
+    resume(){ state = 'playing'; frame.last = 0; if (ac) ac.resume(); nextStepTime = Math.max(nextStepTime, audioNow() + 0.05); },
+    restart(){ startGame(level); },
+    start: L => startGame(L)
+  });
+
   function toast(text, color){
     toastEl.textContent = text; toastEl.style.color = color; toastEl.style.opacity = '1';
     toastT = performance.now();
@@ -311,13 +334,21 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
   }
 
   /* ---------- game flow ---------- */
-  function startGame(){
+  // L: the level to start at (saved progress carries on from there)
+  function startGame(L){
     initAudio();
+    if (ac && ac.state === 'suspended') ac.resume();
     reset(); state = 'playing';
-    for (let n = 0; n <= 6; n++) genRing(n);
+    L = Math.max(1, L || menu.load());
+    if (L > 1){
+      level = L; bpm = bpmFor(L);
+      orb.ring = orb.top = (L - 1) * LV; orb.cam = orb.ring;
+      world = worldOf(orb.ring);
+    }
+    for (let n = orb.ring; n <= orb.ring + 6; n++) genRing(n);
     startEl.classList.add('hide'); overEl.classList.add('hide');
     nextStepTime = audioNow() + 0.15;
-    banner('LEVEL 1 · ' + WORLDS[0].name.toUpperCase(), 'A slow start. ' + WORLDS[0].tip);
+    banner('LEVEL ' + level + ' · ' + WORLDS[world].name.toUpperCase(), (L > 1 ? 'Carrying on from your saved level. ' : 'A slow start. ') + WORLDS[world].tip);
   }
   function endGame(){
     state = 'over'; sfx.over(); bannerEl.classList.remove('show');
@@ -366,7 +397,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
     }
     const nl = levelOf(orb.top);
     if (nl > level){
-      level = nl; bpm = bpmFor(level);
+      level = nl; bpm = bpmFor(level); menu.save(level);
       const wNext = worldOf(orb.ring);
       if (wNext === world){ sfx.world(); banner('LEVEL ' + level, (bpm > bpmFor(level - 1) ? 'A little faster' : 'Top speed') + ' · up to ' + Math.min(5, countFor(level)) + ' object' + (countFor(level) > 1 ? 's' : '') + ' per ring', '#84CC16'); }
     }
@@ -671,7 +702,7 @@ canvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
   $('go2').addEventListener('click', e => { e.stopPropagation(); startGame(); });
   document.addEventListener('visibilitychange', () => {
     if (!ac) return;
-    if (document.hidden) ac.suspend(); else if (state !== 'start') ac.resume();
+    if (document.hidden) ac.suspend(); else if (state === 'playing') ac.resume();
   });
 
   window.__orbit = { get state(){ return state; }, get orb(){ return orb; }, get world(){ return world; }, god: () => { orb.inv = 1e9; }, get level(){ return level; }, get bpm(){ return bpm; }, enterWorld: wi => { orb.ring = orb.top = wi * PER; level = levelOf(orb.top); bpm = bpmFor(level); orb.cam = orb.ring; for (let n = orb.ring; n <= orb.ring + 6; n++) genRing(n); enterWorld(wi); } };
