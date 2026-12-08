@@ -41,7 +41,7 @@
   "kick": "Case study · Game design",
   "title": "Overload",
   "titleGrad": null,
-  "desc": "Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.",
+  "desc": "Survive a workday in three minutes: an arcade roguelite where notification bells, emails and meetings swarm in, and every run ends with a creative prompt.",
   "imgs": [
    "/img/game/overload-1.webp"
   ],
@@ -50,9 +50,9 @@
  {
   "slug": "case-browser-games",
   "kick": "Case study · Game design",
-  "title": "Seven browser games",
+  "title": "Ten browser games",
   "titleGrad": null,
-  "desc": "Orbit, Pulse, Cipher, Vault, Nightshift, Reassemble and Overload: small games that teach themselves, sound good and run on any phone.",
+  "desc": "Orbit, Starlance, Rally Ridge, Boundary, Spark, Pulse, Overload, Vault, Nightshift and Reassemble: small games that teach themselves, sound good and run on any phone.",
   "imgs": [
    "/img/game/orbit-1.webp"
   ],
@@ -162,7 +162,7 @@
   "kick": "Work · Game UI, characters and worlds",
   "title": "Game design",
   "titleGrad": null,
-  "desc": "Game interfaces, characters and worlds, and six games you can play right here in the browser.",
+  "desc": "Game interfaces, characters and worlds, and ten games you can play right here in the browser.",
   "imgs": [
    "/img/game/overload-1.webp"
   ],
@@ -228,7 +228,7 @@
   "kick": "Play · Game design",
   "title": "Overload",
   "titleGrad": null,
-  "desc": "Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.",
+  "desc": "Survive a workday in three minutes: an arcade roguelite where notification bells, emails and meetings swarm in, and every run ends with a creative prompt.",
   "imgs": [
    "/img/game/overload-1.webp"
   ],
@@ -261,20 +261,53 @@
   "kick": "Play · Game design",
   "title": "Pulse",
   "titleGrad": null,
-  "desc": "A one-tap rhythm game with five music styles, from calm piano to rock guitar. Every tap plays the next note.",
+  "desc": "A disco piano rhythm game. Notes fall onto real piano keys and every hit plays the tune. Ten levels, a new song every time.",
   "imgs": [
    "/img/game/pulse-1.webp"
   ],
   "pos": "center"
  },
  {
+  "slug": "play-racing",
+  "kick": "Play · Game design",
+  "title": "Rally Ridge",
+  "titleGrad": null,
+  "desc": "A hill racing game: four vehicles, eight levels of hills, gaps and weather, two races against rivals, and coins, fuel and repairs to grab.",
+  "imgs": [
+   "/img/game/racing-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-cricket",
+  "kick": "Play · Game design",
+  "title": "Boundary",
+  "titleGrad": null,
+  "desc": "A cricket batting game: time your shot, hit into the gaps in the field and chase the target across eight matches.",
+  "imgs": [
+   "/img/game/cricket-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-spark",
+  "kick": "Play · Game design",
+  "title": "Spark",
+  "titleGrad": null,
+  "desc": "A calm logic puzzle: turn the wire tiles so power flows from the battery to every lamp, across twelve boards.",
+  "imgs": [
+   "/img/game/spark-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
   "slug": "play-games",
   "kick": "Play · Game design",
-  "title": "The Heist Trilogy",
+  "title": "The Heist",
   "titleGrad": null,
-  "desc": "Three short games: a code to break, a safe to open, a building to leave unseen. Each plays in under ten minutes.",
+  "desc": "Two short games: a safe to open by ear, then a building to leave unseen. Each plays in under ten minutes.",
   "imgs": [
-   "/img/game/heist-1.webp"
+   "/img/game/nightshift-1.webp"
   ],
   "pos": "center"
  },

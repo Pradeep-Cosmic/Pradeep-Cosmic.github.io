@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Spark | Pradeep</title>
+<!-- icons -->
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<!-- /icons -->
+<meta name="description" content="Spark: a calm logic puzzle. Turn the wire tiles to carry power from the battery to every lamp, across twelve boards that grow step by step.">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070a12;--ink:#f1f2f5;--mute:#9aa1ad;--line:rgb(255 255 255/.14);--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;--on:#38BDF8;--lamp:#FDE047;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 20%,#111a2e,#070a12 70%);color:var(--ink);font-family:var(--sans);overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;touch-action:manipulation}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 4px max(14px,env(safe-area-inset-left,0px))}
+.back{color:var(--ink);text-decoration:none;font-size:13px;display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:7px 12px;border-radius:99px}
+.right{display:flex;gap:8px;align-items:center}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.ib svg{width:16px;height:16px}
+#snd .off{display:none}#snd.muted .on{display:none}#snd.muted .off{display:block}
+.bar{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font:500 13px var(--mono);color:var(--mute);padding:4px 14px 2px}
+.bar b{color:var(--ink);font-weight:600}
+.meter{width:min(420px,80vw);height:6px;border-radius:6px;background:rgb(255 255 255/.08);margin:6px auto 0;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38BDF8,#FDE047);transition:width .3s var(--ease)}
+.stage{flex:1;min-height:0;position:relative}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tools{display:flex;justify-content:center;gap:10px;padding:6px 14px max(14px,env(safe-area-inset-bottom,0px))}
+.tb{border:1px solid var(--line);background:rgb(255 255 255/.04);color:var(--ink);border-radius:99px;padding:10px 18px;font-weight:600;font-size:14px;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;gap:12px;padding:64px 16px 24px;text-align:center;overflow-y:auto;touch-action:pan-y;background:radial-gradient(ellipse at 50% 30%,rgb(14 22 40/.86),rgb(5 7 12/.96));transition:opacity .3s var(--ease)}
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}
+.ov.hide{opacity:0;pointer-events:none}
+.ov h1{font-size:clamp(44px,9vw,72px);margin:0;letter-spacing:.06em;text-transform:uppercase;background:linear-gradient(110deg,#38BDF8,#818CF8 45%,#FDE047);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov h2{margin:0;font-size:clamp(26px,5vw,38px)}
+.ov p{margin:0;color:var(--mute);font-size:15px;max-width:520px;line-height:1.5}
+.sec{font:600 11px var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase;margin-top:6px}
+.btn{border:0;border-radius:99px;padding:13px 26px;font-weight:600;font-size:15px;cursor:pointer;background:var(--ink);color:#0b0d12;min-width:150px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:700px;width:100%;text-align:left}
+.how div{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgb(255 255 255/.04);font-size:13px;line-height:1.45;color:var(--mute)}
+.how b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
+.how canvas{width:44px;height:44px;display:block;margin-bottom:6px}
+.lvls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:640px;width:100%}
+.lv{border:1px solid var(--line);border-radius:12px;padding:9px 4px;background:rgb(255 255 255/.04);color:var(--ink);cursor:pointer;font-size:15px;font-weight:600}
+.lv small{display:block;color:var(--lamp);font-size:11px;letter-spacing:.08em;font-weight:500}
+.lv.on{border-color:var(--on)}
+.lv:disabled{opacity:.3;cursor:not-allowed}
+.keys{font:500 12px var(--mono);color:var(--mute);line-height:1.8;max-width:620px}
+.res{font:500 15px var(--mono);color:var(--mute);line-height:1.8}.res b{color:var(--ink)}
+.stars{font-size:34px;letter-spacing:.15em;color:var(--lamp)}.stars .no{color:rgb(255 255 255/.18)}
+.tip{position:fixed;left:50%;bottom:max(80px,11vh);transform:translateX(-50%);z-index:7;background:rgb(0 0 0/.65);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:14px;max-width:min(520px,90vw);text-align:center;pointer-events:none;transition:opacity .3s;opacity:0}
+@media (max-width:640px){.how{grid-template-columns:1fr}.how div{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}.how canvas{grid-row:span 2;margin:0}.lvls{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<!-- share -->
+<link rel="canonical" href="https://pradeep-cosmic.github.io/play/spark/">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pradeep-cosmic.github.io/play/spark/">
+<meta property="og:title" content="Spark | Play in your browser">
+<meta property="og:description" content="A calm logic puzzle: turn the wire tiles so power flows from the battery to every lamp, across twelve boards.">
+<meta property="og:image" content="https://pradeep-cosmic.github.io/assets/og/play-spark.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Spark | Play in your browser: link preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Spark | Play in your browser">
+<meta name="twitter:description" content="A calm logic puzzle: turn the wire tiles so power flows from the battery to every lamp, across twelve boards.">
+<meta name="twitter:image" content="https://pradeep-cosmic.github.io/assets/og/play-spark.jpg">
+<!-- /share -->
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="/#games"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>All games</a>
+    <div class="right">
+      <button class="ib" id="snd" aria-label="Sound on or off"><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4zM23 9l-6 6M17 9l6 6"/></svg></button>
+    </div>
+  </header>
+  <div class="bar"><span>Board <b id="hL">1</b>/12</span><span>Lamps lit <b id="hLamps">0/0</b></span><span>Turns <b id="hMoves">0</b> · best path <b id="hPar">0</b></span><span>Time <b id="hTime">0:00</b></span></div>
+  <div class="meter"><i id="meter"></i></div>
+  <div class="stage"><canvas id="c"></canvas></div>
+  <div class="tools"><button class="tb" id="undoBtn">↶ Undo</button><button class="tb" id="hintBtn">💡 Hint</button><button class="tb" id="resetBtn">↻ Reset board</button></div>
+</div>
+
+<div class="ov" id="title">
+  <h1>Spark</h1>
+  <p>A calm logic puzzle. The wires are scrambled. Turn the tiles so power flows from the battery to every lamp.</p>
+  <div class="how">
+    <div><canvas id="i1" width="88" height="88"></canvas><b>The battery</b>Power starts here. It never moves.</div>
+    <div><canvas id="i2" width="88" height="88"></canvas><b>Wire tiles</b>Tap or click a tile to turn it a quarter. Right-click turns it back.</div>
+    <div><canvas id="i3" width="88" height="88"></canvas><b>Lamps</b>Light every lamp to finish the board. Lit wires glow blue.</div>
+  </div>
+  <div class="sec">Pick a board</div>
+  <div class="lvls" id="lvls"></div>
+  <div class="row"><button class="btn" id="startBtn">Start</button></div>
+  <div class="keys" id="saveNote"></div>
+</div>
+
+<div class="ov hide" id="done">
+  <h2 id="doneT">All lamps lit</h2>
+  <div class="stars" id="doneStars"></div>
+  <div class="res" id="doneR"></div>
+  <div class="row"><button class="btn" id="nextBtn">Next board</button><button class="btn alt" id="againBtn">Play again</button><button class="btn alt" id="menuBtn2">All boards</button></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="/assets/js/game-menu.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const cv = $('c'); let ctx = cv.getContext('2d');
+const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const SAVE = Object.assign({ unlocked: 1, stars: [], mute: false }, store.get('spark.v1', {}));
+const persist = () => store.set('spark.v1', SAVE);
+
+/* boards grow step by step; later ones add blocked cells and fixed tiles */
+const LEVELS = [
+  { w: 3, h: 3, tip: 'Tap a grey tile to turn it. Join the wires from the battery to the lamp.' },
+  { w: 4, h: 3 }, { w: 4, h: 4 }, { w: 5, h: 4 }, { w: 5, h: 5 }, { w: 6, h: 5, holes: 2 },
+  { w: 6, h: 6, holes: 3 }, { w: 7, h: 6, holes: 3, fixed: 3 }, { w: 7, h: 7, holes: 4, fixed: 3 },
+  { w: 8, h: 7, holes: 5, fixed: 4 }, { w: 8, h: 8, holes: 6, fixed: 4 }, { w: 9, h: 8, holes: 7, fixed: 5 }
+];
+const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // up right down left = bits 1 2 4 8
+const rot = (m, k) => { k = ((k % 4) + 4) % 4; for (let i = 0; i < k; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
+function mulberry(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+let Bd = null, state = 'title', lvlI = Math.min(SAVE.unlocked, 12) - 1, muted = !!SAVE.mute;
+function build(i){
+  const L = LEVELS[i], R = mulberry(4242 + i * 131), w = L.w, h = L.h;
+  const cells = []; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cells.push({ x, y, sol: 0, rot: 0, ang: 0, hole: false, fixed: false, kind: 'wire', on: false });
+  const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h ? cells[y * w + x] : null;
+  // holes: blocked squares the wires go around
+  for (let k = 0; k < (L.holes || 0); k++){ const c = cells[Math.floor(R() * cells.length)]; c.hole = true; }
+  // battery near the middle
+  let src; do { src = at(Math.floor(w / 2 + (R() - .5) * 2), Math.floor(h / 2 + (R() - .5) * 2)); } while (!src || src.hole);
+  src.kind = 'src';
+  // random spanning tree over the open squares (growing tree that prefers branches)
+  const seen = new Set([src]), front = [src];
+  while (front.length){
+    const c = R() < .55 ? front[front.length - 1] : front[Math.floor(R() * front.length)];
+    const opts = DIRS.map((d, k) => [at(c.x + d[0], c.y + d[1]), k]).filter(([n]) => n && !n.hole && !seen.has(n));
+    if (!opts.length){ front.splice(front.indexOf(c), 1); continue; }
+    const [n, k] = opts[Math.floor(R() * opts.length)];
+    c.sol |= 1 << k; n.sol |= 1 << ((k + 2) % 4); seen.add(n); front.push(n);
+  }
+  // squares the tree could not reach become holes too
+  for (const c of cells) if (!seen.has(c)) c.hole = true;
+  for (const c of cells){ if (c.hole || c.kind === 'src') continue; const deg = [1, 2, 4, 8].filter(b => c.sol & b).length; if (deg === 1) c.kind = 'lamp'; }
+  // scramble: each tile gets turned; some tiles are fixed in place (shown with screws)
+  const open = cells.filter(c => !c.hole && c.kind !== 'src');
+  let fixed = L.fixed || 0;
+  for (const c of open.sort(() => R() - .5)){ if (fixed > 0 && c.kind === 'wire'){ c.fixed = true; fixed--; continue; } c.rot = i < 2 ? (R() < .7 ? 1 : 3) : 1 + Math.floor(R() * 3); }
+  for (const c of cells) c.ang = c.rot * Math.PI / 2;
+  // fewest turns to solve (a straight wire looks the same after two turns)
+  let par = 0; for (const c of cells){ if (c.hole || c.fixed || c.kind === 'src') continue; let best = 4; for (let k = 0; k < 4; k++){ if (rot(c.sol, c.rot + k) === c.sol){ best = Math.min(best, k, 4 - k); } } par += best; }
+  Bd = { i, w, h, cells, at, src, moves: 0, par, t: 0, undo: [], lamps: cells.filter(c => c.kind === 'lamp').length, lit: 0, hints: 0, won: false };
+  flow(true);
+}
+const mask = c => rot(c.sol, c.rot);
+function flow(quiet){
+  for (const c of Bd.cells) c.on = false;
+  const st = [Bd.src]; Bd.src.on = true;
+  while (st.length){ const c = st.pop(), m = mask(c); for (let k = 0; k < 4; k++){ if (!(m & (1 << k))) continue; const n = Bd.at(c.x + DIRS[k][0], c.y + DIRS[k][1]); if (!n || n.hole || n.on) continue; if (mask(n) & (1 << ((k + 2) % 4))){ n.on = true; st.push(n); } } }
+  const lit = Bd.cells.filter(c => c.kind === 'lamp' && c.on).length;
+  if (!quiet && lit > Bd.lit) SFX.lamp(lit, Bd.lamps);
+  Bd.lit = lit; hud();
+  if (lit === Bd.lamps && Bd.cells.every(c => c.hole || c.on) && !Bd.won){ Bd.won = true; setTimeout(win, 650); }
+}
+function turn(c, dir){
+  if (!c || c.hole || c.kind === 'src' || state !== 'play' || Bd.won) return;
+  if (c.fixed){ SFX.nope(); tip('Tiles with screws are fixed. Turn the others around them.', 2.2); c.shake = .3; return; }
+  initAudio();
+  c.rot = (c.rot + dir + 4) % 4; Bd.moves++; Bd.undo.push([c, -dir]);
+  SFX.turn(c.x + c.y * 2, Bd.w + Bd.h);
+  flow(false);
+  if (Bd.i === 0 && Bd.moves === 1) tip('Blue means powered. Keep turning until the lamp lights up.', 3.5);
+}
+function hint(){
+  if (state !== 'play' || Bd.won) return;
+  const wrong = Bd.cells.filter(c => !c.hole && !c.fixed && c.kind !== 'src' && mask(c) !== c.sol);
+  // prefer a tile next to the powered area so the hint grows the lit path
+  const near = wrong.find(c => DIRS.some(d => { const n = Bd.at(c.x + d[0], c.y + d[1]); return n && n.on; })) || wrong[0];
+  if (!near) return;
+  initAudio();
+  let k = 0; while (rot(near.sol, near.rot + k) !== near.sol && k < 4) k++;
+  near.rot = (near.rot + k) % 4; near.hintT = 1.2; Bd.moves += k; Bd.hints++; SFX.hint(); flow(false);
+  tip('That tile is now in the right place. Hints count as turns.', 2.4);
+}
+function undo(){ if (state !== 'play' || Bd.won) return; const u = Bd.undo.pop(); if (!u) return; u[0].rot = (u[0].rot + u[1] + 4) % 4; Bd.moves++; SFX.turn(0, 8); flow(true); }
+function win(){
+  state = 'done'; SFX.win();
+  const p = Bd.par, m = Bd.moves, st = m <= p + 2 && !Bd.hints ? 3 : m <= Math.ceil(p * 1.6) + 4 ? 2 : 1;
+  SAVE.stars[Bd.i] = Math.max(SAVE.stars[Bd.i] || 0, st); SAVE.unlocked = Math.max(SAVE.unlocked, Math.min(12, Bd.i + 2)); persist(); menu.save(Math.min(12, Bd.i + 2));
+  $('doneT').textContent = Bd.i === 11 ? 'Every board lit. Brilliant!' : 'All lamps lit';
+  $('doneStars').innerHTML = [0, 1, 2].map(k => `<span class="${k < st ? '' : 'no'}">★</span>`).join('');
+  $('doneR').innerHTML = `Board <b>${Bd.i + 1}</b> · <b>${m}</b> turns (best path ${p}) · <b>${fmt(Bd.t)}</b>${Bd.hints ? ' · ' + Bd.hints + ' hints' : ''}<br>★★★ within 2 turns of the best path, no hints`;
+  $('nextBtn').style.display = Bd.i < 11 ? '' : 'none';
+  setTimeout(() => show('done'), 700);
+}
+const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function hud(){
+  $('hL').textContent = Bd.i + 1; $('hLamps').textContent = Bd.lit + '/' + Bd.lamps; $('hMoves').textContent = Bd.moves; $('hPar').textContent = Bd.par;
+  $('meter').style.width = (Bd.cells.filter(c => !c.hole && c.on).length / Bd.cells.filter(c => !c.hole).length * 100) + '%';
+}
+
+/* ---------- audio: soft synth notes on a pentatonic scale ---------- */
+const SILENT = 'data:audio/wav;base64,' + btoa('RIFF' + String.fromCharCode((36 + 800) & 255, (36 + 800) >> 8, 0, 0) + 'WAVEfmt ' + String.fromCharCode(16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0) + 'data' + String.fromCharCode(800 & 255, 800 >> 8, 0, 0) + String.fromCharCode(128).repeat(800));
+let ac = null, master, sfx, hum, humG;
+function initAudio(){
+  if (ac){ if (ac.state === 'suspended') ac.resume(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try { const a = new Audio(SILENT); a.setAttribute('playsinline', ''); a.loop = true; a.volume = .01; const p = a.play(); if (p) p.catch(() => {}); } catch (e) {}
+  ac = new A(); if (ac.state === 'suspended') ac.resume();
+  master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ac.destination);
+  const dl = ac.createDelay(); dl.delayTime.value = .28; const fb = ac.createGain(); fb.gain.value = .28; const wet = ac.createGain(); wet.gain.value = .3;
+  sfx = ac.createGain(); sfx.connect(master); sfx.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(master);
+  // a low electric hum that grows as more of the board is powered
+  hum = ac.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 55; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; humG = ac.createGain(); humG.gain.value = 0; hum.connect(lp); lp.connect(humG); humG.connect(master); hum.start();
+}
+function setMuted(m){ muted = m; SAVE.mute = m; persist(); $('snd').classList.toggle('muted', m); if (master) master.gain.setTargetAtTime(m ? 0 : .8, ac.currentTime, .03); }
+function tone(f, t0, dur, type, vol){ if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(sfx); o.start(t0); o.stop(t0 + dur + .05); }
+const mt = m => 440 * Math.pow(2, (m - 69) / 12), PENTA = [0, 2, 4, 7, 9];
+const SFX = {
+  turn(i, n){ if (!ac) return; const t = ac.currentTime, k = Math.abs(i) % 10, m = 60 + PENTA[k % 5] + 12 * Math.floor(k / 5); tone(mt(m), t, .22, 'triangle', .14); tone(2400, t, .02, 'square', .03); },
+  lamp(lit, all){ if (!ac) return; const t = ac.currentTime, m = 72 + PENTA[lit % 5] + 12 * Math.floor(lit / 5 % 2); tone(mt(m), t, .5, 'sine', .2); tone(mt(m + 7), t + .06, .5, 'sine', .1); },
+  hint(){ if (!ac) return; const t = ac.currentTime; [76, 79, 84].forEach((m, i) => tone(mt(m), t + i * .06, .3, 'sine', .12)); },
+  nope(){ if (!ac) return; tone(140, ac.currentTime, .15, 'square', .06); },
+  win(){ if (!ac) return; const t = ac.currentTime; [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => { tone(mt(m), t + i * .08, .7, 'sine', .16); tone(mt(m + 12), t + i * .08, .4, 'triangle', .05); }); },
+  click(){ if (!ac) return; tone(900, ac.currentTime, .05, 'square', .04); }
+};
+
+/* ---------- drawing ---------- */
+let W, H, DPR, cs, ox, oy;
+function resize(){ const r = cv.getBoundingClientRect(); DPR = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); layout(); }
+function layout(){ if (!Bd) return; cs = Math.floor(Math.min((W - 24) / Bd.w, (H - 24) / Bd.h, 96)); ox = (W - cs * Bd.w) / 2; oy = (H - cs * Bd.h) / 2; }
+addEventListener('resize', resize);
+function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function tile(c, x, y, s, t){
+  // tile base
+  ctx.save(); ctx.translate(x + s / 2 + (c.shake ? Math.sin(t * 60) * 3 * c.shake : 0), y + s / 2);
+  ctx.fillStyle = c.on ? 'rgba(56,189,248,.08)' : 'rgba(255,255,255,.035)'; rr(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4, s * .14); ctx.fill();
+  if (c.hintT > 0){ ctx.strokeStyle = `rgba(253,224,71,${c.hintT})`; ctx.lineWidth = 2; rr(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4, s * .14); ctx.stroke(); }
+  ctx.rotate(c.ang);
+  const m = c.sol, col = c.on ? '#38BDF8' : '#4B5563', w = s * .16;
+  if (c.on){ ctx.shadowColor = '#38BDF8'; ctx.shadowBlur = s * .25; }
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+  for (let k = 0; k < 4; k++) if (m & (1 << k)){ ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(DIRS[k][0] * s / 2, DIRS[k][1] * s / 2); ctx.stroke(); }
+  ctx.shadowBlur = 0;
+  // the moving spark along powered wires
+  if (c.on && c.kind !== 'src'){ ctx.fillStyle = '#E0F2FE'; for (let k = 0; k < 4; k++) if (m & (1 << k)){ const p = (t * 1.6 + c.x * .3 + c.y * .2) % 1; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(DIRS[k][0] * s / 2 * p, DIRS[k][1] * s / 2 * p, w * .3, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; }
+  ctx.rotate(-c.ang);
+  if (c.kind === 'src'){ // battery
+    ctx.fillStyle = '#0EA5E9'; rr(-s * .28, -s * .2, s * .56, s * .4, s * .07); ctx.fill(); ctx.fillStyle = '#E0F2FE'; ctx.fillRect(s * .28, -s * .08, s * .06, s * .16);
+    ctx.fillStyle = '#FDE047'; ctx.beginPath(); ctx.moveTo(s * .04, -s * .15); ctx.lineTo(-s * .1, s * .03); ctx.lineTo(0, s * .03); ctx.lineTo(-s * .04, s * .15); ctx.lineTo(s * .1, -s * .03); ctx.lineTo(0, -s * .03); ctx.closePath(); ctx.fill();
+  } else if (c.kind === 'lamp'){ // bulb
+    if (c.on){ const g = ctx.createRadialGradient(0, 0, 2, 0, 0, s * .55); g.addColorStop(0, 'rgba(253,224,71,.55)'); g.addColorStop(1, 'rgba(253,224,71,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, s * .55, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = c.on ? '#FDE047' : '#374151'; ctx.strokeStyle = c.on ? '#FEF9C3' : '#6B7280'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -s * .03, s * .2, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#9CA3AF'; ctx.fillRect(-s * .08, s * .15, s * .16, s * .09);
+  } else { ctx.fillStyle = c.on ? '#7DD3FC' : '#6B7280'; ctx.beginPath(); ctx.arc(0, 0, w * .62, 0, TAU); ctx.fill(); }
+  if (c.fixed){ for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]){ ctx.fillStyle = '#D1D5DB'; ctx.beginPath(); ctx.arc(a * s * .33, b * s * .33, s * .06, 0, TAU); ctx.fill(); ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a * s * .33 - s * .04, b * s * .33 - s * .04); ctx.lineTo(a * s * .33 + s * .04, b * s * .33 + s * .04); ctx.stroke(); } }
+  ctx.restore();
+}
+let last = performance.now(), T = 0;
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  if (tipT > 0){ tipT -= dt; if (tipT <= 0) $('tip').style.opacity = 0; }
+  ctx.clearRect(0, 0, W, H);
+  if (!Bd) return;
+  if (state === 'play'){ Bd.t += dt; $('hTime').textContent = fmt(Bd.t); }
+  for (const c of Bd.cells){
+    const target = c.rot * Math.PI / 2; let d = target - c.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); c.ang += d * Math.min(1, dt * 18);
+    if (c.shake) c.shake = Math.max(0, c.shake - dt); if (c.hintT) c.hintT = Math.max(0, c.hintT - dt);
+  }
+  // board frame
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; rr(ox - 6, oy - 6, cs * Bd.w + 12, cs * Bd.h + 12, 14); ctx.stroke();
+  for (const c of Bd.cells){ if (c.hole){ ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(ox + c.x * cs + 6, oy + c.y * cs + 6, cs - 12, cs - 12, 8); ctx.fill(); continue; } tile(c, ox + c.x * cs, oy + c.y * cs, cs, T); }
+  if (ac && humG){ const f = Bd.cells.filter(c => c.on).length / Bd.cells.length; humG.gain.setTargetAtTime(state === 'play' ? .012 + f * .03 : 0, ac.currentTime, .3); }
+}
+function cellAt(e){ const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - ox) / cs), y = Math.floor((e.clientY - r.top - oy) / cs); return Bd && Bd.at(x, y); }
+cv.addEventListener('pointerdown', e => { if (!Bd) return; e.preventDefault(); turn(cellAt(e), e.button === 2 || e.shiftKey ? -1 : 1); });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------- messages, menus ---------- */
+let tipT = 0;
+function tip(t, d){ const el = $('tip'); el.textContent = t; el.style.opacity = 1; tipT = d || 3; }
+const OVS = ['title', 'done'];
+function show(id){ OVS.forEach(o => $(o).classList.toggle('hide', o !== id)); }
+function hideAll(){ OVS.forEach(o => $(o).classList.add('hide')); }
+function start(i){ initAudio(); lvlI = i; build(i); resize(); hideAll(); state = 'play'; tip(LEVELS[i].tip || (LEVELS[i].fixed ? 'Board ' + (i + 1) + ': tiles with screws cannot turn.' : LEVELS[i].holes ? 'Board ' + (i + 1) + ': dark squares are empty. Wires go around them.' : 'Board ' + (i + 1) + ': light all ' + Bd.lamps + ' lamps.'), 3.2); }
+const playing = () => state === 'play';
+function pause(){ if (state === 'play') state = 'pause'; }
+function resume(){ if (state === 'pause'){ state = 'play'; last = performance.now(); } }
+function toMenu(){ state = 'title'; buildMenu(); show('title'); }
+function buildMenu(){
+  const lv = $('lvls'); lv.innerHTML = '';
+  LEVELS.forEach((L, k) => {
+    const b = document.createElement('button'); b.className = 'lv' + (k === lvlI ? ' on' : ''); b.disabled = k + 1 > SAVE.unlocked;
+    const s = SAVE.stars[k] || 0; b.innerHTML = `${k + 1}<small>${b.disabled ? '·' : '★'.repeat(s) + '☆'.repeat(3 - s)}</small>`;
+    b.title = L.w + ' × ' + L.h; b.onclick = () => { lvlI = k; SFX.click(); buildMenu(); }; lv.append(b);
+  });
+  $('startBtn').textContent = 'Play board ' + (lvlI + 1);
+  $('saveNote').textContent = SAVE.unlocked > 1 ? 'Saved on this device: ' + SAVE.unlocked + ' of 12 boards open.' : '';
+}
+function icons(){
+  const draw = (id, c) => { const k = $(id).getContext('2d'), keep = ctx; ctx = k; k.scale(2, 2); tile(c, 0, 0, 44, 0); ctx = keep; };
+  draw('i1', { kind: 'src', sol: 2, ang: 0, on: true, x: 0, y: 0 });
+  draw('i2', { kind: 'wire', sol: 1 | 2 | 8, ang: 0, on: false, x: 0, y: 0 });
+  draw('i3', { kind: 'lamp', sol: 8, ang: 0, on: true, x: 0, y: 0 });
+}
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (k === 'm') setMuted(!muted); else if (k === 'z' || (k === 'z' && (e.ctrlKey || e.metaKey))) undo(); else if (k === 'h') hint(); else if (k === 'enter' && state === 'title') start(lvlI); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+$('startBtn').onclick = () => start(lvlI);
+$('againBtn').onclick = () => start(Bd.i);
+$('nextBtn').onclick = () => start(Math.min(11, Bd.i + 1));
+$('menuBtn2').onclick = toMenu;
+$('undoBtn').onclick = undo; $('hintBtn').onclick = hint; $('resetBtn').onclick = () => { if (Bd) start(Bd.i); };
+$('snd').onclick = () => { initAudio(); setMuted(!muted); };
+$('snd').classList.toggle('muted', muted);
+const menu = GameMenu.create({
+  id: 'spark', title: 'Spark', accent: '#0EA5E9',
+  mount: document.querySelector('header .right'),
+  startSlot: $('title'), slotBefore: $('saveNote'),
+  instructions: '<p>Turn the wire tiles so power flows from the <b>battery</b> to every <b>lamp</b>.</p><ul><li>Tap or click a tile to turn it a quarter. Right-click (or Shift-click) turns it back.</li><li>Blue wires are powered. Light every lamp and power every tile to finish.</li><li>Dark squares are empty. Tiles with four screws are fixed and cannot turn.</li><li><b>Undo</b> (Z) takes back a turn. <b>Hint</b> (H) puts one tile right, and counts as turns.</li><li>Three stars: finish within 2 turns of the best path, without hints.</li></ul>',
+  isPlaying: playing, pause, resume,
+  restart(){ start(Bd ? Bd.i : lvlI); },
+  start(level){ if (level === 1 && menu.load() === 1 && SAVE.unlocked > 1){ SAVE.unlocked = 1; persist(); } start(clamp(level, 1, 12) - 1); },
+  levelName: n => 'Board ' + n
+});
+if (menu.load() > SAVE.unlocked){ SAVE.unlocked = menu.load(); lvlI = SAVE.unlocked - 1; persist(); }
+buildMenu(); icons(); build(lvlI); resize();
+requestAnimationFrame(frame);
+window.__sp = { get Bd(){ return Bd; }, flow: () => flow(true), get state(){ return state; }, start, solve(){ for (const c of Bd.cells){ if (c.hole || c.fixed || c.kind === 'src') continue; let k = 0; while (rot(c.sol, c.rot) !== c.sol && k++ < 4) c.rot = (c.rot + 1) % 4; } flow(false); }, SAVE };
+})();
+</script>
+<script src="/assets/js/stats.js?v=e2b7ce72" defer></script>
+</body>
+</html>
