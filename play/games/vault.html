@@ -118,6 +118,7 @@ canvas:active{cursor:grabbing}
   </div>
 </main>
 
+<script src="/assets/js/game-menu.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -245,6 +246,7 @@ function setTumbler(){
 function flash(c){G.flash=1;G.flashCol=c}
 
 function levelDone(){
+  menu.save(G.level+1);
   const bonus=Math.round(G.time*10);
   G.score+=bonus;
   G.mode='between';
@@ -256,7 +258,7 @@ function fail(){
   G.mode='over';
   if(G.score>best){best=G.score;try{localStorage.setItem(KEY,best)}catch(e){}}
   updHud();
-  overlay('Alarm','Security is on the way. You reached vault '+G.level+' with '+G.score+' points.','Try again',()=>{G.level=1;G.score=0;startLevel()});
+  overlay('Alarm','Security is on the way. You reached vault '+G.level+' with '+G.score+' points.','Try again',()=>{G.score=0;startLevel()});
   if(G.type==='pad')$('#ovP').textContent+=' The code was '+G.code.join('')+'.';
 }
 function overlay(t,p,b,fn){$('#ovT').textContent=t;$('#ovP').textContent=p;$('#ovB').textContent=b;$('#ovB').onclick=fn;$('#ov').hidden=false}
@@ -431,10 +433,24 @@ const hold=(el,d)=>{let iv;const go=()=>nudge(d);
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearInterval(iv)));};
 hold($('#bL'),-1);hold($('#bR'),1);
 
+// shared game menu: pause, restart, how to play, exit, saved level
+const menu=GameMenu.create({
+  id:'vault',title:'Vault',accent:'#3a86ff',look:'light',exit:'/play/games/',
+  startSlot:$('#ov'),slotBefore:$('#ovB').nextSibling,
+  instructions:'<ul><li><b>Dial vaults:</b> drag the dial or use ‹ › (arrow keys) in the direction shown. The resistance bar fills as you near the secret number. At ON THE NUMBER, press Set (Space).</li>'+
+    '<li><b>Keypad vaults:</b> type a code and press Enter. Each digit shows ▲ higher, ▼ lower or ✓ correct.</li>'+
+    '<li>Beat the clock. A wrong Set costs 6 seconds.</li>'+
+    '<li>From level 8 the dial shows no words: go by feel and sound.</li></ul><p>Your level is saved, so next time you carry on from it.</p>',
+  isPlaying:()=>G.mode==='play',
+  pause(){G.mode='paused';drag=null},
+  resume(){G.mode='play';last=performance.now()},
+  restart(){startLevel()},
+  start:L=>{G.level=L;G.score=0;startLevel()}
+});
 // start screen
 updHud();
-overlay('Vault','Crack a run of vaults, step by step. Dial vaults: turn toward each secret number and watch the resistance bar fill as you get close, then press Set. Digital keypads: guess the code, and arrows tell you to go higher or lower. Level 1 is one tumbler.','Begin',()=>{G.level=1;G.score=0;startLevel()});
-window.__vault={G,startLevel};
+overlay('Vault','Crack a run of vaults, step by step. Dial vaults: turn toward each secret number and watch the resistance bar fill as you get close, then press Set. Digital keypads: guess the code, and arrows tell you to go higher or lower. Level 1 is one tumbler.','Begin',()=>{G.level=menu.load();G.score=0;startLevel()});
+window.__vault={G,startLevel,menu};
 requestAnimationFrame(frame);
 })();
 </script>

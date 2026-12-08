@@ -97,7 +97,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     <div class="brand">Starlance</div>
     <div class="right">
       <div class="hud"><span>Lv <b id="lv">1</b></span><span>Score <b id="score">0</b></span><span class="bst">Best <b id="best">0</b></span></div>
-      <button class="ib" id="pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      <button class="ib" id="pause" style="display:none" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
       <button class="ib" id="snd" aria-label="Sound on or off" title="Sound (M)">
         <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
         <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg>
@@ -161,6 +161,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     </div>
   </div>
 </div>
+<script src="/assets/js/game-menu.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1025,18 +1026,36 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     show(null); state = 'play'; paused = false;
     musicStart();
   }
+  // pausing goes through the shared game menu (pause, restart, how to play, exit)
   function setPause(p){
     if (state !== 'play' && state !== 'paused') return;
-    if (p){ state = 'paused'; $('pauseTip').textContent = 'Level ' + (L + 1) + ' · ' + lvl.name + '. ' + lvl.tip; show('pauseO'); musicStop(); }
-    else { state = 'play'; show(null); musicStart(); last = performance.now(); }
+    if (p) menu.open(); else menu.close();
   }
+  const menu = GameMenu.create({
+    id: 'starlance', title: 'Starlance', accent: '#7C3AED',
+    mount: document.querySelector('header .right'),
+    startSlot: $('start'), slotBefore: $('go').nextSibling,
+    levelName: n => 'Level ' + n + (LEVELS[n - 1] ? ' · ' + LEVELS[n - 1].name : ''),
+    instructions: '<ul>' +
+      '<li><b>Move:</b> ← → or A D. On a phone, drag left or right anywhere.</li>' +
+      '<li><b>Fire:</b> hold the right mouse button or Space.</li>' +
+      '<li><b>Stars</b> come when you need them: green heals the HULL, amber refills AMMO, blue refills FUEL, purple gives triple shot for 10s.</li>' +
+      '<li><b>Shoot</b> meteors, comets (a red ! warns you first) and aliens. Aliens are worth the most.</li>' +
+      '<li>Beat the big boss at the end of each level to fly on. 8 levels, from the Moon to a black hole.</li></ul>' +
+      '<p>Your level is saved, so next time you carry on from it.</p>',
+    isPlaying: () => state === 'play',
+    pause(){ state = 'paused'; musicStop(); for (const k in keys) keys[k] = false; rmb = false; },
+    resume(){ state = 'play'; show(null); musicStart(); last = performance.now(); },
+    restart(){ launch(L + 1, true); },
+    start: n => launch(n)
+  });
   function nextLevel(){
     const keep = { hull: Math.min(MAX.hull, P.hull + 50), ammo: Math.max(120, P.ammo), fuel: MAX.fuel };
-    levelStartScore = score; launch(L + 2, true);
+    levelStartScore = score; launch(L + 2, true); menu.save(L + 1);
     Object.assign(P, keep);
     SFX.levelUp();
   }
-  $('go').addEventListener('click', e => { e.stopPropagation(); launch(1); });
+  $('go').addEventListener('click', e => { e.stopPropagation(); launch(menu.load()); });
   $('next').addEventListener('click', e => { e.stopPropagation(); launch(1); });
   $('retry').addEventListener('click', e => { e.stopPropagation(); launch(L + 1, true); });
   $('menu').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
@@ -1054,7 +1073,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (e.code === 'KeyM'){ initAudio(); setMuted(!muted); }
     if (e.code === 'KeyP' || e.code === 'Escape') setPause(state === 'play');
     if (e.code === 'Enter' || (e.code === 'Space' && state !== 'play')){
-      if (state === 'start') launch(1);
+      if (state === 'start') launch(menu.load());
       else if (state === 'clear') $('next').click();
       else if (state === 'over') $('retry').click();
       else if (state === 'paused') setPause(false);
