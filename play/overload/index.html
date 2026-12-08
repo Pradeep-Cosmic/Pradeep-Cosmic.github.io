@@ -127,6 +127,7 @@ p{margin:0;color:var(--ink);max-width:60ch;font-size:clamp(12px,1.5vw,15px)}
   </div>
 </div></div>
 
+<script src="/assets/js/game-menu.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -764,7 +765,21 @@ addEventListener('keydown',e=>{
   if(G.scr==='play'){if(k==='shift')dash()}
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;M.down=false;if(G.scr==='play')togglePause()});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;M.down=false;if(G.scr==='play')menu.open()});
+// shared game menu: pause, restart, how to play, exit. Each shift is one three-minute run, so there is no level to save
+const menu=GameMenu.create({
+  id:'overload',title:'Overload',accent:'#3a86ff',look:'light',saves:false,note:'One shift is one three-minute run, from 09:00 to 17:00.',
+  instructions:'<ul><li><b>Move:</b> WASD, or drag anywhere on a phone (turn it sideways).</li>'+
+    '<li><b>Fire:</b> aim with the mouse and hold left click. On a phone you fire at the nearest thing by yourself.</li>'+
+    '<li><b>Shoot</b> pings, spam, email chains, chats and deadlines. <b>Grab</b> coffee to heal, gold keys to fill your LEVEL bar, idea bulbs for points. <b>Avoid</b> red dots and deadline blasts.</li>'+
+    '<li>Each level up lets you pick one upgrade (1 2 3). Space is deep work, Shift dashes, right click is a mute blast.</li>'+
+    '<li>Survive to 17:00 and beat the Quarterly Review.</li></ul>',
+  isPlaying:()=>G.scr==='play',
+  pause(){if(G.scr==='play'){G.scr='pause';M.down=false;for(const k in keys)keys[k]=false;T.on=false}},
+  resume(){if(G.scr==='pause'){hide('pause');G.scr='play';last=performance.now()}},
+  restart(){hide('pause');newRun()},
+  start(){hide('pause');audio();newRun()}
+});
 function togglePause(){
   if(G.scr==='play'){G.scr='pause';show('pause');M.down=false}
   else if(G.scr==='pause'){G.scr='play';hide('pause');last=performance.now()}
