@@ -133,7 +133,6 @@ a.mode{text-decoration:none}
     </div>
   </div>
 </div>
-<script src="/assets/js/game-menu.js"></script>
 <script>
 (function(){
   const $ = id => document.getElementById(id);
@@ -295,25 +294,6 @@ a.mode{text-decoration:none}
     scoreEl.textContent = '0';
   }
   reset();
-
-  /* ---------- shared game menu: pause, restart, how to play, exit, saved level ---------- */
-  const menu = GameMenu.create({
-    id: 'pulse', title: 'Pulse', accent: '#EC4899',
-    mount: document.querySelector('header .right'),
-    startSlot: startEl, slotBefore: document.querySelector('#start .hint'),
-    instructions: '<p>Rings shrink in towards the circle in time with the music.</p><ul>' +
-      '<li><b>Tap, click or Space</b> the moment a ring meets the circle. Each good tap plays the next note.</li>' +
-      "<li><b>Red dashed rings:</b> don't tap. Let them pass.</li>" +
-      '<li><b>Gold rings:</b> tap for +1 life.</li>' +
-      '<li>Misses cost a life. You have 3.</li>' +
-      '<li>Every 16 good taps is a new level, a little faster.</li></ul>' +
-      '<p>Your level is saved, so next time you carry on from it.</p>',
-    isPlaying: () => state === 'playing',
-    pause(){ state = 'paused'; if (ac) ac.suspend(); },
-    resume(){ state = 'playing'; frame.last = 0; if (ac) ac.resume(); nextStepTime = Math.max(nextStepTime, audioNow() + 0.05); },
-    restart(){ startGame(mode, level); },
-    start: L => startGame(mode, L)
-  });
   const stepDur = () => 30 / bpm; // eighth note
 
   function toast(text, color){
@@ -382,14 +362,10 @@ a.mode{text-decoration:none}
     if (beats.length > 8) beats.splice(0, beats.length - 8);
   }
 
-  // L: the level to start at (saved progress carries on from there)
-  function startGame(m, L){
+  function startGame(m){
     initAudio();
-    if (ac && ac.state === 'suspended') ac.resume();
     loadBest();
     reset(); state = 'playing';
-    L = Math.max(1, L || menu.load());
-    if (L > 1){ level = L; bpm = Math.min(ST.cap, ST.bpm + (L - 1) * ST.step); }
     startEl.classList.add('hide'); overEl.classList.add('hide');
     nextStepTime = audioNow() + 0.15;
     banner(ST.ic + ' ' + ST.name.toUpperCase() + ' · ' + ST.inst.toUpperCase() + ' · ' + bpm + ' BPM', ST.col);
@@ -420,7 +396,7 @@ a.mode{text-decoration:none}
 
   function levelCheck(){
     if (hits > 0 && hits % 16 === 0){
-      level++; bpm = Math.min(ST.cap, bpm + ST.step); menu.save(level);
+      level++; bpm = Math.min(ST.cap, bpm + ST.step);
       sfx.level(); banner('LEVEL ' + level + ' · ' + bpm + ' BPM', '#06B6D4');
       if (level === 2) setTimeout(() => toast("RED RINGS: DON'T TAP", '#EF4444'), 900);
       if (level === 3) setTimeout(() => toast('GOLD RINGS: +1 LIFE', '#FACC15'), 900);
@@ -649,7 +625,7 @@ a.mode{text-decoration:none}
   $('go2').addEventListener('click', () => startGame());
   document.addEventListener('visibilitychange', () => {
     if (!ac) return;
-    if (document.hidden) ac.suspend(); else if (state === 'playing') ac.resume();
+    if (document.hidden) ac.suspend(); else if (state !== 'start') ac.resume();
   });
 
   const T = window.__pulse = { auto: false, get state(){ return state; }, get level(){ return level; }, get bpm(){ return bpm; }, get style(){ return ST.id; }, get score(){ return score; }, set hits(v){ hits = v; } };
