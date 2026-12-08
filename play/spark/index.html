@@ -98,7 +98,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
   <p>A calm logic puzzle. The wires are scrambled. Turn the tiles so power flows from the battery to every lamp.</p>
   <div class="how">
     <div><canvas id="i1" width="88" height="88"></canvas><b>The battery</b>Power starts here. It never moves.</div>
-    <div><canvas id="i2" width="88" height="88"></canvas><b>Wire tiles</b>Tap or click a tile to turn it a quarter. Right-click turns it back.</div>
+    <div><canvas id="i2" width="88" height="88"></canvas><b>Wire tiles</b>Tap a tile to turn it a quarter. When its wire lines up with a blue wire, it lights up too. A green dot means joined, a red dot means a loose end.</div>
     <div><canvas id="i3" width="88" height="88"></canvas><b>Lamps</b>Light every lamp to finish the board. Lit wires glow blue.</div>
   </div>
   <div class="sec">Pick a board</div>
@@ -162,11 +162,12 @@ function build(i){
   // scramble: each tile gets turned; some tiles are fixed in place (shown with screws)
   const open = cells.filter(c => !c.hole && c.kind !== 'src');
   let fixed = L.fixed || 0;
-  for (const c of open.sort(() => R() - .5)){ if (fixed > 0 && c.kind === 'wire'){ c.fixed = true; fixed--; continue; } c.rot = i < 2 ? (R() < .7 ? 1 : 3) : 1 + Math.floor(R() * 3); }
+  for (const c of open.sort(() => R() - .5)){ if (fixed > 0 && c.kind === 'wire'){ c.fixed = true; fixed--; continue; } c.rot = i < 2 ? (R() < .55 ? (R() < .7 ? 1 : 3) : 0) : 1 + Math.floor(R() * 3); }
+  if (open.every(c => c.rot === 0)) open[0].rot = 1;
   for (const c of cells) c.ang = c.rot * Math.PI / 2;
   // fewest turns to solve (a straight wire looks the same after two turns)
   let par = 0; for (const c of cells){ if (c.hole || c.fixed || c.kind === 'src') continue; let best = 4; for (let k = 0; k < 4; k++){ if (rot(c.sol, c.rot + k) === c.sol){ best = Math.min(best, k, 4 - k); } } par += best; }
-  Bd = { i, w, h, cells, at, src, moves: 0, par, t: 0, undo: [], lamps: cells.filter(c => c.kind === 'lamp').length, lit: 0, hints: 0, won: false };
+  Bd = { i, w, h, cells, at, src, moves: 0, idle: 0, par, t: 0, undo: [], lamps: cells.filter(c => c.kind === 'lamp').length, lit: 0, hints: 0, won: false };
   flow(true);
 }
 const mask = c => rot(c.sol, c.rot);
@@ -174,6 +175,7 @@ function flow(quiet){
   for (const c of Bd.cells) c.on = false;
   const st = [Bd.src]; Bd.src.on = true;
   while (st.length){ const c = st.pop(), m = mask(c); for (let k = 0; k < 4; k++){ if (!(m & (1 << k))) continue; const n = Bd.at(c.x + DIRS[k][0], c.y + DIRS[k][1]); if (!n || n.hole || n.on) continue; if (mask(n) & (1 << ((k + 2) % 4))){ n.on = true; st.push(n); } } }
+  for (const c of Bd.cells){ if (c.hole) continue; const m = mask(c); c.ends = [0, 0, 0, 0]; for (let k = 0; k < 4; k++){ if (!(m & (1 << k))) continue; const n = Bd.at(c.x + DIRS[k][0], c.y + DIRS[k][1]); c.ends[k] = n && !n.hole && (mask(n) & (1 << ((k + 2) % 4))) ? 2 : 1; } }
   const lit = Bd.cells.filter(c => c.kind === 'lamp' && c.on).length;
   if (!quiet && lit > Bd.lit) SFX.lamp(lit, Bd.lamps);
   Bd.lit = lit; hud();
@@ -183,7 +185,7 @@ function turn(c, dir){
   if (!c || c.hole || c.kind === 'src' || state !== 'play' || Bd.won) return;
   if (c.fixed){ SFX.nope(); tip('Tiles with screws are fixed. Turn the others around them.', 2.2); c.shake = .3; return; }
   initAudio();
-  c.rot = (c.rot + dir + 4) % 4; Bd.moves++; Bd.undo.push([c, -dir]);
+  c.rot = (c.rot + dir + 4) % 4; Bd.moves++; Bd.undo.push([c, -dir]); c.tapT = .35; Bd.idle = 0; Bd.pointer = null;
   SFX.turn(c.x + c.y * 2, Bd.w + Bd.h);
   flow(false);
   if (Bd.i === 0 && Bd.moves === 1) tip('Blue means powered. Keep turning until the lamp lights up.', 3.5);
@@ -271,6 +273,11 @@ function tile(c, x, y, s, t){
     ctx.fillStyle = c.on ? '#FDE047' : '#374151'; ctx.strokeStyle = c.on ? '#FEF9C3' : '#6B7280'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -s * .03, s * .2, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#9CA3AF'; ctx.fillRect(-s * .08, s * .15, s * .16, s * .09);
   } else { ctx.fillStyle = c.on ? '#7DD3FC' : '#6B7280'; ctx.beginPath(); ctx.arc(0, 0, w * .62, 0, TAU); ctx.fill(); }
+  // wire ends: green where it joins the next tile, a red cap where it goes nowhere
+  if (c.ends){ for (let k = 0; k < 4; k++){ const e = c.ends[k]; if (!e) continue; const ex = DIRS[k][0] * (s / 2 - s * .06), ey = DIRS[k][1] * (s / 2 - s * .06);
+    if (e === 2){ ctx.fillStyle = '#86EFAC'; ctx.beginPath(); ctx.arc(ex, ey, s * .055, 0, TAU); ctx.fill(); }
+    else if (e === 1 && c.on){ ctx.fillStyle = `rgba(239,68,68,${.75 + .25 * Math.sin(t * 6)})`; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ex, ey, s * .085, 0, TAU); ctx.fill(); ctx.stroke(); } } }
+  if (c.tapT > 0){ ctx.strokeStyle = `rgba(125,211,252,${c.tapT * 2})`; ctx.lineWidth = 3; rr(-s / 2 + 2, -s / 2 + 2, s - 4, s - 4, s * .14); ctx.stroke(); }
   if (c.fixed){ for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]){ ctx.fillStyle = '#D1D5DB'; ctx.beginPath(); ctx.arc(a * s * .33, b * s * .33, s * .06, 0, TAU); ctx.fill(); ctx.strokeStyle = '#374151'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(a * s * .33 - s * .04, b * s * .33 - s * .04); ctx.lineTo(a * s * .33 + s * .04, b * s * .33 + s * .04); ctx.stroke(); } }
   ctx.restore();
 }
@@ -284,11 +291,14 @@ function frame(now){
   if (state === 'play'){ Bd.t += dt; $('hTime').textContent = fmt(Bd.t); }
   for (const c of Bd.cells){
     const target = c.rot * Math.PI / 2; let d = target - c.ang; d = Math.atan2(Math.sin(d), Math.cos(d)); c.ang += d * Math.min(1, dt * 18);
-    if (c.shake) c.shake = Math.max(0, c.shake - dt); if (c.hintT) c.hintT = Math.max(0, c.hintT - dt);
+    if (c.shake) c.shake = Math.max(0, c.shake - dt); if (c.hintT) c.hintT = Math.max(0, c.hintT - dt); if (c.tapT) c.tapT = Math.max(0, c.tapT - dt);
   }
   // board frame
   ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; rr(ox - 6, oy - 6, cs * Bd.w + 12, cs * Bd.h + 12, 14); ctx.stroke();
   for (const c of Bd.cells){ if (c.hole){ ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(ox + c.x * cs + 6, oy + c.y * cs + 6, cs - 12, cs - 12, 8); ctx.fill(); continue; } tile(c, ox + c.x * cs, oy + c.y * cs, cs, T); }
+  // early boards: if nothing happens for a few seconds, point at a tile that grows the lit path
+  if (state === 'play' && Bd.i < 3 && !Bd.won){ Bd.idle += dt; if (Bd.idle > 4 && !Bd.pointer){ const cand = Bd.cells.filter(c => !c.hole && !c.fixed && c.kind !== 'src' && mask(c) !== c.sol && DIRS.some(d => { const n = Bd.at(c.x + d[0], c.y + d[1]); return n && n.on; })); const c = cand.find(c => !c.on) || cand[0]; if (c){ Bd.pointer = c; tip('Tap the tile in the yellow ring to turn it. Stop when its wire joins the blue wire.', 4); } } }
+  if (Bd.pointer){ const c = Bd.pointer, px = ox + (c.x + .5) * cs, py = oy + (c.y + .5) * cs, r = cs * (.5 + .08 * Math.sin(T * 6)); ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.stroke(); ctx.fillStyle = '#FDE047'; ctx.font = '600 13px Geist,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('tap', px, py - r - 6); }
   if (ac && humG){ const f = Bd.cells.filter(c => c.on).length / Bd.cells.length; humG.gain.setTargetAtTime(state === 'play' ? .012 + f * .03 : 0, ac.currentTime, .3); }
 }
 function cellAt(e){ const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left - ox) / cs), y = Math.floor((e.clientY - r.top - oy) / cs); return Bd && Bd.at(x, y); }

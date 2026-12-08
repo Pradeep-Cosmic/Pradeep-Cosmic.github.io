@@ -283,7 +283,7 @@
   "kick": "Play · Game design",
   "title": "Boundary",
   "titleGrad": null,
-  "desc": "A cricket batting game: time your shot, hit into the gaps in the field and chase the target across eight matches.",
+  "desc": "A cricket batting game, eleven players a side: bat right or left-handed, time your shot, hit into the gaps and chase the target across eight matches.",
   "imgs": [
    "/img/game/cricket-1.webp"
   ],
