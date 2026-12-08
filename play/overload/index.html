@@ -71,7 +71,7 @@ p{margin:0;color:var(--ink);max-width:60ch;font-size:clamp(12px,1.5vw,15px)}
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pradeep-cosmic.github.io/play/overload/">
 <meta property="og:title" content="Overload | Play in your browser">
-<meta property="og:description" content="Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.">
+<meta property="og:description" content="Survive a workday in three minutes: an arcade roguelite where notification bells, emails and meetings swarm in, and every run ends with a creative prompt.">
 <meta property="og:image" content="https://pradeep-cosmic.github.io/assets/og/play-overload.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -79,7 +79,7 @@ p{margin:0;color:var(--ink);max-width:60ch;font-size:clamp(12px,1.5vw,15px)}
 <meta property="og:image:alt" content="Overload | Play in your browser: link preview card">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Overload | Play in your browser">
-<meta name="twitter:description" content="Survive a workday in three minutes: an arcade roguelite where pings, emails and meetings swarm in, and every run ends with a creative prompt.">
+<meta name="twitter:description" content="Survive a workday in three minutes: an arcade roguelite where notification bells, emails and meetings swarm in, and every run ends with a creative prompt.">
 <meta name="twitter:image" content="https://pradeep-cosmic.github.io/assets/og/play-overload.jpg">
 <!-- /share -->
 </head>
@@ -231,10 +231,10 @@ const PILLARS=[{x:400,y:230,r:38},{x:880,y:230,r:38},{x:400,y:490,r:38},{x:880,y
 const ELITE_OUT='#ff9f1c';
 // what every thing on screen is, shown the first time it appears in a run
 const KIND={shoot:['SHOOT','#e63946'],grab:['GRAB','#1f9d55'],avoid:['AVOID','#f77f00'],mini:['SMALL BOSS','#7b2cbf'],big:['BIG BOSS','#3c096c']};
-const TIPS={ping:['shoot','Ping: chases you'],spam:['shoot','Spam: comes in fives'],chain:['shoot','Email chain: splits in two'],
+const TIPS={ping:['shoot','Notification bell: chases you'],spam:['shoot','Spam: comes in fives'],chain:['shoot','Email chain: splits in two'],
  deadline:['shoot','Deadline: blows up at 0, shoot it or run'],chat:['shoot','Chat: fires red dots'],
  meeting:['mini','Lunch meeting: clear it for coffee'],boss:['big','Quarterly Review: beat it to win'],
- key:['grab','Gold key: fills LEVEL, pick an upgrade'],coffee:['grab','Coffee: HEALS +20 composure'],shard:['grab','Idea bulb: bonus points and ideas'],
+ key:['grab','Done task: finish tasks to fill LEVEL and pick an upgrade'],coffee:['grab','Coffee: HEALS +20 composure'],shard:['grab','Idea bulb: bonus points and ideas'],
  bullet:['avoid','Red dots hurt you. Dodge them'],elite:['shoot','Orange ring: tougher version']};
 const THREAT=[['LOW','#2bb673'],['MEDIUM','#f4b400'],['HIGH','#f77f00'],['PEAK','#e63946']];
 const threatOf=t=>clamp(t/160,0,1);
@@ -364,7 +364,7 @@ function update(dt){
   if(hr!==G.hour){
     G.hour=hr;SFX.bell();
     const names=['Pings','Spam','Email chains','Lunch meeting','Deadlines','Chat storm','Mixed load','Overtime','Quarterly review'];
-    const subs=['Red notification pings chase you. Clear them before they reach you.','New: spam envelopes arrive in swarms of five.','New: email chains split in two when you hit them.','SMALL BOSS: a big video meeting. Clear it for a coffee break.','New: deadlines explode when their countdown hits 0. Clear them or step away.','New: chat bubbles keep their distance and fire. Dodge the red dots.','Everything at once. Pick up the gold keys to level up.','Faster and tougher. Mute blast clears the space around you.','BIG BOSS: the Quarterly Review. Beat it to finish the shift.'];
+    const subs=['Red notification bells chase you. Clear them before they reach you.','New: spam envelopes arrive in swarms of five.','New: email chains split in two when you hit them.','SMALL BOSS: a big video meeting. Clear it for a coffee break.','New: deadlines explode when their countdown hits 0. Clear them or step away.','New: chat bubbles keep their distance and fire. Dodge the red dots.','Everything at once. Pick up done tasks (yellow notes) to level up.','Faster and tougher. Mute blast clears the space around you.','BIG BOSS: the Quarterly Review. Beat it to finish the shift.'];
     G.banner=String(9+hr).padStart(2,'0')+':00 · '+names[hr];G.sub=subs[hr];G.bannerT=hr===0?4:3.4;
     if(hr>0)addScore(500);
     if(hr===3){const p=edgePos();G.boss2=mk('meeting',p.x,p.y)}
@@ -575,10 +575,11 @@ function head(x,y,r,aim,blink){ // you: a face with pink headphones, eyes follow
   ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,r*.42,r*.2,.2,Math.PI-.2);ctx.stroke();
   ctx.restore();
 }
-function keyIcon(x,y,s,a){ // gold key: pick these up to level up
-  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(s,s);ctx.strokeStyle=INK;ctx.lineWidth=2/s*1.2;ctx.fillStyle='#ffd23f';
-  ctx.beginPath();ctx.arc(-5,0,4.2,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle=INK;ctx.beginPath();ctx.arc(-5,0,1.5,0,TAU);ctx.fill();
-  ctx.fillStyle='#ffd23f';ctx.fillRect(-1,-1.4,10,2.8);ctx.strokeRect(-1,-1.4,10,2.8);ctx.fillRect(5,1.4,2,2.6);ctx.strokeRect(5,1.4,2,2.6);ctx.fillRect(8,1.4,1.6,2);ctx.strokeRect(8,1.4,1.6,2);
+function keyIcon(x,y,s,a){ // done task: a sticky note with a green tick. Finish tasks to level up
+  ctx.save();ctx.translate(x,y);ctx.rotate(a*.15);ctx.scale(s,s);ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.lineJoin='round';
+  ctx.fillStyle='#ffe066';ctx.beginPath();ctx.moveTo(-7,-7);ctx.lineTo(7,-7);ctx.lineTo(7,3);ctx.lineTo(3,7);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e0b400';ctx.beginPath();ctx.moveTo(7,3);ctx.lineTo(3,3);ctx.lineTo(3,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#1f9d55';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-1,3);ctx.lineTo(4.5,-3.5);ctx.stroke();
   ctx.restore();
 }
 function bulb(x,y,t){ // idea shard: a light bulb
@@ -598,9 +599,12 @@ function envelope(w,h,fill){rrect(-w/2,-h/2,w,h,3);ctx.fillStyle=fill;ctx.fill()
 function foe(e,t){ // every enemy is a real thing from a busy workday
   const r=e.r,hit=e.hitT>0;ctx.strokeStyle=e.warn?'#ff2d2d':INK;ctx.lineWidth=e.warn?4.5:3;ctx.lineJoin='round';
   if(e.el){ctx.save();ctx.strokeStyle=ELITE_OUT;ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,0,r+6,0,TAU);ctx.stroke();ctx.restore()}
-  if(e.type==='ping'){ // notification badge
-    ctx.fillStyle=hit?'#fff':'#ff4b4b';ctx.beginPath();ctx.arc(0,0,r+1,0,TAU);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font='900 '+Math.round(r*1.3)+'px "Arial Black",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('1',0,1);
+  if(e.type==='ping'){ // notification bell, ringing: no numbers, so it never reads as points
+    ctx.rotate(Math.sin(e.t*14)*.22);const f=hit?'#fff':'#ff4b4b';ctx.fillStyle=f;
+    ctx.beginPath();ctx.moveTo(-r*1.05,r*.62);ctx.quadraticCurveTo(-r*.8,r*.42,-r*.78,-r*.1);ctx.quadraticCurveTo(-r*.72,-r*.95,0,-r*.98);ctx.quadraticCurveTo(r*.72,-r*.95,r*.78,-r*.1);ctx.quadraticCurveTo(r*.8,r*.42,r*1.05,r*.62);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(0,r*.82,r*.3,0,TAU);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(0,-r*1.08,r*.18,0,TAU);ctx.fillStyle=f;ctx.fill();ctx.stroke();
+    ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-r*.1,r*1.55,-2.5,-2.0);ctx.moveTo(Math.cos(-1.1)*r*1.55,-r*.1+Math.sin(-1.1)*r*1.55);ctx.arc(0,-r*.1,r*1.55,-1.1,-.6);ctx.stroke();
   }else if(e.type==='spam'){ctx.rotate(Math.sin(e.t*8)*.15);envelope(r*2.6,r*1.9,hit?'#fff':'#ffb3c7');ctx.fillStyle='#d62828';ctx.font='900 '+Math.round(r*1.2)+'px "Arial Black",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',0,r*.35)}
   else if(e.type==='chain'){ctx.save();ctx.translate(r*.35,-r*.35);envelope(r*2,r*1.4,'#e9edf5');ctx.restore();envelope(r*2,r*1.4,hit?'#fff':'#fff4d6');ctx.fillStyle=INK;ctx.font='900 '+Math.round(r*.62)+'px "Trebuchet MS",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RE:',0,r*.4)}
   else if(e.type==='deadline'){const k=1+Math.sin(e.t*(6+(4-e.tm)*3))*.1;ctx.scale(k,k);
@@ -637,7 +641,7 @@ function draw(){
   for(const r of rings){ctx.globalAlpha=Math.max(0,r.l/r.m);ctx.strokeStyle=r.c;ctx.lineWidth=4;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,TAU);ctx.stroke()}
   ctx.globalAlpha=1;
   // orbs & pickups
-  for(const o of orbs)keyIcon(o.x,o.y,1.15,o.a+G.t*1.5);
+  for(const o of orbs)keyIcon(o.x,o.y,1.4,o.a+G.t*1.5);
   for(const o of pk){
     const bob=Math.sin(o.t*4)*2;
     if(o.k==='shard')bulb(o.x,o.y+bob,o.t);
@@ -793,15 +797,15 @@ window.__ov={get G(){return G},get P(){return P},mk:(...a)=>mk(...a)};
 updMeta();
 // title screen: who is who, grouped by what to do with it, drawn with the same code as the game
 (()=>{const groups=[
-  ['shoot','Shoot these',[['ping','Ping','chases you'],['spam','Spam','comes in fives'],['chain','Email chain','splits in two'],['chat','Chat','fires red dots'],['deadline','Deadline','blows up at 0']]],
-  ['grab','Grab these',[['cup','Coffee','HEALS +20'],['key','Gold key','fills LEVEL'],['bulb','Idea bulb','bonus points']]],
+  ['shoot','Shoot these',[['ping','Notification bell','chases you'],['spam','Spam','comes in fives'],['chain','Email chain','splits in two'],['chat','Chat','fires red dots'],['deadline','Deadline','blows up at 0']]],
+  ['grab','Grab these',[['cup','Coffee','HEALS +20'],['key','Done task','fills LEVEL: pick an upgrade'],['bulb','Idea bulb','bonus points']]],
   ['avoid','Avoid',[['dot','Red dots','hurt you'],['blast','Deadline blast','stay out of the ring'],['elite','Orange ring','tougher enemy']]],
   ['mini','Bosses',[['meeting','Small boss','Lunch meeting, 12:00'],['boss','Big boss','Quarterly Review, 17:00'],['you','You','headphones on']]]];
   const box=$('#who'),main=ctx;
   for(const [kind,title,items] of groups){const g=document.createElement('div');g.className='grp';const h=document.createElement('b');h.textContent=title;h.style.background=KIND[kind][1];g.append(h);
    for(const [k,name,what] of items){const c=document.createElement('canvas');c.width=56;c.height=56;const sp=document.createElement('span');const t=document.createElement('div');t.innerHTML='<b>'+name+'</b> <em>'+what+'</em>';sp.append(c,t);g.append(sp);
     ctx=c.getContext('2d');ctx.translate(28,28);
-    if(k==='you')head(0,0,15,.6,false);else if(k==='key')keyIcon(0,0,2.2,-.5);else if(k==='bulb')bulb(0,0,0);else if(k==='cup')cup(0,2,0);
+    if(k==='you')head(0,0,15,.6,false);else if(k==='key')keyIcon(0,0,2.2,0);else if(k==='bulb')bulb(0,0,0);else if(k==='cup')cup(0,2,0);
     else if(k==='dot'){ctx.strokeStyle=INK;ctx.lineWidth=2.5;ctx.fillStyle='#ff4b4b';[[-8,-4],[6,-8],[2,8]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fill();ctx.stroke()})}
     else if(k==='blast'){ctx.strokeStyle='#ff4b4b';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,22,0,TAU);ctx.stroke();ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,13,0,TAU);ctx.stroke()}
     else if(k==='elite'){ctx.scale(1.4,1.4);foe({type:'ping',r:9,t:0,hp:1,mhp:1,hitT:0,warn:0,el:true},0)}

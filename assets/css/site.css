@@ -582,7 +582,7 @@ html.curs .panel input{cursor:text}
 @media(max-width:700px){.toolbox .tgroup{grid-template-columns:minmax(0,1fr);gap:10px}.toolbox .tgroup div{display:grid;grid-template-columns:repeat(auto-fill,48px);gap:10px}}
 
 /* Try it: playable games on the home page */
-.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}
+.games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.4vw,18px)}
 .gcard{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:20px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
 .gcard:hover{transform:translateY(-5px);box-shadow:0 26px 44px -30px rgb(0 0 0/.5)}
 .g-art{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--tile)}
@@ -594,5 +594,6 @@ html.curs .panel input{cursor:text}
 .g-d{color:var(--mute);font-size:14px;line-height:1.45;flex:1;min-height:calc(2 * 1.45em)}
 .g-play{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;color:#fff;background:var(--grad,linear-gradient(115deg,#7C3AED,#EC4899))}
 .sec-head .more{color:var(--ink);font-weight:500;white-space:nowrap}
-@media(max-width:900px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1001px){.g-meta{padding:13px 14px 15px}.g-meta b{font-size:17px}.g-d{font-size:13.5px;min-height:calc(3 * 1.45em)}}
+@media(max-width:1000px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.g-meta{padding:12px 12px 14px}.g-meta b{font-size:16px}.g-d{font-size:13px;min-height:calc(3 * 1.45em)}}
