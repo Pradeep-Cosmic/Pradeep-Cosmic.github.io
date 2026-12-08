@@ -22,7 +22,7 @@
 /* touch-action none everywhere: dragging the ship must never scroll, pinch or double-tap zoom the page */
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wrap{position:fixed;inset:0;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));z-index:5}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));z-index:5}
 .back{color:var(--mute);text-decoration:none;font-size:14px;display:flex;align-items:center;gap:6px}
 .back:hover{color:var(--ink)}
 .brand{font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
@@ -33,7 +33,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .ib svg{width:16px;height:16px}
 #snd .off{display:none}#snd.muted .on{display:none}#snd.muted .off{display:block}
 /* status bars: each bar uses the colour of the star that refills it */
-.bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;padding:4px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));z-index:5;max-width:760px;width:100%;margin:0 auto}
+.bars{order:3;flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;max-width:860px;margin:0 auto}
 .bar{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center}
 .bar svg{grid-row:1/3;width:22px;height:22px}
 .bar .lbl{font:600 11px var(--mono);letter-spacing:.06em;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
@@ -66,7 +66,28 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 .stats{font:500 13px var(--mono);color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:460px}
 .stats b{color:var(--ink)}
 .hint{font-size:12px !important;opacity:.75}
-@media (max-width:520px){.back span{display:none}.hud{gap:9px;font-size:13px}header{gap:8px}.legend{grid-template-columns:1fr}.legend div{padding:6px 10px}.bars{gap:6px 10px}.bar .lbl{font-size:10px}.bar svg{width:18px;height:18px}.hud .bst{display:none}}
+@media (max-width:520px){.back span{display:none}.hud{gap:9px;font-size:13px}header{gap:6px 8px}.legend{grid-template-columns:1fr}.legend div{padding:6px 10px}.bars{gap:6px 10px}.bar .lbl{font-size:10px}.bar svg{width:18px;height:18px}.hud .bst{display:none}}
+/* phones held sideways: one slim row on top so the wide playfield gets the height */
+@media (max-height:520px){header{flex-wrap:nowrap;padding-top:max(5px,env(safe-area-inset-top,0px));padding-bottom:4px}.brand,.back span,.hud .bst{display:none}.right{order:1}.bars{order:0;flex:1 1 auto;max-width:560px;gap:4px 10px}.bar .lbl{font-size:10px}.bar svg{width:16px;height:16px}.track{height:5px;margin-top:2px}.ib{width:30px;height:30px}.overlay{padding:10px 18px}.overlay h1{font-size:34px}.overlay p{font-size:13px}.legend{grid-template-columns:repeat(3,minmax(0,1fr));max-width:820px}.legend div{font-size:11px;padding:5px 8px}.legend canvas{flex-basis:28px;width:28px;height:28px}}
+/* turn-your-phone card: the playfield is wide, so it is made for landscape */
+.rotate{display:none}
+@media (orientation:portrait) and (pointer:coarse){.rotate.want{display:flex}}
+.rotate{position:absolute;inset:0;z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgb(4 5 10/.94)}
+.rotate svg{width:72px;height:72px;animation:turn 2.2s var(--ease) infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.rotate p{margin:0;color:var(--mute);font-size:15px;max-width:300px;line-height:1.5}
+/* wish cards */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px;width:100%}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px 16px;border-radius:18px;border:1px solid rgb(255 255 255/.18);background:linear-gradient(160deg,rgb(255 255 255/.09),rgb(255 255 255/.02));color:var(--ink);cursor:pointer;font:inherit;touch-action:manipulation;transition:transform .25s var(--ease),border-color .2s;opacity:0;transform:translateY(16px) rotateY(70deg);animation:deal .55s var(--ease) forwards}
+.card:nth-child(2){animation-delay:.12s}.card:nth-child(3){animation-delay:.24s}
+@keyframes deal{to{opacity:1;transform:none}}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:#FDE68A;outline:none}
+.card .ico{font-size:34px;line-height:1;width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgb(253 230 138/.35),rgb(253 230 138/0) 70%)}
+.card b{font-size:15px}.card span{font-size:12.5px;color:var(--mute);line-height:1.4}
+.card kbd{position:absolute;top:8px;left:10px;font:600 10px var(--mono);color:var(--mute)}
+#wishO h2{background:linear-gradient(115deg,#FDE68A,#F9A8D4,#A5B4FC);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:560px){.cards{grid-template-columns:1fr;max-width:340px}.card{flex-direction:row;text-align:left;padding:10px 12px}.card .ico{width:44px;height:44px;font-size:26px;flex:0 0 44px}.card kbd{display:none}}
+@media (max-height:520px){.cards{gap:10px}.card{padding:10px 10px}.card .ico{width:42px;height:42px;font-size:24px}}
 @media (max-height:640px){.legend canvas{flex-basis:30px;width:30px;height:30px}.legend div{padding:5px 9px}}
 </style>
 <!-- share -->
@@ -103,12 +124,12 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
         <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg>
       </button>
     </div>
+    <div class="bars" id="bars">
+      <div class="bar hull" id="bHull"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#22C55E"/><path d="M12 8.5v6M9 11.5h6" stroke="#05200f" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">HULL <b id="tHull">100</b></span><div class="track"><div class="fill" id="fHull"></div></div></div>
+      <div class="bar ammo" id="bAmmo"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#F59E0B"/><path d="M10 15V11l1-2 1 2v4zM12.5 15v-4l1-2 1 2v4z" fill="#2a1700"/></svg><span class="lbl">AMMO <b id="tAmmo">300</b></span><div class="track"><div class="fill" id="fAmmo"></div></div></div>
+      <div class="bar fuel" id="bFuel"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#06B6D4"/><path d="M12 8.2c1.6 2.2 2.4 3.6 2.4 4.7a2.4 2.4 0 0 1-4.8 0c0-1.1.8-2.5 2.4-4.7z" fill="#00262c"/></svg><span class="lbl">FUEL <b id="tFuel">100</b></span><div class="track"><div class="fill" id="fFuel"></div></div></div>
+    </div>
   </header>
-  <div class="bars" id="bars">
-    <div class="bar hull" id="bHull"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#22C55E"/><path d="M12 8.5v6M9 11.5h6" stroke="#05200f" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl">HULL <b id="tHull">100</b></span><div class="track"><div class="fill" id="fHull"></div></div></div>
-    <div class="bar ammo" id="bAmmo"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#F59E0B"/><path d="M10 15V11l1-2 1 2v4zM12.5 15v-4l1-2 1 2v4z" fill="#2a1700"/></svg><span class="lbl">AMMO <b id="tAmmo">100</b></span><div class="track"><div class="fill" id="fAmmo"></div></div></div>
-    <div class="bar fuel" id="bFuel"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z" fill="#06B6D4"/><path d="M12 8.2c1.6 2.2 2.4 3.6 2.4 4.7a2.4 2.4 0 0 1-4.8 0c0-1.1.8-2.5 2.4-4.7z" fill="#00262c"/></svg><span class="lbl">FUEL <b id="tFuel">100</b></span><div class="track"><div class="fill" id="fFuel"></div></div></div>
-  </div>
   <div class="stage">
     <canvas id="c"></canvas>
 
@@ -118,13 +139,14 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
       <p class="hint">🔊 Turn your sound on: music, lasers and explosions are part of the game. M mutes.</p>
       <div class="sec">8 levels, from the Moon to a black hole. Beat each boss to fly on to the next.</div>
       <button class="tap" id="go">Launch ▸</button>
-      <div class="keys">Move left and right <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> · Fire: hold <kbd>Right mouse button</kbd> or <kbd>Space</kbd> · Pause <kbd>P</kbd> · Mute <kbd>M</kbd><br>Phone: drag left or right anywhere to steer. Keep your finger down and the ship fires by itself whenever something is in front of it.</div>
+      <div class="keys">Move left and right <kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> · Your lasers fire all the time, even while you catch stars · Pause <kbd>P</kbd> · Mute <kbd>M</kbd><br>Every laser uses exactly 1 ammo, and the AMMO number counts down one shot at a time. Phone: hold it sideways and drag left or right anywhere to steer.</div>
       <div class="sec" style="margin-top:12px">Stars come when you need them: each colour fills its own bar</div>
       <div class="legend" id="legendStars">
-        <div><canvas data-i="heal" width="80" height="80"></canvas><span><b>Green star = Heal</b>Comes when HULL is under half. +30.</span></div>
-        <div><canvas data-i="ammo" width="80" height="80"></canvas><span><b>Amber star = Ammo</b>Comes when AMMO runs low. +50 shots.</span></div>
+        <div><canvas data-i="heal" width="80" height="80"></canvas><span><b>Green star = Heal</b>Comes when HULL is under half. +60, double the old heal.</span></div>
+        <div><canvas data-i="ammo" width="80" height="80"></canvas><span><b>Amber star = Ammo</b>Comes when AMMO runs low. +100 shots.</span></div>
         <div><canvas data-i="fuel" width="80" height="80"></canvas><span><b>Blue star = Fuel</b>Comes when FUEL runs low. +40.</span></div>
-        <div><canvas data-i="power" width="80" height="80"></canvas><span><b>Purple star = Triple shot</b>A rare bonus: three lasers for 10s.</span></div>
+        <div><canvas data-i="lucky" width="80" height="80"></canvas><span><b>Golden comet = Triple burst</b>Catch or shoot it as it passes: three lasers for 12s, still 1 ammo a shot.</span></div>
+        <div><canvas data-i="wish" width="80" height="80"></canvas><span><b>Shooting star = Make a wish</b>Rare. Catch it, everything stops, and you pick 1 of 3 wish cards.</span></div>
       </div>
       <div class="sec">Shoot these: aliens are worth the most</div>
       <div class="legend" id="legendFoes">
@@ -138,7 +160,21 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     <div class="overlay hide" id="pauseO">
       <h2>Paused</h2>
       <p id="pauseTip"></p>
-      <div class="row"><button class="tap" id="resume">Resume ▸</button><button class="tap alt" id="quit">Main menu</button></div>
+      <div class="row"><button class="tap" id="resume">Resume ▸</button><button class="tap alt" id="restart">Restart level</button><button class="tap alt" id="quit">Main menu</button></div>
+    </div>
+
+    <div class="overlay hide" id="wishO">
+      <div class="sec">You caught a shooting star</div>
+      <h2>Make a wish</h2>
+      <p>Space goes quiet while you choose. Pick one card.</p>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="rotate" id="rotate">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#f1f1ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="6" width="24" height="44" rx="5"/><path d="M29 43h6"/><path d="M50 52a18 18 0 0 1-30 4" stroke="#06B6D4"/><path d="M20 50v6h6" stroke="#06B6D4"/></svg>
+      <h2>Turn your phone sideways</h2>
+      <p>Starlance is a wide-screen game. Hold your phone in landscape for the full view of space.</p>
+      <button class="tap alt" id="rotateSkip">Play upright anyway</button>
     </div>
 
     <div class="overlay hide" id="clearO">
@@ -184,16 +220,25 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
   };
 
-  /* ---------- the playfield is a fixed 450 x 800 column, scaled to fit ---------- */
-  const FW = 450, FH = 800;
+  /* ---------- the playfield is wide screen: always 620 tall, 960 to 1500 wide to match the screen, scaled to fit ---------- */
+  const FH = 620;
+  let FW = 1100;
   let W = 0, H = 0, dpr = 1, K = 1, OX = 0, OY = 0;
+  // spawn rates below were tuned for a narrow column; wider space gets proportionally more traffic
+  const wide = () => FW / 640;
   function resize(){
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = cv.clientWidth; H = cv.clientHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const nw = clamp(Math.round(FH * W / Math.max(1, H)), 960, 1500);
+    // keep everything on screen if the field gets narrower
+    if (nw !== FW && P){ const r = nw / FW; P.x *= r; [foes, stars, lucky].forEach(a => a && a.forEach(o => { o.x *= r; if (o.bx !== undefined) o.bx *= r; })); if (boss) boss.x *= r; }
+    FW = nw;
     K = Math.min(W / FW, H / FH);
     OX = (W - FW * K) / 2; OY = (H - FH * K) / 2;
+    const rot = $('rotate'); if (rot) rot.classList.toggle('want', !rotateSkipped);
   }
+  let rotateSkipped = false;
   addEventListener('resize', resize);
 
   /* ---------- levels: one destination each, harder step by step ---------- */
@@ -229,13 +274,15 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   const STAR = {
     heal:  { col: '#22C55E', dark: '#05200f', label: 'HEAL' },
     ammo:  { col: '#F59E0B', dark: '#2a1700', label: 'AMMO' },
-    fuel:  { col: '#06B6D4', dark: '#00262c', label: 'FUEL' },
-    power: { col: '#A855F7', dark: '#1d0533', label: 'x3' }
+    fuel:  { col: '#06B6D4', dark: '#00262c', label: 'FUEL' }
   };
-  const MAX = { hull: 100, ammo: 150, fuel: 100 };
-  const SHIP_Y = FH - 90;
+  // ammo is a real count: every laser shot (even a triple burst) uses exactly 1, and nothing else ever takes it away
+  const MAX = { hull: 100, ammo: 300, fuel: 100 };
+  const GIVE = { heal: 60, ammo: 100, fuel: 40 };
+  const FIRE_GAP = .16;           // seconds between shots: about 6 shots a second, nonstop
+  const SHIP_Y = FH - 66;
   // a refill star only comes when its bar drops below this share, and keeps coming until the bar is back up
-  const LOW = { hull: .5, ammo: .4, fuel: .4 };
+  const LOW = { hull: .5, ammo: .3, fuel: .4 };
   const NEED = { hull: 'heal', ammo: 'ammo', fuel: 'fuel' };
 
   /* ---------- saved progress ---------- */
@@ -248,7 +295,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   /* ---------- audio: everything synthesised, no files ---------- */
   // 0.1 s of silence as a WAV, used only to unlock audio on iPhones
   const SILENT = 'data:audio/wav;base64,' + btoa('RIFF' + String.fromCharCode((36 + 800) & 255, (36 + 800) >> 8, 0, 0) + 'WAVEfmt ' + String.fromCharCode(16, 0, 0, 0, 1, 0, 1, 0, 64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0) + 'data' + String.fromCharCode(800 & 255, 800 >> 8, 0, 0) + String.fromCharCode(128).repeat(800));
-  let ac = null, master = null, sfxBus = null, musBus = null, noiseBuf = null;
+  let ac = null, master = null, sfxBus = null, musBus = null, ambBus = null, noiseBuf = null;
   function initAudio(){
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -261,7 +308,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     master = ac.createGain(); master.gain.value = muted ? 0 : .8; master.connect(ac.destination);
     const comp = ac.createDynamicsCompressor(); comp.connect(master);
     sfxBus = ac.createGain(); sfxBus.gain.value = .8; sfxBus.connect(comp);
-    musBus = ac.createGain(); musBus.gain.value = .32; musBus.connect(comp);
+    musBus = ac.createGain(); musBus.gain.value = .22; musBus.connect(comp);
+    ambBus = ac.createGain(); ambBus.gain.value = .5; ambBus.connect(comp);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
@@ -282,17 +330,63 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     s.connect(fl); fl.connect(g); g.connect(bus || sfxBus); s.start(t0, Math.random() * .5); s.stop(t0 + dur + .02);
   }
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-  let lastShotSnd = 0;
+  // stereo position from a playfield x: things on the left sound on the left
+  const panOf = x => clamp((x / FW) * 2 - 1, -1, 1) * .8;
+  function panner(x, x2, dur){
+    if (!ac || !ac.createStereoPanner) return sfxBus;
+    const p = ac.createStereoPanner(), t = ac.currentTime;
+    p.pan.setValueAtTime(panOf(x), t);
+    if (x2 !== undefined) p.pan.linearRampToValueAtTime(panOf(x2), t + dur);
+    p.connect(sfxBus); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, (dur || 1) * 1000 + 1500);
+    return p;
+  }
+  // a band-passed noise sweep: the "whoosh" of something flying past
+  function whoosh(t0, dur, vol, f1, fpk, f2, dest, q){
+    if (!ac) return;
+    const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; s.loop = true; fl.type = 'bandpass'; fl.Q.value = q || 1.4;
+    fl.frequency.setValueAtTime(f1, t0); fl.frequency.exponentialRampToValueAtTime(fpk, t0 + dur * .45); fl.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + dur * .45); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(fl); fl.connect(g); g.connect(dest || sfxBus); s.start(t0, Math.random() * .5); s.stop(t0 + dur + .05);
+  }
+  // a sine with vibrato: the wobbly "woo-oo" of a flying saucer
+  function warble(t0, dur, f1, f2, rate, depth, vol, dest){
+    if (!ac) return;
+    const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f1, t0); o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    l.frequency.value = rate; lg.gain.value = depth; l.connect(lg); lg.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .05); g.gain.setValueAtTime(vol, t0 + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(dest || sfxBus); o.start(t0); l.start(t0); o.stop(t0 + dur + .05); l.stop(t0 + dur + .05);
+  }
+  let lastShotSnd = 0, lastHitSnd = 0, lastAlienSnd = 0;
   const SFX = {
-    shoot(){ if (!ac) return; const t = ac.currentTime; if (t - lastShotSnd < .06) return; lastShotSnd = t; tone(1500, t, .07, 'square', .05, 420); },
-    dry(){ if (!ac) return; const t = ac.currentTime; if (t - lastShotSnd < .2) return; lastShotSnd = t; tone(160, t, .05, 'square', .05, 120); },
-    hit(){ if (!ac) return; noise(ac.currentTime, .05, .12, 3000, 800); },
+    // the laser plays on every shot, so it is short and soft, with a little pitch change so it never drones
+    shoot(x, tri){ if (!ac) return; const t = ac.currentTime; if (t - lastShotSnd < .06) return; lastShotSnd = t; const d = panner(x), f = rnd(1250, 1450); tone(f, t, .08, 'square', .028, f * .3, d); tone(f * 2, t, .04, 'sine', .03, f * .6, d); if (tri) tone(f * 1.5, t + .01, .07, 'sawtooth', .018, f * .4, d); },
+    dry(){ if (!ac) return; const t = ac.currentTime; if (t - lastShotSnd < .5) return; lastShotSnd = t; tone(160, t, .05, 'square', .05, 120); },
+    hit(x){ if (!ac) return; const t = ac.currentTime; if (t - lastHitSnd < .04) return; lastHitSnd = t; noise(t, .05, .1, 3000, 800, panner(x)); },
+    // rocks: a dull crack when hit, a heavy rumble when a big one rolls in
+    rockHit(x){ if (!ac) return; const t = ac.currentTime; if (t - lastHitSnd < .04) return; lastHitSnd = t; const d = panner(x); noise(t, .07, .16, 1400, 300, d); tone(90, t, .08, 'triangle', .14, 50, d); },
+    rockRumble(x){ if (!ac) return; const t = ac.currentTime, d = panner(x, x, 1.4); noise(t, 1.4, .16, 260, 60, d); tone(48, t, 1.2, 'sine', .14, 34, d); },
+    // enemy comet: a fast whoosh that sweeps across with it
+    cometPass(x1, x2){ if (!ac) return; const t = ac.currentTime, d = panner(x1, x2, 1.2); whoosh(t, 1.2, .34, 500, 3200, 300, d, 1.1); tone(420, t, 1, 'sawtooth', .025, 110, d); },
+    // aliens: a saucer arrives with a warble, a raider screams as it dives, both zap when they fire
+    alienIn(x){ if (!ac || ac.currentTime - lastAlienSnd < .9) return; lastAlienSnd = ac.currentTime; warble(ac.currentTime, .7, 520, 820, 9, 70, .07, panner(x)); },
+    alienDive(x){ if (!ac) return; const t = ac.currentTime, d = panner(x); warble(t, .8, 1300, 260, 14, 60, .06, d); },
+    alienShot(x){ if (!ac) return; const t = ac.currentTime; tone(980, t, .14, 'sawtooth', .035, 210, panner(x)); },
+    // a falling star passing far away in the background: a soft sparkle that slides across
+    skyStar(x1, x2){ if (!ac) return; const t = ac.currentTime, d = panner(x1, x2, 1.1); whoosh(t, 1.1, .08, 3000, 7000, 2500, d, 3); for (let i = 0; i < 5; i++) tone(mtof(96 - i * 3), t + i * .09, .25, 'sine', .018, 0, d); },
+    // the golden comet: a bright whoosh with a rising chime, so you look up
+    luckyPass(x1, x2, dur){ if (!ac) return; const t = ac.currentTime, d = panner(x1, x2, dur); whoosh(t, dur, .2, 700, 3800, 900, d, 1.6); [79, 83, 86, 91].forEach((m, i) => tone(mtof(m), t + i * .1, .5, 'triangle', .05, 0, d)); },
+    // the shooting star that grants a wish: a long magical glissando
+    wishPass(x1, x2, dur){ if (!ac) return; const t = ac.currentTime, d = panner(x1, x2, dur); whoosh(t, dur, .16, 1500, 6500, 1200, d, 2.4); for (let i = 0; i < 10; i++) tone(mtof(84 + [0, 2, 4, 7, 9][i % 5] + (i >= 5 ? 12 : 0)), t + i * .12, .6, 'sine', .04, 0, d); },
+    wish(){ if (!ac) return; const t = ac.currentTime; [72, 76, 79, 83, 84, 88, 91, 96].forEach((m, i) => { tone(mtof(m), t + i * .07, 1.2, 'sine', .07); tone(mtof(m + 12), t + i * .07, .5, 'triangle', .02); }); },
+    pick(){ if (!ac) return; const t = ac.currentTime; [84, 91, 96].forEach((m, i) => tone(mtof(m), t + i * .06, .6, 'triangle', .09)); noise(t, .4, .06, 9000, 3000); },
     boom(big){ if (!ac) return; const t = ac.currentTime; noise(t, big ? .9 : .35, big ? .5 : .28, big ? 2400 : 1800, 60); tone(big ? 110 : 160, t, big ? .6 : .25, 'triangle', .25, 40); },
     hurt(){ if (!ac) return; const t = ac.currentTime; tone(220, t, .25, 'sawtooth', .16, 70); noise(t, .2, .2, 900, 100); },
     heal(){ if (!ac) return; const t = ac.currentTime; [72, 76, 79, 84].forEach((m, i) => tone(mtof(m), t + i * .05, .16, 'triangle', .2)); },
     ammo(){ if (!ac) return; const t = ac.currentTime; tone(880, t, .05, 'square', .12); tone(1320, t + .06, .06, 'square', .12); noise(t + .02, .05, .1, 5000, 2000); },
     fuel(){ if (!ac) return; const t = ac.currentTime; tone(300, t, .3, 'sine', .22, 900); noise(t, .3, .1, 600, 3000); },
-    power(){ if (!ac) return; const t = ac.currentTime; [60, 67, 72, 79, 84].forEach((m, i) => tone(mtof(m), t + i * .04, .2, 'square', .09)); },
+    power(){ if (!ac) return; const t = ac.currentTime; [60, 67, 72, 79, 84].forEach((m, i) => tone(mtof(m), t + i * .04, .2, 'square', .09)); noise(t, .5, .1, 8000, 2000); },
     warn(){ if (!ac) return; const t = ac.currentTime; for (let i = 0; i < 3; i++) tone(520, t + i * .5, .42, 'sawtooth', .1, 880); },
     beep(){ if (!ac) return; tone(990, ac.currentTime, .08, 'square', .06); },
     alarm(){ if (!ac) return; tone(660, ac.currentTime, .12, 'square', .07, 440); },
@@ -326,6 +420,80 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
       if (s % 8 === 0) { noise(t, .12, .3, 220, 50, musBus); tone(120, t, .1, 'sine', .4, 45, musBus); }
       if (mus.boss && s % 8 === 4) noise(t, .1, .22, 2500, 600, musBus);
       mus.step++; mus.next += sp;
+    }
+  }
+
+  /* ---------- living sound: ship engine, each world's own ambience, and planets humming as you pass ---------- */
+  // every world sounds different: wind, storms, ice chimes, alien bubbling, the deep throb of a black hole
+  const AMB = [
+    { n: ['bandpass', 2400, .7], nv: .05, sweep: [.07, 900],  dr: [45, 52], dw: 'sine',     dv: .05, trem: [.15, .5], ping: [[88, 91, 95], 'sine', 7] },   // Moon: thin hiss, cold high pings
+    { n: ['bandpass', 420, 1.2], nv: .16, sweep: [.12, 300],  dr: [38, 45], dw: 'triangle', dv: .05, trem: [.1, .6] },                                // Mars: dust wind in gusts
+    { n: ['lowpass', 170, .8],   nv: .22, sweep: [.05, 60],   dr: [29, 36], dw: 'sawtooth', dv: .03, trem: [.3, .4], crackle: 2.5 },                   // Jupiter: storm rumble + thunder
+    { n: ['highpass', 5200, .5], nv: .035, sweep: [.2, 1500], dr: [72, 76, 79], dw: 'sine', dv: .03, trem: [2.2, .7], ping: [[91, 96, 100], 'triangle', 4] }, // Saturn: ring shimmer
+    { n: ['highpass', 3000, .7], nv: .07, sweep: [.08, 1200], dr: [64, 71], dw: 'sine',     dv: .035, trem: [.2, .5], ping: [[96, 100, 103, 108], 'sine', 2.2] }, // Ice: crystal chimes
+    { n: ['bandpass', 700, 2],   nv: .06, sweep: [.04, 400],  dr: [50, 57, 62], dw: 'triangle', dv: .04, trem: [.09, .7] },                            // Nebula: soft choir pad
+    { n: ['bandpass', 600, 3],   nv: .07, sweep: [3.5, 300],  dr: [41, 48], dw: 'sine',     dv: .06, trem: [6, .6], bubble: 1.2 },                     // Alien world: bubbling, wobbling
+    { n: ['lowpass', 120, 1.5],  nv: .3,  sweep: [.25, 50],   dr: [24, 31], dw: 'sawtooth', dv: .05, trem: [.5, .9] }                                  // Black hole: deep throb
+  ];
+  let snd = null, ambT = 0;
+  function layersStart(){
+    if (!ac) return;
+    layersStop(true);
+    const t = ac.currentTime, a = AMB[L] || AMB[0], nodes = [];
+    const osc = (type, f) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = f; nodes.push(o); return o; };
+    const lfo = (rate, depth, param) => { const o = osc('sine', rate), g = ac.createGain(); g.gain.value = depth; o.connect(g); g.connect(param); };
+    // engine: two detuned low saws through a resonant filter, plus exhaust hiss. Pitch and filter follow your speed
+    const eg = ac.createGain(); eg.gain.setValueAtTime(0.0001, t); eg.gain.exponentialRampToValueAtTime(.12, t + .8); eg.connect(sfxBus);
+    const elp = ac.createBiquadFilter(); elp.type = 'lowpass'; elp.frequency.value = 240; elp.Q.value = 5; elp.connect(eg);
+    const e1 = osc('sawtooth', 46), e2 = osc('sawtooth', 46.6); e1.connect(elp); e2.connect(elp);
+    lfo(7, 1.5, e1.frequency);
+    const en = ac.createBufferSource(); en.buffer = noiseBuf; en.loop = true; nodes.push(en);
+    const ebp = ac.createBiquadFilter(); ebp.type = 'bandpass'; ebp.frequency.value = 700; ebp.Q.value = .9;
+    const eng = ac.createGain(); eng.gain.value = .16; en.connect(ebp); ebp.connect(eng); eng.connect(eg);
+    // world ambience
+    const ag = ac.createGain(); ag.gain.setValueAtTime(0.0001, t); ag.gain.exponentialRampToValueAtTime(1, t + 2); ag.connect(ambBus);
+    const an = ac.createBufferSource(); an.buffer = noiseBuf; an.loop = true; nodes.push(an);
+    const af = ac.createBiquadFilter(); af.type = a.n[0]; af.frequency.value = a.n[1]; af.Q.value = a.n[2];
+    lfo(a.sweep[0], a.sweep[1], af.frequency);
+    const anv = ac.createGain(); anv.gain.value = a.nv; an.connect(af); af.connect(anv); anv.connect(ag);
+    const dg = ac.createGain(); dg.gain.value = a.dv; dg.connect(ag);
+    lfo(a.trem[0], a.dv * a.trem[1], dg.gain);
+    a.dr.forEach((m, i) => { const o = osc(a.dw, mtof(m) * (1 + i * .002)); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; o.connect(lp); lp.connect(dg); });
+    // planet hum: silent until a planet drifts close to your ship
+    const pg = ac.createGain(); pg.gain.value = 0; pg.connect(ambBus);
+    const p1 = osc('sine', 55), p2 = osc('triangle', 82.4), plp = ac.createBiquadFilter(); plp.type = 'lowpass'; plp.frequency.value = 400;
+    p1.connect(plp); p2.connect(plp); plp.connect(pg); lfo(.6, 3, p2.frequency);
+    nodes.forEach(n => n.start(t));
+    snd = { nodes, eg, elp, e1, e2, eng, ag, pg, p1, p2, amb: a };
+    ambT = 1;
+  }
+  function layersStop(now){
+    if (!snd || !ac) return;
+    const s0 = snd, t = ac.currentTime; snd = null;
+    [s0.eg, s0.ag, s0.pg].forEach(g => { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, now ? .02 : .25); });
+    s0.nodes.forEach(n => { try { n.stop(t + (now ? .1 : 1.2)); } catch (e) {} });
+  }
+  // called every frame while playing
+  function layersTick(dt, moving){
+    if (!snd || !ac) return;
+    const t = ac.currentTime, fuel = P.fuel / MAX.fuel;
+    const f = 44 + moving * 22 + (P.power > 0 ? 8 : 0) - (fuel <= 0 ? 12 : 0);
+    snd.e1.frequency.setTargetAtTime(f, t, .08); snd.e2.frequency.setTargetAtTime(f * 1.013, t, .08);
+    snd.elp.frequency.setTargetAtTime(220 + moving * 700 + fuel * 120, t, .08);
+    snd.eng.gain.setTargetAtTime(.1 + moving * .25, t, .1);
+    // nearest planet: louder and higher as it passes your ship
+    let near = 0, nr = 60;
+    for (const sc of scenery){ const d = Math.hypot(sc.x - P.x, sc.y - P.y) - sc.r; const v = clamp(1 - d / 420, 0, 1); if (v > near){ near = v; nr = sc.r; } }
+    snd.pg.gain.setTargetAtTime(near * near * .22, t, .2);
+    snd.p1.frequency.setTargetAtTime(30 + (90 - nr) * .5 + near * 14, t, .3);
+    // little world details now and then: ice pings, thunder, alien bubbles
+    ambT -= dt;
+    if (ambT <= 0){
+      const a = snd.amb, d = panner(rnd(0, FW));
+      if (a.ping){ tone(mtof(pick(a.ping[0])), t, 1.4, a.ping[1], .022, 0, d); ambT = rnd(.6, 1.4) * a.ping[2]; }
+      else if (a.crackle){ noise(t, 1.6, .2, 500, 40, d); tone(40, t, 1.2, 'sine', .1, 28, d); ambT = rnd(.6, 1.6) * a.crackle; }
+      else if (a.bubble){ for (let i = 0; i < 3; i++) tone(rnd(300, 700), t + i * .07, .08, 'sine', .04, rnd(900, 1400), d); ambT = rnd(.5, 1.5) * a.bubble; }
+      else ambT = 5;
     }
   }
 
@@ -365,6 +533,21 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     c.fillStyle = g; c.beginPath(); c.moveTo(0, -e.r); c.lineTo(-110, 0); c.lineTo(0, e.r); c.fill();
     const h = c.createRadialGradient(0, 0, 1, 0, 0, e.r * 1.6); h.addColorStop(0, '#fff'); h.addColorStop(.5, '#bae6fd'); h.addColorStop(1, 'rgba(56,189,248,0)');
     c.fillStyle = h; c.beginPath(); c.arc(0, 0, e.r * 1.6, 0, TAU); c.fill();
+    c.restore();
+  }
+  // golden comet (triple burst) and the rainbow shooting star (wish): both leave a long glowing tail
+  function drawLucky(c, o, t){
+    const a = Math.atan2(o.vy, o.vx), wish = o.kind === 'wish', len = wish ? 190 : 150;
+    c.save(); c.translate(o.x, o.y); c.rotate(a);
+    const g = c.createLinearGradient(0, 0, -len, 0);
+    if (wish){ g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, 'rgba(249,168,212,.7)'); g.addColorStop(.6, 'rgba(165,180,252,.4)'); g.addColorStop(1, 'rgba(103,232,249,0)'); }
+    else { g.addColorStop(0, 'rgba(254,243,199,.95)'); g.addColorStop(.4, 'rgba(251,191,36,.6)'); g.addColorStop(1, 'rgba(249,115,22,0)'); }
+    c.fillStyle = g; c.beginPath(); c.moveTo(0, -11); c.lineTo(-len, 0); c.lineTo(0, 11); c.fill();
+    for (let i = 0; i < 6; i++){ const d = ((t * 3 + i / 6) % 1) * len; c.globalAlpha = 1 - d / len; c.fillStyle = '#fff'; c.fillRect(-d, Math.sin(i * 7 + t * 9) * 6, 2.2, 2.2); }
+    c.globalAlpha = 1;
+    const h = c.createRadialGradient(0, 0, 1, 0, 0, 24); h.addColorStop(0, '#fff'); h.addColorStop(.35, wish ? '#fbcfe8' : '#fde68a'); h.addColorStop(1, wish ? 'rgba(236,72,153,0)' : 'rgba(245,158,11,0)');
+    c.fillStyle = h; c.beginPath(); c.arc(0, 0, 24, 0, TAU); c.fill();
+    c.rotate(-a + t * 2); starPath(c, 10, 4.5); c.fillStyle = '#fff'; c.fill();
     c.restore();
   }
   function drawSaucer(c, x, y, s, col, t){
@@ -470,13 +653,15 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     else if (k === 'comet'){ x.save(); x.scale(.5, .5); drawComet(x, { x: 12, y: 12, vx: 1, vy: 1, r: 9 }); x.restore(); }
     else if (k === 'saucer') drawSaucer(x, 0, 2, .75, '#4ADE80', 0);
     else if (k === 'fighter') drawFighter(x, 0, 0, .8, 0);
+    else if (k === 'lucky' || k === 'wish'){ x.save(); x.scale(.55, .55); drawLucky(x, { kind: k, x: 8, y: 8, vx: 1, vy: 1 }, .3); x.restore(); }
   });
 
   /* ---------- game state ---------- */
   let state = 'start', paused = false;
   let L = 0, lvl = LEVELS[0];
   let score = 0, levelStartScore = 0, time = 0;
-  let P, foes, shots, ebullets, stars, parts, popups, warnings, boss, bgStars, scenery;
+  let P, foes, shots, ebullets, stars, parts, popups, warnings, boss, bgStars, scenery, lucky = [], skyStars = [];
+  let luckyT = 20, wishAt = 0, wishDone = false, skyT = 6, calm = 0;
   let needT = { hull: 1, ammo: 1, fuel: 1 }, levelUpT = 0;
   let dist = 0, bossDue = false, spawnAcc = {}, starTimer = 0, tut = null, banner = null, shake = 0, deadT = 0;
   let kills = { meteor: 0, comet: 0, alien: 0 }, shotsFired = 0, shotsHit = 0, lowWarn = { hull: 0, ammo: 0, fuel: 0 };
@@ -486,19 +671,20 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 
   function makeBg(){
     bgStars = [];
-    for (let i = 0; i < 140; i++) bgStars.push({ x: rnd(-200, FW + 200), y: rnd(0, FH), z: pick([.25, .5, 1]), tw: rnd(0, TAU) });
+    for (let i = 0; i < 230; i++) bgStars.push({ x: rnd(-250, 1750), y: rnd(0, FH), z: pick([.25, .5, 1]), tw: rnd(0, TAU) });
     scenery = [];
   }
   function resetLevel(i){
     L = i; lvl = LEVELS[L];
-    P = { x: FW / 2, y: SHIP_Y, hull: MAX.hull, ammo: MAX.ammo, fuel: MAX.fuel, inv: 0, cd: 0, power: 0, vx: 0, tilt: 0 };
+    P = { x: FW / 2, y: SHIP_Y, hull: MAX.hull, ammo: MAX.ammo, fuel: MAX.fuel, inv: 0, cd: 0, power: 0, powerMax: 12, shield: 0, magnet: 0, dbl: 0, slow: 0, vx: 0, tilt: 0 };
     foes = []; shots = []; ebullets = []; stars = []; parts = []; popups = []; warnings = [];
+    lucky = []; skyStars = []; luckyT = rnd(16, 24); wishDone = false; wishAt = lvl.dur * rnd(.3, .7); skyT = rnd(4, 9); calm = 0;
     boss = null; bossDue = false; dist = 0; starTimer = rnd(14, 20); needT = { hull: 1, ammo: 1, fuel: 1 }; bubbles = []; talkT = rnd(3, 5); alienTalkT = rnd(3, 6); bossTalkT = 2; shake = 0; deadT = 0;
     spawnAcc = { meteor: 0, big: 0, comet: 0, saucer: 0, fighter: 0 };
     kills = { meteor: 0, comet: 0, alien: 0 }; shotsFired = 0; shotsHit = 0;
     score = levelStartScore;
     makeBg();
-    scenery.push({ y: -260, x: rnd(40, FW - 40) < FW / 2 ? -40 : FW + 40, r: rnd(50, 90), p: pick(LEVELS.map(l => l.planet).filter(p => p.t !== 'hole')) });
+    scenery.push({ y: -260, x: Math.random() < .5 ? rnd(-40, 120) : rnd(FW - 120, FW + 40), r: rnd(50, 90), p: pick(LEVELS.map(l => l.planet).filter(p => p.t !== 'hole')) });
     tut = (L === 0 && !tutDone) ? { step: 0, t: 0, moved: 0, fired: 0, kills: 0 } : null;
     banner = { title: 'LEVEL ' + (L + 1) + ' · ' + lvl.name.toUpperCase(), sub: lvl.tip, t: 3.6 };
     $('lv').textContent = L + 1;
@@ -507,12 +693,13 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 
   /* ---------- tutorial: one clear step at a time ---------- */
   const TUT = [
-    { msg: 'Move your ship', sub: 'Left and right arrows, or A and D. On a phone, drag left or right.', done: s => s.moved > 90 },
-    { msg: 'Fire your lasers', sub: 'Hold the right mouse button or Space. On a phone, keep your finger down: it fires when a target is ahead.', done: s => s.fired >= 6 },
+    { msg: 'Move your ship', sub: 'Left and right arrows, or A and D. On a phone, drag left or right.', done: s => s.moved > 260 },
+    { msg: 'Your lasers never stop', sub: 'The ship fires by itself all the time, even while you catch stars. Every shot uses exactly 1 ammo: watch the AMMO number count down.', done: s => s.fired >= 14 },
     { msg: 'Shoot 4 meteors', sub: "Don't crash into them: crashes damage your HULL.", done: s => s.kills >= 4, enter(){ for (let i = 0; i < 4; i++) spawn('meteor', 80 + i * 95, -40 - i * 90); }, tick(){ if (foes.length < 2) spawn('meteor', clamp(P.x + rnd(-70, 70), 40, FW - 40), -30); } },
-    { msg: 'Green star = HEAL', sub: 'It only comes when your HULL is low. Slide under it to repair.', done: () => !stars.some(s => s.tut), enter(){ P.hull = 40; addStar('heal', FW / 2, -20, true); } },
-    { msg: 'Amber star = AMMO', sub: 'Every shot uses 1 ammo. When AMMO runs low, this star comes.', done: () => !stars.some(s => s.tut), enter(){ P.ammo = Math.min(P.ammo, 40); addStar('ammo', FW * .3, -20, true); } },
-    { msg: 'Blue star = FUEL', sub: 'Fuel burns while you fly. When FUEL runs low, this star comes.', done: () => !stars.some(s => s.tut), enter(){ P.fuel = 35; addStar('fuel', FW * .7, -20, true); } },
+    { msg: 'Green star = HEAL', sub: 'It comes when your HULL drops under half and repairs 60. Slide under it.', done: () => !stars.some(s => s.tut), enter(){ addStar('heal', clamp(P.x + 220, 60, FW - 60), -20, true); } },
+    { msg: 'Amber star = AMMO', sub: 'When AMMO runs low, this star comes and adds 100 shots. Your lasers keep firing while you catch it.', done: () => !stars.some(s => s.tut), enter(){ addStar('ammo', clamp(P.x - 260, 60, FW - 60), -20, true); } },
+    { msg: 'Blue star = FUEL', sub: 'Fuel burns while you fly. When FUEL runs low, this star comes and adds 40.', done: () => !stars.some(s => s.tut), enter(){ addStar('fuel', clamp(P.x + 260, 60, FW - 60), -20, true); } },
+    { msg: 'Golden comet = TRIPLE BURST', sub: 'Slide under it, or shoot it, as it streaks past: three lasers for 12 seconds, still 1 ammo a shot.', done: () => !lucky.length, enter(){ addLucky('comet'); } },
     { msg: 'Aliens: 50 points', sub: 'They are worth the most, but they shoot back. Dodge the pink shots.', done: () => !foes.some(f => f.tut), enter(){ const f = spawn('saucer', FW / 2, -30); f.tut = true; f.hp = 2; } },
     { msg: 'Fly to Luna Gate', sub: 'Keep all three bars up. A boss waits at the end.', done: s => s.t > 3.2 }
   ];
@@ -532,15 +719,17 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     let f;
     if (type === 'meteor' || type === 'big'){
       const big = type === 'big', r = big ? rnd(30, 36) : rnd(13, 20);
-      f = { type, x: x ?? rnd(r, FW - r), y: y ?? -r - 10, r, vx: rnd(-30, 30), vy: rnd(70, 120) * sp * (big ? .75 : 1), rot: rnd(0, TAU), vr: rnd(-1.5, 1.5), hp: big ? 4 : (r > 17 ? 2 : 1), big, dmg: big ? 30 : 15, flash: 0,
+      if (big) SFX.rockRumble(x ?? FW / 2);
+      f = { type, x: x ?? rnd(r, FW - r), y: y ?? -r - 10, r, vx: rnd(-40, 40), vy: rnd(70, 120) * sp * (big ? .75 : 1), rot: rnd(0, TAU), vr: rnd(-1.5, 1.5), hp: big ? 4 : (r > 17 ? 2 : 1), big, dmg: big ? 30 : 15, flash: 0,
         verts: Array.from({ length: 10 }, () => rnd(.78, 1.05)), craters: Array.from({ length: 3 }, () => [rnd(-.5, .5), rnd(-.5, .5), rnd(.12, .25)]) };
     } else if (type === 'comet'){
       const fromL = Math.random() < .5, sx = x ?? (fromL ? rnd(20, FW * .5) : rnd(FW * .5, FW - 20));
       f = { type, x: sx, y: -30, r: 9, vx: (fromL ? 1 : -1) * rnd(40, 120), vy: rnd(380, 460) * sp, hp: 1, dmg: 22, warn: .7 };
       warnings.push({ x: sx, t: .7 });
+      f.vx *= wide() * .7;
     } else if (type === 'saucer'){
       f = { type, x: x ?? rnd(50, FW - 50), y: y ?? -30, r: 20, bx: 0, ph: rnd(0, TAU), vy: rnd(45, 65) * sp, hp: 3, dmg: 20, cd: rnd(1, 2), flash: 0 };
-      f.bx = f.x;
+      f.bx = f.x; SFX.alienIn(f.x);
     } else if (type === 'fighter'){
       f = { type, x: x ?? rnd(40, FW - 40), y: y ?? -30, r: 17, vy: 160 * sp, hp: 2, dmg: 25, mode: 'enter', hold: rnd(.6, 1.1), stopY: rnd(110, 260), flash: 0, vx: 0 };
     }
@@ -561,8 +750,66 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
       if (P[k] / MAX[k] >= LOW[k]){ needT[k] = 1; continue; }
       if (stars.some(s => s.kind === kind)) { needT[k] = 2.5; continue; }
       needT[k] -= dt;
-      if (needT[k] <= 0){ addStar(kind, clamp(P.x + rnd(-150, 150), 40, FW - 40)); needT[k] = 2.5; popup(FW / 2, 140, STAR[kind].label + ' STAR INCOMING', STAR[kind].col, 13); }
+      if (needT[k] <= 0){ addStar(kind, clamp(P.x + rnd(-280, 280), 40, FW - 40)); needT[k] = 2.5; popup(FW / 2, 140, STAR[kind].label + ' STAR INCOMING', STAR[kind].col, 13); }
     }
+  }
+
+  /* ---------- golden comets and wish stars: they streak down from a top corner across the ship's lane ---------- */
+  function addLucky(kind){
+    const fromL = Math.random() < .5, x0 = fromL ? rnd(-30, FW * .2) : rnd(FW * .8, FW + 30);
+    // where it crosses the ship's lane: always somewhere you can reach
+    const land = clamp(fromL ? x0 + rnd(FW * .35, FW * .6) : x0 - rnd(FW * .35, FW * .6), 80, FW - 80);
+    const dur = kind === 'wish' ? 3.4 : 2.8, y0 = -40;
+    const o = { kind, x: x0, y: y0, vx: (land - x0) / dur, vy: (SHIP_Y - y0) / dur, land, t: 0 };
+    lucky.push(o);
+    const exitX = x0 + o.vx * (dur + .6);
+    if (kind === 'wish'){ SFX.wishPass(x0, exitX, dur + .6); popup(FW / 2, 120, 'A SHOOTING STAR! CATCH IT TO MAKE A WISH', '#F9A8D4', 15); }
+    else { SFX.luckyPass(x0, exitX, dur + .6); popup(FW / 2, 120, 'GOLDEN COMET · CATCH IT FOR TRIPLE BURST', '#FCD34D', 14); }
+    return o;
+  }
+  function catchLucky(o){
+    o.got = true;
+    burst(o.x, o.y, o.kind === 'wish' ? '#F9A8D4' : '#FCD34D', 30, 220, .8);
+    if (o.kind === 'wish'){ setTimeout(openWish, 250); return; }
+    P.power = P.powerMax = 12; score += 25;
+    popup(P.x, P.y - 50, 'TRIPLE BURST 12s · 1 AMMO A SHOT', '#FCD34D', 15); SFX.power();
+  }
+  const WISHES = [
+    { id: 'tri',    ico: '✨', name: 'Triple burst', d: 'Three lasers for 25 seconds. Still 1 ammo a shot.', go(){ P.power = P.powerMax = 25; } },
+    { id: 'shield', ico: '🛡️', name: 'Star shield',  d: 'Nothing can hurt your ship for 12 seconds.', go(){ P.shield = 12; } },
+    { id: 'hull',   ico: '💚', name: 'Full repair',  d: 'HULL back to 100.', go(){ P.hull = MAX.hull; }, need: 'hull' },
+    { id: 'ammo',   ico: '🎯', name: 'Full ammo',    d: 'AMMO back to ' + MAX.ammo + '.', go(){ P.ammo = MAX.ammo; }, need: 'ammo' },
+    { id: 'fuel',   ico: '⛽', name: 'Full tank',    d: 'FUEL back to 100.', go(){ P.fuel = MAX.fuel; }, need: 'fuel' },
+    { id: 'magnet', ico: '🧲', name: 'Star magnet',  d: 'Stars and comets fly to your ship for 20 seconds.', go(){ P.magnet = 20; } },
+    { id: 'dbl',    ico: '💰', name: 'Double points', d: 'Everything you shoot scores double for 20 seconds.', go(){ P.dbl = 20; } },
+    { id: 'slow',   ico: '⏳', name: 'Slow time',    d: 'Rocks, aliens and their shots move at half speed for 12 seconds.', go(){ P.slow = 12; } }
+  ];
+  let wishCards = [];
+  function openWish(){
+    if (state !== 'play') return;
+    state = 'wish';
+    // space goes quiet: every enemy and shot on screen fades away (no damage, no points)
+    foes.forEach(f => burst(f.x, f.y, '#c4b5fd', 8, 90, .5));
+    foes = []; ebullets = []; warnings = []; lucky = []; bubbles = []; shots = [];
+    // a wish for a low bar is always offered
+    const lb = lowBars(), pool = WISHES.slice(), cards = [];
+    if (lb.length){ const w = pool.find(x => x.need === lb[0]); cards.push(w); pool.splice(pool.indexOf(w), 1); }
+    while (cards.length < 3){ const w = pick(pool.filter(x => !x.need || P[x.need] / MAX[x.need] < .9)); cards.push(w); pool.splice(pool.indexOf(w), 1); }
+    wishCards = cards.sort(() => Math.random() - .5);
+    $('cards').innerHTML = wishCards.map((w, i) => `<button class="card" data-i="${i}"><kbd>${i + 1}</kbd><span class="ico">${w.ico}</span><span><b>${w.name}</b><br><span>${w.d}</span></span></button>`).join('');
+    $('cards').querySelectorAll('.card').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); pickWish(+b.dataset.i); }));
+    show('wishO'); SFX.wish();
+    if (snd) snd.eg.gain.setTargetAtTime(.04, ac.currentTime, .3);
+  }
+  function pickWish(i){
+    if (state !== 'wish' || !wishCards[i]) return;
+    const w = wishCards[i]; w.go();
+    show(null); state = 'play'; last = performance.now();
+    P.inv = Math.max(P.inv, 1.5); calm = 2.5;
+    for (const k in spawnAcc) spawnAcc[k] = 0;
+    popup(P.x, P.y - 54, 'WISH: ' + w.name.toUpperCase(), '#F9A8D4', 16); SFX.pick();
+    burst(P.x, P.y, '#F9A8D4', 30, 200, .8);
+    if (snd) snd.eg.gain.setTargetAtTime(.12, ac.currentTime, .2);
   }
 
   function startBoss(){
@@ -661,10 +908,10 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   function popup(x, y, text, col, size){ popups.push({ x, y, text, col, t: 1.1, size: size || 15 }); }
 
   function killFoe(f){
-    const pts = PTS[f.type] || 10;
+    const pts = (PTS[f.type] || 10) * (P.dbl > 0 ? 2 : 1);
     score += pts; f.dead = true;
     popup(f.x, f.y, '+' + pts, f.type === 'saucer' || f.type === 'fighter' ? '#4ADE80' : f.type === 'comet' ? '#7DD3FC' : '#e7e5e4', f.type === 'saucer' || f.type === 'fighter' ? 18 : 14);
-    if (f.type === 'saucer' || f.type === 'fighter'){ kills.alien++; burst(f.x, f.y, f.type === 'fighter' ? '#fb7185' : '#4ADE80', 26, 220, .8); SFX.boom(false); if (!tut){ const lb = lowBars(); if (lb.length && Math.random() < .5) addStar(NEED[lb[0]], f.x, f.y); else if (Math.random() < .08) addStar('power', f.x, f.y); } }
+    if (f.type === 'saucer' || f.type === 'fighter'){ kills.alien++; burst(f.x, f.y, f.type === 'fighter' ? '#fb7185' : '#4ADE80', 26, 220, .8); SFX.boom(false); if (!tut){ const lb = lowBars(); if (lb.length && Math.random() < .5) addStar(NEED[lb[0]], f.x, f.y); } }
     else if (f.type === 'comet'){ kills.comet++; burst(f.x, f.y, '#bae6fd', 20, 200, .6); SFX.boom(false); if (!tut){ const lb = lowBars(); if (lb.length && Math.random() < .25) addStar(NEED[lb[0]], f.x, f.y); } }
     else {
       kills.meteor++; burst(f.x, f.y, '#a8a29e', f.big ? 30 : 14, f.big ? 200 : 140, .7); SFX.boom(f.big);
@@ -673,17 +920,16 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (tut) tut.kills++;
   }
   function hurt(d){
-    if (P.inv > 0 || god) return;
+    if (P.inv > 0 || P.shield > 0 || god) return;
     P.hull = Math.max(0, P.hull - d); P.inv = 1; shake = .35; SFX.hurt();
     burst(P.x, P.y, '#f87171', 14, 160, .5);
     if (tut && P.hull < 20) P.hull = 20; // nobody dies in the tutorial
   }
   function collect(s){
     const sd = STAR[s.kind];
-    if (s.kind === 'heal'){ P.hull = Math.min(MAX.hull, P.hull + 30); popup(s.x, s.y - 10, '+30 HULL', sd.col); SFX.heal(); }
-    else if (s.kind === 'ammo'){ P.ammo = Math.min(MAX.ammo, P.ammo + 50); popup(s.x, s.y - 10, '+50 AMMO', sd.col); SFX.ammo(); }
-    else if (s.kind === 'fuel'){ P.fuel = Math.min(MAX.fuel, P.fuel + 40); popup(s.x, s.y - 10, '+40 FUEL', sd.col); SFX.fuel(); }
-    else { P.power = 10; popup(s.x, s.y - 10, 'TRIPLE SHOT 10s', sd.col); SFX.power(); }
+    if (s.kind === 'heal'){ P.hull = Math.min(MAX.hull, P.hull + GIVE.heal); popup(s.x, s.y - 10, '+' + GIVE.heal + ' HULL', sd.col); SFX.heal(); }
+    else if (s.kind === 'ammo'){ P.ammo = Math.min(MAX.ammo, P.ammo + GIVE.ammo); popup(s.x, s.y - 10, '+' + GIVE.ammo + ' AMMO', sd.col); SFX.ammo(); }
+    else { P.fuel = Math.min(MAX.fuel, P.fuel + GIVE.fuel); popup(s.x, s.y - 10, '+' + GIVE.fuel + ' FUEL', sd.col); SFX.fuel(); }
     score += 5; burst(s.x, s.y, sd.col, 16, 140, .5);
   }
 
@@ -695,6 +941,10 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     for (const s of bgStars){ s.y += (20 + 60 * s.z) * dt * (boss ? .5 : 1); if (s.y > FH){ s.y = -2; s.x = rnd(-200, FW + 200); } }
     for (const s of scenery) s.y += 18 * dt;
     scenery = scenery.filter(s => s.y < FH + 200);
+    // now and then a falling star streaks across the far sky (just scenery, with a soft sparkle sound)
+    if (state === 'play' || state === 'start'){ skyT -= dt; if (skyT <= 0){ const l = Math.random() < .5, x = l ? rnd(-40, FW * .4) : rnd(FW * .6, FW + 40), vx = (l ? 1 : -1) * rnd(520, 760); skyStars.push({ x, y: rnd(10, FH * .35), vx, vy: rnd(140, 240), life: rnd(.9, 1.3), max: 1.3 }); if (state === 'play') SFX.skyStar(x, x + vx * 1.1); skyT = rnd(7, 15); } }
+    for (const k of skyStars){ k.x += k.vx * dt; k.y += k.vy * dt; k.life -= dt; }
+    skyStars = skyStars.filter(k => k.life > 0);
 
     if (state === 'cleared' && levelUpT > 0){
       levelUpT -= dt; P.y = Math.max(SHIP_Y - 60, P.y - 30 * dt);
@@ -714,7 +964,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     // the ship only slides left and right along the bottom, like the old arcade shooters
     let mx = 0;
     if (keys.ArrowLeft || keys.KeyA) mx -= 1; if (keys.ArrowRight || keys.KeyD) mx += 1;
-    const spd = 360 * slow;
+    const spd = 330 * wide() * slow;
     const ox = P.x, oy = P.y;
     if (mx) P.x += mx * spd * dt;
     if (touch.pending){ P.x += touch.pending.x * slow; touch.pending = null; }
@@ -728,6 +978,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (!tutNoFuel) P.fuel = Math.max(0, P.fuel - (1.25 + L * .12) * dt);
     if (P.fuel <= 0 && !god){ P.hull = Math.max(0, P.hull - 4 * dt); if (tut && P.hull < 20) P.hull = 20; }
     P.inv = Math.max(0, P.inv - dt); P.power = Math.max(0, P.power - dt);
+    P.shield = Math.max(0, P.shield - dt); P.magnet = Math.max(0, P.magnet - dt); P.dbl = Math.max(0, P.dbl - dt); P.slow = Math.max(0, P.slow - dt);
+    layersTick(dt, clamp(Math.abs(P.x - ox) / dt / (330 * wide()), 0, 1));
     for (const k of ['hull', 'ammo', 'fuel']){
       const low = P[k] / MAX[k] < .25;
       if (low && time - lowWarn[k] > 3){ lowWarn[k] = time; SFX.alarm(); }
@@ -735,18 +987,18 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 
     // ---- shooting ----
     P.cd -= dt;
-    // on a phone your finger is always down, so lasers only fire when something is ahead of the ship: no ammo wasted on empty space
-    const ahead = () => (boss && !boss.entering && Math.abs(boss.x - P.x) < boss.r + 10) || foes.some(f => f.y > -10 && f.y < P.y && Math.abs(f.x - P.x) < f.r + 22 && !(f.type === 'comet' && f.warn > 0));
-    const firing = keys.Space || keys.KeyJ || keys.KeyZ || rmb || (touch.down && (tut && tut.step === 1 || ahead()));
-    if (firing && P.cd <= 0){
+    // the lasers never stop: they keep firing while you move and while you catch stars.
+    // one shot = exactly 1 ammo, a triple burst too, so the AMMO number only ever counts down one at a time
+    if (P.cd <= 0){
       if (P.ammo > 0 || god){
         const tri = P.power > 0;
         shots.push({ x: P.x, y: P.y - 22, vx: 0 });
-        if (tri){ shots.push({ x: P.x - 10, y: P.y - 14, vx: -120 }); shots.push({ x: P.x + 10, y: P.y - 14, vx: 120 }); }
-        if (!god && !(tut && tut.step < 4)) P.ammo -= 1; P.cd = .13; shotsFired++; SFX.shoot();
+        if (tri){ shots.push({ x: P.x - 12, y: P.y - 14, vx: -170 }); shots.push({ x: P.x + 12, y: P.y - 14, vx: 170 }); }
+        if (!god) P.ammo -= 1;
+        P.cd += FIRE_GAP; if (P.cd < 0) P.cd = 0; shotsFired++; SFX.shoot(P.x, tri);
         if (tut) tut.fired++;
       } else {
-        P.cd = .35; SFX.dry();
+        P.cd = .5; SFX.dry();
         if (!popups.some(p => p.text === 'NO AMMO')) popup(P.x, P.y - 40, 'NO AMMO', '#F59E0B');
       }
     }
@@ -754,35 +1006,42 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     shots = shots.filter(s => s.y > -20 && !s.dead);
 
     // ---- level progress, spawning ----
+    calm = Math.max(0, calm - dt);
     if (!tut && !boss){
       dist += dt;
       const ramp = .6 + .55 * Math.min(1, dist / lvl.dur);
       if (dist < lvl.dur){
-        for (const k in lvl.rate){ spawnAcc[k] += lvl.rate[k] * ramp * dt; while (spawnAcc[k] >= 1){ spawnAcc[k] -= 1; spawn(k); } }
+        if (!calm) for (const k in lvl.rate){ spawnAcc[k] += lvl.rate[k] * ramp * wide() * dt; while (spawnAcc[k] >= 1){ spawnAcc[k] -= 1; spawn(k); } }
+        // one rare shooting star per level grants a wish
+        if (!wishDone && dist >= wishAt){ wishDone = true; addLucky('wish'); }
       } else if (!bossDue && foes.length === 0){ bossDue = true; setTimeout(() => { if (state === 'play' && !boss) startBoss(); }, 600); }
       else if (!bossDue && dist > lvl.dur + 6){ bossDue = true; startBoss(); }
-      // the purple triple-shot star is a rare bonus, not a refill
-      starTimer -= dt;
-      if (starTimer <= 0){ addStar('power'); starTimer = rnd(18, 26); }
       if (scenery.length === 0 && Math.random() < dt * .04) scenery.push({ y: -220, x: Math.random() < .5 ? rnd(-30, 60) : rnd(FW - 60, FW + 30), r: rnd(35, 80), p: pick(LEVELS.map(l => l.planet).filter(p => p.t !== 'hole')) });
     }
-    if (boss){
-      starTimer -= dt;
-      if (starTimer <= 0){ addStar('power'); starTimer = rnd(14, 20); }
+    // golden comets pass now and then, bosses included
+    if (!tut){ luckyT -= dt; if (luckyT <= 0){ addLucky('comet'); luckyT = rnd(22, 32); } }
+    needStars(dt);
+    for (const o of lucky){
+      o.t += dt;
+      if (P.magnet > 0 && o.y < P.y){ o.vx += (P.x - o.x) * dt * 3; }
+      o.x += o.vx * dt; o.y += o.vy * dt;
+      if (Math.hypot(o.x - P.x, o.y - P.y) < 38) catchLucky(o);
+      if (o.y > FH + 60 || o.x < -200 || o.x > FW + 200) o.gone = true;
     }
-    if (!tut) needStars(dt);
+    lucky = lucky.filter(o => !o.got && !o.gone);
 
-    // ---- foes ----
+    // ---- foes (the "slow time" wish halves their speed) ----
+    const rdt = dt; dt = P.slow > 0 ? dt * .5 : dt;
     for (const f of foes){
       if (f.type === 'meteor' || f.type === 'big'){ f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt; if (f.x < f.r || f.x > FW - f.r) f.vx *= -1; }
-      else if (f.type === 'comet'){ if (f.warn > 0){ f.warn -= dt; continue; } f.x += f.vx * dt; f.y += f.vy * dt; }
+      else if (f.type === 'comet'){ if (f.warn > 0){ f.warn -= dt; if (f.warn <= 0) SFX.cometPass(f.x, f.x + f.vx * 1.4); continue; } f.x += f.vx * dt; f.y += f.vy * dt; }
       else if (f.type === 'saucer'){
         f.ph += dt * 1.6; f.y += f.vy * dt * (f.y < 140 ? 1.4 : 1); f.x = clamp(f.bx + Math.sin(f.ph) * 80, 24, FW - 24);
         f.cd -= dt;
-        if (f.cd <= 0 && f.y > 20 && f.y < FH - 200){ const a = Math.atan2(P.y - f.y, P.x - f.x); const s = 170 * lvl.fire; ebullets.push({ x: f.x, y: f.y + 8, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 5 }); f.cd = rnd(1.6, 2.4) / lvl.fire; }
+        if (f.cd <= 0 && f.y > 20 && f.y < FH - 200){ const a = Math.atan2(P.y - f.y, P.x - f.x); const s = 170 * lvl.fire; ebullets.push({ x: f.x, y: f.y + 8, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 5 }); SFX.alienShot(f.x); f.cd = rnd(1.6, 2.4) / lvl.fire; }
       } else if (f.type === 'fighter'){
         if (f.mode === 'enter'){ f.y += f.vy * dt; if (f.y >= f.stopY) f.mode = 'hold'; }
-        else if (f.mode === 'hold'){ f.x += (P.x - f.x) * dt * 1.2; f.hold -= dt; if (f.hold <= 0){ f.mode = 'dive'; f.vx = clamp((P.x - f.x) * .8, -150, 150); } }
+        else if (f.mode === 'hold'){ f.x += (P.x - f.x) * dt * 1.2; f.hold -= dt; if (f.hold <= 0){ f.mode = 'dive'; SFX.alienDive(f.x); f.vx = clamp((P.x - f.x) * .8, -150, 150); } }
         else { f.y += 340 * lvl.speed * dt; f.x += f.vx * dt; }
       }
       if (f.leaving) f.y += 160 * dt;
@@ -790,6 +1049,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
       if (f.y > FH + 60 || f.x < -140 || f.x > FW + 140) f.gone = true;
       if (f.y > -10 && Math.hypot(f.x - P.x, f.y - P.y) < f.r + 14){ hurt(f.dmg); f.hp = 0; killFoe(f); }
     }
+    dt = rdt;
     for (const w of warnings) w.t -= dt;
     warnings = warnings.filter(w => w.t > 0);
 
@@ -798,12 +1058,13 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
       for (const f of foes){
         if (f.dead || (f.type === 'comet' && f.warn > 0)) continue;
         if (Math.hypot(s.x - f.x, s.y - f.y) < f.r + 4){
-          s.dead = true; f.hp--; shotsHit++; f.flash = .12; SFX.hit();
+          s.dead = true; f.hp--; shotsHit++; f.flash = .12; if (f.type === 'meteor' || f.type === 'big') SFX.rockHit(f.x); else SFX.hit(f.x);
           burst(s.x, s.y, '#fde68a', 4, 90, .25);
           if (f.hp <= 0) killFoe(f);
           break;
         }
       }
+      if (!s.dead) for (const o of lucky){ if (!o.got && Math.hypot(s.x - o.x, s.y - o.y) < 26){ s.dead = true; catchLucky(o); break; } }
       if (!s.dead && boss && !boss.entering && Math.hypot(s.x - boss.x, s.y - boss.y) < boss.r){
         s.dead = true; boss.hpNow--; boss.flash = .08; shotsHit++; SFX.bossHit(); burst(s.x, s.y, boss.col, 4, 110, .3);
         if (boss.hpNow <= 0) bossDown();
@@ -825,18 +1086,19 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     }
 
     // ---- enemy bullets ----
-    for (const e of ebullets){ e.x += e.vx * dt; e.y += e.vy * dt; if (Math.hypot(e.x - P.x, e.y - P.y) < e.r + 9){ e.dead = true; hurt(10); } }
+    const edt = P.slow > 0 ? dt * .5 : dt;
+    for (const e of ebullets){ e.x += e.vx * edt; e.y += e.vy * edt; if (Math.hypot(e.x - P.x, e.y - P.y) < e.r + 9){ e.dead = true; hurt(10); } }
     ebullets = ebullets.filter(e => !e.dead && e.y < FH + 20 && e.y > -40 && e.x > -40 && e.x < FW + 40);
 
     // ---- stars ----
-    for (const s of stars){ s.y += s.vy * dt; s.x += Math.sin(time * 2 + s.ph) * 20 * dt; if (Math.hypot(s.x - P.x, s.y - P.y) < 30){ s.got = true; collect(s); } }
+    for (const s of stars){ s.y += s.vy * dt; s.x += Math.sin(time * 2 + s.ph) * 20 * dt; if (P.magnet > 0){ s.x += (P.x - s.x) * dt * 2.5; s.y += (P.y - s.y) * dt * 1.2; } if (Math.hypot(s.x - P.x, s.y - P.y) < 30){ s.got = true; collect(s); } }
     // a tutorial star that drifts past comes back from the top
     for (const s of stars) if (s.tut && s.y > FH + 20) s.y = -20;
     stars = stars.filter(s => !s.got && s.y < FH + 30);
 
     if (!tut) talk(dt);
     updateFx(dt);
-    if (P.hull <= 0){ state = 'dying'; deadT = 0; burst(P.x, P.y, '#67e8f9', 50, 260, 1.2); burst(P.x, P.y, '#f97316', 40, 200, 1); SFX.boom(true); SFX.lose(); musicStop(); shake = .8; }
+    if (P.hull <= 0){ state = 'dying'; deadT = 0; burst(P.x, P.y, '#67e8f9', 50, 260, 1.2); burst(P.x, P.y, '#f97316', 40, 200, 1); SFX.boom(true); SFX.lose(); musicStop(); layersStop(); shake = .8; }
   }
   function updateFx(dt){
     if (bubbles) tickBubbles(dt);
@@ -874,6 +1136,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     $('clearStats').innerHTML = statLine();
     $('clearNext').textContent = last ? 'You flew from Earth orbit to the Event Horizon and beat all eight bosses. Play again to chase a higher score.' : 'Next: Level ' + (L + 2) + ', ' + LEVELS[L + 1].name + ' (' + LEVELS[L + 1].from + '). ' + LEVELS[L + 1].tip + ' Your ship is repaired and refuelled.';
     $('next').textContent = last ? 'Play again ▸' : 'Next level ▸';
+    layersStop();
     show('clearO');
     state = 'clear';
   }
@@ -910,6 +1173,12 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     ctx.fillStyle = nb; ctx.fillRect(-OX / K - 20, -20, W / K + 40, FH + 40);
     for (const s of bgStars){ ctx.globalAlpha = (.35 + .4 * s.z) * (.75 + .25 * Math.sin(time * 3 + s.tw)); ctx.fillStyle = '#fff'; ctx.fillRect(s.x, s.y, s.z * 1.8, s.z * 1.8 * (1 + (boss ? 0 : s.z * 2))); }
     ctx.globalAlpha = 1;
+    ctx.lineCap = 'round';
+    for (const k of skyStars){
+      const a = Math.min(1, k.life / k.max * 2), tl = .14;
+      const g2 = ctx.createLinearGradient(k.x, k.y, k.x - k.vx * tl, k.y - k.vy * tl); g2.addColorStop(0, `rgba(255,255,255,${.9 * a})`); g2.addColorStop(1, 'rgba(165,180,252,0)');
+      ctx.strokeStyle = g2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(k.x - k.vx * tl, k.y - k.vy * tl); ctx.stroke();
+    }
 
     // destination planet grows as you get closer; it sits behind the boss
     const prog = tut ? 0 : Math.min(1, dist / lvl.dur);
@@ -921,6 +1190,18 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     for (const w of warnings){ if (Math.floor(w.t * 10) % 2) continue; ctx.fillStyle = '#ef4444'; ctx.font = '700 22px "Geist Mono",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('!', w.x, 86); }
 
     for (const s of stars) drawStar(ctx, s.x, s.y, s.kind, time + s.ph, true);
+    // golden comets and wish stars, with a ring on the ship's lane showing where they will cross
+    for (const o of lucky){
+      const col = o.kind === 'wish' ? '249,168,212' : '252,211,77';
+      if (o.y < SHIP_Y - 30){
+        const pulse = .5 + .5 * Math.sin(time * 10);
+        ctx.strokeStyle = `rgba(${col},${.35 + pulse * .4})`; ctx.lineWidth = 2; ctx.setLineDash([5, 6]);
+        ctx.beginPath(); ctx.ellipse(o.land, SHIP_Y + 4, 34, 11, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = '700 11px "Geist Mono",monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = `rgba(${col},.95)`;
+        ctx.fillText(o.kind === 'wish' ? 'CATCH · WISH' : 'CATCH · x3', o.land, SHIP_Y + 18);
+      }
+      drawLucky(ctx, o, time);
+    }
     for (const f of foes){
       if (f.type === 'meteor' || f.type === 'big') drawMeteor(ctx, f, time);
       else if (f.type === 'comet'){ if (f.warn <= 0) drawComet(ctx, f); }
@@ -934,9 +1215,11 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     for (const s of shots){ ctx.strokeStyle = 'rgba(103,232,249,.35)'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * .02, s.y + 16); ctx.stroke(); ctx.strokeStyle = '#ecfeff'; ctx.lineWidth = 2.5; ctx.stroke(); }
     for (const e of ebullets){ const eg = ctx.createRadialGradient(e.x, e.y, 1, e.x, e.y, e.r * 2); eg.addColorStop(0, '#fff'); eg.addColorStop(.35, '#f472b6'); eg.addColorStop(1, 'rgba(236,72,153,0)'); ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 2, 0, TAU); ctx.fill(); }
 
-    if (state === 'play' || state === 'cleared' || state === 'clear' || state === 'start' || state === 'paused'){
+    if (state === 'play' || state === 'cleared' || state === 'clear' || state === 'start' || state === 'paused' || state === 'wish'){
       if (P) drawShip(ctx, P.x, P.y, 1, time, P.fuel / MAX.fuel, P.inv);
-      if (P && P.power > 0){ ctx.strokeStyle = 'rgba(168,85,247,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(P.x, P.y, 28, -Math.PI / 2, -Math.PI / 2 + TAU * P.power / 10); ctx.stroke(); }
+      // timers ring the ship: gold = triple burst, blue bubble = star shield
+      if (P && P.power > 0){ ctx.strokeStyle = 'rgba(252,211,77,.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(P.x, P.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * P.power / P.powerMax); ctx.stroke(); }
+      if (P && P.shield > 0){ const sa = P.shield < 2 && Math.floor(time * 8) % 2 ? .15 : .45; const sg = ctx.createRadialGradient(P.x, P.y, 20, P.x, P.y, 40); sg.addColorStop(0, 'rgba(103,232,249,0)'); sg.addColorStop(1, `rgba(103,232,249,${sa})`); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(P.x, P.y, 40, 0, TAU); ctx.fill(); }
     }
     for (const p of parts){ ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.col; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
     ctx.globalAlpha = 1;
@@ -975,14 +1258,14 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     // centred banners: level intro, boss warning and tutorial steps
     const msg = tut && state === 'play' ? { title: TUT[tut.step].msg.toUpperCase(), sub: TUT[tut.step].sub, tut: true } : banner;
     if (msg && state !== 'start'){
-      const by = tut ? 64 : 250;
+      const by = tut ? 64 : 230, bw = Math.min(FW - 36, 780);
       ctx.textAlign = 'center';
-      ctx.fillStyle = 'rgba(4,5,10,.6)'; roundRect(ctx, 18, by - 6, FW - 36, 62, 14); ctx.fill();
+      ctx.fillStyle = 'rgba(4,5,10,.6)'; roundRect(ctx, FW / 2 - bw / 2, by - 6, bw, 62, 14); ctx.fill();
       ctx.strokeStyle = msg.warn ? 'rgba(239,68,68,.7)' : 'rgba(255,255,255,.18)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.font = '700 15px "Geist Mono",monospace'; ctx.fillStyle = msg.warn ? (Math.floor(time * 4) % 2 ? '#ef4444' : '#fff') : '#fff';
       ctx.fillText(msg.title, FW / 2, by + 16);
       ctx.font = '500 12.5px "Geist",sans-serif'; ctx.fillStyle = '#cbd5e1';
-      wrapText(msg.sub, FW / 2, by + 36, FW - 60, 15);
+      wrapText(msg.sub, FW / 2, by + 36, bw - 30, 15);
     }
     if (state === 'play' && P){
       // short reminders when a bar is low, in that bar's colour
@@ -992,7 +1275,16 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
       if (P.ammo <= 0) lows.push(['NO AMMO · CATCH THE AMBER STAR', '#F59E0B']);
       else if (P.ammo / MAX.ammo < LOW.ammo) lows.push(['LOW AMMO · AMBER STAR COMING', '#F59E0B']);
       if (P.hull / MAX.hull < LOW.hull) lows.push(['HULL LOW · GREEN STAR COMING', '#22C55E']);
-      ctx.font = '700 12px "Geist Mono",monospace'; ctx.textAlign = 'center';
+      // active wishes and the triple burst, with seconds left, bottom left
+      const on = [];
+      if (P.power > 0) on.push(['TRIPLE BURST ' + Math.ceil(P.power) + 's', '#FCD34D']);
+      if (P.shield > 0) on.push(['SHIELD ' + Math.ceil(P.shield) + 's', '#67E8F9']);
+      if (P.magnet > 0) on.push(['MAGNET ' + Math.ceil(P.magnet) + 's', '#F9A8D4']);
+      if (P.dbl > 0) on.push(['x2 POINTS ' + Math.ceil(P.dbl) + 's', '#86EFAC']);
+      if (P.slow > 0) on.push(['SLOW TIME ' + Math.ceil(P.slow) + 's', '#C4B5FD']);
+      ctx.font = '700 12px "Geist Mono",monospace'; ctx.textAlign = 'left';
+      on.forEach((l, i) => { ctx.fillStyle = l[1]; ctx.fillText(l[0], 22, FH - 14 - i * 17); });
+      ctx.textAlign = 'center';
       lows.forEach((l, i) => { if (Math.floor(time * 3) % 2 === 0 || i > 0){ ctx.fillStyle = l[1]; ctx.fillText(l[0], FW / 2, FH - 14 - i * 17); } });
     }
   }
@@ -1015,7 +1307,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   }
 
   /* ---------- flow ---------- */
-  const overlays = ['start', 'pauseO', 'clearO', 'overO'];
+  const overlays = ['start', 'pauseO', 'wishO', 'clearO', 'overO'];
   function show(id){ overlays.forEach(o => $(o).classList.toggle('hide', o !== id)); }
 
   function launch(level, keepScore){
@@ -1023,15 +1315,16 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     if (!keepScore) levelStartScore = 0;
     resetLevel(level - 1);
     show(null); state = 'play'; paused = false;
-    musicStart();
+    musicStart(); layersStart();
   }
   function setPause(p){
     if (state !== 'play' && state !== 'paused') return;
-    if (p){ state = 'paused'; $('pauseTip').textContent = 'Level ' + (L + 1) + ' · ' + lvl.name + '. ' + lvl.tip; show('pauseO'); musicStop(); }
-    else { state = 'play'; show(null); musicStart(); last = performance.now(); }
+    if (p){ state = 'paused'; $('pauseTip').textContent = 'Level ' + (L + 1) + ' · ' + lvl.name + '. ' + lvl.tip; show('pauseO'); musicStop(); layersStop(); }
+    else { state = 'play'; show(null); musicStart(); layersStart(); last = performance.now(); }
   }
   function nextLevel(){
-    const keep = { hull: Math.min(MAX.hull, P.hull + 50), ammo: Math.max(120, P.ammo), fuel: MAX.fuel };
+    // ammo is never taken away between levels: it only tops up to at least 200
+    const keep = { hull: Math.min(MAX.hull, P.hull + 50), ammo: Math.max(200, P.ammo), fuel: MAX.fuel };
     levelStartScore = score; launch(L + 2, true);
     Object.assign(P, keep);
     SFX.levelUp();
@@ -1044,7 +1337,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   $('resume').addEventListener('click', e => { e.stopPropagation(); setPause(false); });
   $('pause').addEventListener('click', e => { e.stopPropagation(); initAudio(); setPause(state === 'play'); });
   $('snd').addEventListener('click', e => { e.stopPropagation(); initAudio(); setMuted(!muted); });
-  function toMenu(){ musicStop(); state = 'start'; show('start'); levelStartScore = 0; }
+  $('restart').addEventListener('click', e => { e.stopPropagation(); launch(L + 1, true); });
+  $('rotateSkip').addEventListener('click', e => { e.stopPropagation(); rotateSkipped = true; $('rotate').classList.remove('want'); });
+  function toMenu(){ musicStop(); layersStop(); state = 'start'; show('start'); levelStartScore = 0; }
 
   /* ---------- input ---------- */
   addEventListener('keydown', e => {
@@ -1052,8 +1347,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     keys[e.code] = true;
     if (e.repeat) return;
     if (e.code === 'KeyM'){ initAudio(); setMuted(!muted); }
+    if (state === 'wish' && /^(Digit|Numpad)[123]$/.test(e.code)) pickWish(+e.code.slice(-1) - 1);
     if (e.code === 'KeyP' || e.code === 'Escape') setPause(state === 'play');
-    if (e.code === 'Enter' || (e.code === 'Space' && state !== 'play')){
+    if (e.code === 'Enter' || (e.code === 'Space' && state !== 'play' && state !== 'wish')){
       if (state === 'start') launch(1);
       else if (state === 'clear') $('next').click();
       else if (state === 'over') $('retry').click();
@@ -1064,6 +1360,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   // browsers only allow sound after a tap or key press: the first one anywhere switches it on
   addEventListener('pointerdown', () => initAudio(), { capture: true });
   addEventListener('keydown', () => initAudio(), { capture: true });
+  // older iPhones only unlock sound on touchend
+  addEventListener('touchend', () => initAudio(), { capture: true, passive: true });
   // right mouse button fires; the browser menu it would normally open is switched off on this page
   document.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('mousedown', e => { if (e.button === 2){ initAudio(); rmb = true; e.preventDefault(); } });
@@ -1100,7 +1398,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   window.__sl = {
     get state(){ return state; }, get audio(){ return ac && ac.state; }, get P(){ return P; }, get boss(){ return boss; }, get foes(){ return foes; }, get stars(){ return stars; }, get tut(){ return tut; }, get score(){ return score; },
     god(v = true){ god = v; }, level: n => launch(n), get L(){ return L; }, bossNow: () => { dist = lvl.dur; tut = null; foes = []; startBoss(); }, killBoss: () => { if (boss){ boss.hpNow = 0; bossDown(); } },
-    skipTut(){ tut = null; tutDone = true; }, fill(o){ Object.assign(P, o); }, star: k => addStar(k, P.x, P.y - 120), spawn: (k, x, y) => spawn(k, x, y), setDist: d => { dist = d; }
+    skipTut(){ tut = null; tutDone = true; }, fill(o){ Object.assign(P, o); }, star: k => addStar(k, P.x, P.y - 120), spawn: (k, x, y) => spawn(k, x, y), setDist: d => { dist = d; },
+    lucky: k => addLucky(k || 'comet'), get luckyList(){ return lucky; }, wish: () => openWish(), pickWish: i => pickWish(i), get FW(){ return FW; }, get sound(){ return !!snd; },
+    pause: () => setPause(true), resume: () => setPause(false), restart: () => launch(L + 1, true), menu: () => toMenu()
   };
   resize();
   requestAnimationFrame(frame);
