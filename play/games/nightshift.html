@@ -70,6 +70,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:none}
   <p class="foot"><b>You</b> wear the yellow mask. <b>Guards</b> wear navy caps and carry torches: the pink cone is what they see. Grab the <b>green USB drive</b>, then the <b>exit door</b> turns yellow and opens. Six floors.<br>Move with WASD or arrow keys, or press and hold anywhere on the floor on touch screens. Hold Space or Shift (or toggle Shadow) to move slowly and stay half as visible. Walls block their view. R restarts, M mutes.</p>
 </main>
 
+<script src="/assets/js/game-menu.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -260,6 +261,7 @@ function caught(){
 }
 function complete(){
   G.mode='done';updHud();SND.clear();
+  if(G.level+1<LEVELS.length)menu.save(G.level+2);
   const rank=G.sightings===0?'Ghost':G.sightings<=2?'Shadow':'Operative';
   const key='L'+G.level, prev=rec[key];
   const ord={Ghost:0,Shadow:1,Operative:2};
@@ -382,8 +384,25 @@ $('#bSnd').onclick=()=>{sound=!sound;try{localStorage.setItem('nightshift.mute',
 $('#bSnd').classList.toggle('on',sound);$('#bSnd').textContent=sound?'Sound':'Muted';
 $('#bRestart').onclick=()=>{if(G.mode!=='idle')load(G.level)};
 
+// shared game menu: pause, restart, how to play, exit, saved floor
+const menu=GameMenu.create({
+  id:'nightshift',title:'Nightshift',accent:'#3a86ff',look:'light',exit:'/play/games/',
+  mount:document.querySelector('.hud'),
+  startButton:$('#ovB'),
+  levelName:n=>'Floor '+n,
+  instructions:'<ul><li><b>Move:</b> arrow keys or WASD, or hold a finger or the mouse where you want to go.</li>'+
+    '<li><b>Guards</b> wear navy caps; the pink cone is what they see. Walls block their view.</li>'+
+    '<li>Grab the <b>green USB drive</b>, then reach the <b>exit door</b>.</li>'+
+    '<li><b>Shadow</b> (Space or Shift) holds you still and harder to see.</li>'+
+    '<li>Six floors, each with tighter patrols. R restarts a floor.</li></ul><p>Your floor is saved, so next time you carry on from it.</p>',
+  isPlaying:()=>G.mode==='play',
+  pause(){G.mode='paused';ptr=null;for(const k in keys)keys[k]=false},
+  resume(){G.mode='play';last=performance.now()},
+  restart(){load(G.level)},
+  start:n=>load(Math.min(LEVELS.length,n)-1)
+});
 // start
-overlay('Nightshift','The building is empty except for the guards. Take the drive from each floor and reach the exit without being seen. Six floors, each with tighter patrols.','','Begin',()=>load(0));
+overlay('Nightshift','The building is empty except for the guards. Take the drive from each floor and reach the exit without being seen. Six floors, each with tighter patrols.','',menu.load()>1?'Continue · Floor '+menu.load():'Begin',()=>load(menu.load()-1));
 requestAnimationFrame(frame);
 })();
 </script>

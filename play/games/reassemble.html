@@ -74,6 +74,7 @@ canvas.drag{cursor:grabbing}
   <p class="foot">Drag a part anywhere onto the device, or tap a part and then tap the device. Each part shows what it does. Keyboard: press 1-9 to pick a part, then Enter to fit it, or Backspace to put the last spare part in the bin. A screw that belongs to nothing goes in the bin on the left. Hint costs ten seconds.</p>
   <span class="sr" id="sr" aria-live="polite"></span>
 </main>
+<script src="/assets/js/game-menu.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -235,6 +236,7 @@ function finish(){
   const stars=score>=800?3:score>=550?2:1;
   const prev=rec['L'+G.level];if(!prev||score>prev.score)rec['L'+G.level]={score,stars,t:+G.t.toFixed(1)};save();updHud();sWin();
   const last=G.level>=DEVICES.length-1;
+  if(!last)menu.save(G.level+2);
   setTimeout(()=>{if(G.mode!=='done')return;
     $('#ov').innerHTML=`<div class="eyebrow">${D.name} · working again</div><h2>Fixed it</h2><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div><p>${G.t.toFixed(1)} seconds, ${G.mistakes} mistake${G.mistakes===1?'':'s'}. Score ${score}. Best ${rec['L'+G.level].score}.</p><button class="btn" id="ovB">${last?'Play again from device 1':'Next device'}</button>`;
     $('#ov').className='overlay win';$('#ov').hidden=false;$('#ovB').onclick=()=>load(last?0:G.level+1);},650);
@@ -283,7 +285,24 @@ function hint(){
 $('#bHint').onclick=hint;
 $('#bRestart').onclick=()=>{if(G.mode!=='idle')load(G.level)};
 $('#bSound').onclick=()=>{sound=!sound;$('#bSound').textContent=sound?'Sound on':'Sound off';$('#bSound').classList.toggle('on',sound)};
-$('#ovB').onclick=()=>load(0);
+// shared game menu: pause, restart, how to play, exit, saved device
+const menu=GameMenu.create({
+  id:'reassemble',title:'Reassemble',accent:'#3a86ff',look:'light',exit:'/play/games/',
+  mount:document.querySelector('.ctl'),
+  startButton:$('#ovB'),
+  levelName:n=>'Device '+n+(DEVICES[n-1]?' · '+DEVICES[n-1].name:''),
+  instructions:'<ul><li><b>Drag a part</b> from the tray onto the device, or tap a part and then tap the device.</li>'+
+    '<li>Parts go in a set order: some need others fitted first. The card shows what each part does.</li>'+
+    "<li>Some parts don't belong: drop them in the bin.</li>"+
+    '<li><b>Hint</b> shows the next part but adds 10 seconds. Fewer mistakes and less time earn more stars.</li>'+
+    '<li>Keyboard: 1-9 picks a part, Enter fits it, Backspace bins it.</li></ul><p>Your device is saved, so next time you carry on from it.</p>',
+  isPlaying:()=>G.mode==='play',
+  pause(){if(G.drag){goHome(G.drag.p);G.drag=null}G.mode='paused'},
+  resume(){G.mode='play';last=performance.now()},
+  restart(){load(G.level)},
+  start:n=>load(Math.min(DEVICES.length,n)-1)
+});
+$('#ovB').onclick=()=>load(menu.load()-1);
 
 // ---- simulation + draw ----
 function update(dt){

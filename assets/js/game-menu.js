@@ -10,12 +10,15 @@
        accent: '#7C3AED',                 // optional, button colour
        instructions: '<p>Tap to hop…</p>',// HTML shown under "How to play"
        mount: document.querySelector('header .right'), // optional: where the menu button goes
-       startSlot: document.getElementById('start'),     // optional: title screen, gets a "Saved: Level 4" line
+       startSlot: document.getElementById('start'),     // optional: title screen, gets a "Saved: Level 4 · Start over" line
+       startButton: el,                   // optional, instead of startSlot on tight screens: relabelled "Continue · Level 4"
        isPlaying: () => state === 'playing',             // true while a run is live (menu then pauses it)
        pause(){ … }, resume(){ … },
        restart(){ … },                    // replay the current level
        start(level){ … },                 // start a run at this level (1 = from the beginning)
        levelName: n => 'Level ' + n,      // optional
+       look: 'light',                     // optional: white button with an ink outline, for light pages
+       saves: false, note: '…',           // optional: for a game with no levels to save (one run each time)
        exit: '/work/game/'                // optional
      });
      menu.save(level);   // call whenever a new level is reached
@@ -37,7 +40,10 @@
     '.gm-btn:hover{border-color:rgb(255 255 255/.5)}' +
     '.gm-btn svg{width:16px;height:16px}' +
     '@media (max-width:480px){.gm-btn:not(.gm-float) span{display:none}.gm-btn:not(.gm-float){padding:0}}' +
-    '.gm-float{position:fixed;z-index:60;top:max(12px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%)}' +
+    '.gm-float{position:fixed;z-index:60;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}' +
+    /* light look for the cream, hard-shadow Heist pages */
+    '.gm-btn.gm-light{background:#fff;color:#1b1b2f;border:3px solid #1b1b2f;box-shadow:3px 3px 0 #1b1b2f;font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:800}' +
+    '.gm-btn.gm-light:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1b1b2f}' +
     '.gm-ov{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;' +
       'background:rgb(4 6 12/.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s;' +
       'touch-action:manipulation;font:500 15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f1f1ee}' +
@@ -60,6 +66,8 @@
     '.gm-keys{margin-top:14px;font:500 12px ui-monospace,"Geist Mono",monospace;color:#9a9da4}' +
     '.gm-saved{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;font:500 13px/1.4 system-ui,-apple-system,sans-serif;opacity:.85}' +
     '.gm-saved b{font-weight:700}' +
+    /* the extra line must never push a title screen off the top on small phones */
+    '.gm-slot-host{overflow:auto;justify-content:safe center}' +
     '.gm-saved button{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;touch-action:manipulation;pointer-events:auto}';
 
   var MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -83,7 +91,7 @@
     var open = false, pausedByMenu = false, view = 'main';
 
     /* ---- button ---- */
-    var btn = el('button', 'gm-btn' + (o.mount ? '' : ' gm-float'), MENU_ICON + '<span>Menu</span>');
+    var btn = el('button', 'gm-btn' + (o.mount ? '' : ' gm-float') + (o.look === 'light' ? ' gm-light' : ''), MENU_ICON + '<span>Menu</span>');
     btn.type = 'button'; btn.setAttribute('aria-label', 'Game menu: pause, restart, how to play, exit'); btn.title = 'Menu (Esc or P)';
     if (o.mount) o.mount.insertBefore(btn, o.mount.firstChild); else document.body.appendChild(btn);
     ['pointerdown', 'touchstart', 'touchend', 'mousedown'].forEach(function (ev) { btn.addEventListener(ev, swallow); });
@@ -109,13 +117,13 @@
             '<div class="gm-list" style="margin-top:16px"><button class="gm-main" data-a="back">Back</button></div>';
       } else {
         h = '<div class="gm-k">' + o.title + '</div><h2 class="gm-h">' + (playing ? 'Paused' : 'Menu') + '</h2>' +
-            '<p class="gm-s">' + (lv > 1 ? 'Saved progress: <b>' + name(lv) + '</b>' : 'Progress saves in this browser as you go.') + '</p><div class="gm-list">' +
+            '<p class="gm-s">' + (o.saves === false ? (o.note || '') : lv > 1 ? 'Saved progress: <b>' + name(lv) + '</b>' : 'Progress saves in this browser as you go.') + '</p><div class="gm-list">' +
             (playing
               ? '<button class="gm-main" data-a="resume">▶ Resume</button>' +
-                '<button data-a="restart">↻ Restart level</button>'
+                '<button data-a="restart">↻ ' + (o.saves === false ? 'Restart' : 'Restart level') + '</button>'
               : '<button class="gm-main" data-a="start">▶ ' + (lv > 1 ? 'Continue <small>' + name(lv) + '</small>' : 'Start') + '</button>') +
             '<button data-a="how">? How to play</button>' +
-            (lv > 1 || playing ? '<button data-a="new">⟲ New game <small>from ' + name(1) + '</small></button>' : '') +
+            ((lv > 1 || playing) && o.saves !== false ? '<button data-a="new">⟲ New game <small>from ' + name(1) + '</small></button>' : '') +
             '<a href="' + exit + '" data-a="exit">✕ Exit</a></div>';
       }
       card.innerHTML = h;
@@ -169,20 +177,23 @@
 
     /* ---- title screen: "Saved: Level 4 · Start over" ---- */
     var slot = null;
+    if (o.startSlot) o.startSlot.classList.add('gm-slot-host');
     function refreshSlot() {
-      if (!o.startSlot) return;
       var lv = saved();
+      if (!o.startSlot) return;
       if (lv <= 1) { if (slot) { slot.remove(); slot = null; } return; }
       if (!slot) {
         slot = el('div', 'gm-saved');
         ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'click'].forEach(function (ev) { slot.addEventListener(ev, swallow); });
-        slot.addEventListener('click', function (e) { if (e.target.closest('[data-a="new"]')) { store.del(KEY); refreshSlot(); } });
+        slot.addEventListener('click', function (e) { if (e.target.closest('[data-a="new"]')) { store.del(KEY); refreshSlot(); (o.start || noop)(1); } });
         var anchor = o.slotBefore || null;
         if (anchor && anchor.parentNode === o.startSlot) o.startSlot.insertBefore(slot, anchor); else o.startSlot.appendChild(slot);
       }
-      slot.innerHTML = '<span>Carry on from <b>' + name(lv) + '</b></span><span aria-hidden="true">·</span><button type="button" data-a="new">Start over</button>';
+      slot.innerHTML = '<span>Saved: <b>' + name(lv) + '</b></span><span aria-hidden="true">·</span><button type="button" data-a="new">Start over from ' + name(1) + '</button>';
     }
     refreshSlot();
+    // tight title screens: the game's own start button says "Continue · Floor 3" instead of adding a line
+    if (o.startButton && saved() > 1) o.startButton.textContent = 'Continue · ' + name(saved());
 
     return {
       save: function (level) { level = Math.floor(level) || 1; if (level > saved()) { store.set(KEY, { level: level, at: Date.now() }); refreshSlot(); } },
