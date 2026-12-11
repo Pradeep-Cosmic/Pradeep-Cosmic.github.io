@@ -595,5 +595,7 @@ html.curs .panel input{cursor:text}
 .g-play{align-self:flex-start;margin-top:8px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;color:#fff;background:var(--grad,linear-gradient(115deg,#7C3AED,#EC4899))}
 .sec-head .more{color:var(--ink);font-weight:500;white-space:nowrap}
 @media(min-width:1001px){.g-meta{padding:13px 14px 15px}.g-meta b{font-size:17px}.g-d{font-size:13.5px;min-height:calc(3 * 1.45em)}}
-@media(max-width:1000px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* nine games: a tidy 3 x 3 on wide screens instead of 5 + 4 */
+@media(min-width:1001px){.games:has(> :nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.games:has(> :nth-child(9):last-child) .g-d{min-height:calc(2 * 1.45em)}}
+@media(max-width:1000px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.games > :last-child:nth-child(odd){grid-column:1 / -1}.games > :last-child:nth-child(odd) .g-art{aspect-ratio:21/9}}
 @media(max-width:480px){.g-meta{padding:12px 12px 14px}.g-meta b{font-size:16px}.g-d{font-size:13px;min-height:calc(3 * 1.45em)}}
