@@ -60,6 +60,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 .keys kbd{font:600 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink)}
 .tap{display:inline-flex;align-items:center;gap:8px;padding:14px 34px;border-radius:99px;background:linear-gradient(115deg,#06B6D4,#7C3AED);color:#fff;font:600 16px var(--sans);border:0;cursor:pointer;touch-action:manipulation}
 .tap:active{transform:scale(.96)}
+.skipTut{position:absolute;right:14px;bottom:14px;z-index:4;padding:9px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(4,5,10,.7);color:#fff;font:600 13px var(--sans);cursor:pointer;touch-action:manipulation}
+.skipTut.hide{display:none}
 .tap.alt{background:transparent;border:1px solid var(--line);padding:12px 26px;font-size:15px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .big{font:700 30px var(--mono);color:var(--ink)}
@@ -131,6 +133,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   </header>
   <div class="stage">
     <canvas id="c"></canvas>
+    <button class="skipTut hide" id="skipTut">Skip tutorial ▸</button>
 
     <div class="overlay" id="start">
       <h1>Starlance</h1>
@@ -190,7 +193,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     </div>
   </div>
 </div>
-<script src="/assets/js/game-menu.js"></script>
+<script src="/assets/js/game-menu.js?v=20261211"></script>
 <script>
 (function(){
   'use strict';
@@ -680,6 +683,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     makeBg();
     scenery.push({ y: -260, x: Math.random() < .5 ? rnd(-40, 120) : rnd(FW - 120, FW + 40), r: rnd(50, 90), p: pick(LEVELS.map(l => l.planet).filter(p => p.t !== 'hole')) });
     tut = (L === 0 && !tutDone) ? { step: 0, t: 0, moved: 0, fired: 0, kills: 0 } : null;
+    $('skipTut').classList.toggle('hide', !tut);
     banner = { title: 'LEVEL ' + (L + 1) + ' · ' + lvl.name.toUpperCase(), sub: lvl.tip, t: 3.6 };
     $('lv').textContent = L + 1;
     mus.bpm = 104 + L * 7; mus.boss = false;
@@ -689,20 +693,27 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   const TUT = [
     { msg: 'Move your ship', sub: 'Left and right arrows, or A and D. On a phone, drag left or right.', done: s => s.moved > 260 },
     { msg: 'Your lasers never stop', sub: 'The ship fires by itself all the time, even while you catch stars. Every shot uses exactly 1 ammo: watch the AMMO number count down.', done: s => s.fired >= 14 },
-    { msg: 'Shoot 4 meteors', sub: "Don't crash into them: crashes damage your HULL.", done: s => s.kills >= 4, enter(){ for (let i = 0; i < 4; i++) spawn('meteor', 80 + i * 95, -40 - i * 90); }, tick(){ if (foes.length < 2) spawn('meteor', clamp(P.x + rnd(-70, 70), 40, FW - 40), -30); } },
+    { msg: 'Shoot 4 meteors', sub: "Don't crash into them: crashes damage your HULL.", done: s => s.kills >= 4, enter(){ for (let i = 0; i < 4; i++) spawn('meteor', clamp(P.x + (i - 1.5) * 70, 40, FW - 40), -40 - i * 80); }, tick(){ if (foes.length < 2) spawn('meteor', clamp(P.x + rnd(-40, 40), 40, FW - 40), -30); } },
     { msg: 'Green star = HEAL', sub: 'It comes when your HULL drops under half and repairs 60. Slide under it.', done: () => !stars.some(s => s.tut), enter(){ addStar('heal', clamp(P.x + 220, 60, FW - 60), -20, true); } },
     { msg: 'Amber star = AMMO', sub: 'When AMMO runs low, this star comes and adds 100 shots. Your lasers keep firing while you catch it.', done: () => !stars.some(s => s.tut), enter(){ addStar('ammo', clamp(P.x - 260, 60, FW - 60), -20, true); } },
     { msg: 'Blue star = FUEL', sub: 'Fuel burns while you fly. When FUEL runs low, this star comes and adds 40.', done: () => !stars.some(s => s.tut), enter(){ addStar('fuel', clamp(P.x + 260, 60, FW - 60), -20, true); } },
     { msg: 'Golden comet = TRIPLE BURST', sub: 'Slide under it, or shoot it, as it streaks past: three lasers for 12 seconds, still 1 ammo a shot.', done: () => !lucky.length, enter(){ addLucky('comet'); } },
     { msg: 'Aliens: 50 points', sub: 'They are worth the most, but they shoot back. Dodge the pink shots.', done: () => !foes.some(f => f.tut), enter(){ const f = spawn('saucer', FW / 2, -30); f.tut = true; f.hp = 2; } },
-    { msg: 'Fly to Luna Gate', sub: 'Keep all three bars up. A boss waits at the end.', done: s => s.t > 3.2 }
+    { msg: 'Fly to Luna Gate', sub: 'Keep all three bars up. A boss waits at the end.', done: s => s.t > 2.4, max: 3 }
   ];
+  function endTut(){
+    // leftovers from the tutorial (a looping star, the practice alien) are cleared so the real level starts clean
+    tut = null; tutDone = true; store.set('starlance-tut', '1');
+    stars = stars.filter(s => !s.tut); foes = foes.filter(f => !f.tut);
+    $('skipTut').classList.add('hide');
+  }
   function tutUpdate(dt){
     const s = tut, st = TUT[s.step]; s.t += dt;
     if (st.tick) st.tick();
-    if (st.done(s) && s.t > 1){
+    // never let a step hold the game: if the player hasn't done it after a while, move on anyway
+    if ((st.done(s) && s.t > .6) || s.t > (st.max || 7)){
       s.step++; s.t = 0; SFX.beep();
-      if (s.step >= TUT.length){ tut = null; tutDone = true; store.set('starlance-tut', '1'); return; }
+      if (s.step >= TUT.length){ endTut(); return; }
       if (TUT[s.step].enter) TUT[s.step].enter();
     }
   }
@@ -1325,17 +1336,19 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     Object.assign(P, keep);
     SFX.levelUp();
   }
+  let menu = null;
   $('go').addEventListener('click', e => { e.stopPropagation(); launch(menu ? menu.load() : 1); });
   $('next').addEventListener('click', e => { e.stopPropagation(); launch(1); });
   $('retry').addEventListener('click', e => { e.stopPropagation(); launch(L + 1, true); });
   $('menu').addEventListener('click', e => { e.stopPropagation(); toMenu(); });
   $('snd').addEventListener('click', e => { e.stopPropagation(); initAudio(); setMuted(!muted); });
+  $('skipTut').addEventListener('click', e => { e.stopPropagation(); if (tut){ endTut(); SFX.beep(); banner = { title: 'LEVEL 1 · ' + lvl.name.toUpperCase(), sub: lvl.tip.replace(/^Tutorial\. /, ''), t: 3 }; } });
   $('rotateSkip').addEventListener('click', e => { e.stopPropagation(); rotateSkipped = true; $('rotate').classList.remove('want'); });
-  function toMenu(){ musicStop(); layersStop(); state = 'start'; show('start'); levelStartScore = 0; goLabel(); }
+  function toMenu(){ $('skipTut').classList.add('hide'); musicStop(); layersStop(); state = 'start'; show('start'); levelStartScore = 0; goLabel(); }
   function goLabel(){ const n = menu ? menu.load() : 1; $('go').textContent = n > 1 ? 'Continue · Level ' + n + ' ▸' : 'Launch ▸'; }
 
   /* ---------- shared game menu (pause, restart level, how to play, exit) with the level saved in this browser ---------- */
-  const menu = window.GameMenu ? GameMenu.create({
+  try { menu = window.GameMenu ? GameMenu.create({
     id: 'starlance', title: 'Starlance', accent: '#7C3AED',
     mount: document.querySelector('header .right'),
     startSlot: $('start'), slotBefore: $('go'),
@@ -1352,7 +1365,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
     resume: () => setPause(false),
     restart: () => launch(L + 1, true),
     start: n => launch(n)
-  }) : null;
+  }) : null; } catch (err) { menu = null; console.warn('Starlance: game menu failed, playing without it', err); }
   goLabel();
 
   /* ---------- input ---------- */
@@ -1408,11 +1421,11 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
   }
 
   // attract mode behind the start screen
-  resetLevel(0); tut = null; banner = null;
+  resetLevel(0); tut = null; banner = null; $('skipTut').classList.add('hide');
   window.__sl = {
     get state(){ return state; }, get audio(){ return ac && ac.state; }, get P(){ return P; }, get boss(){ return boss; }, get foes(){ return foes; }, get stars(){ return stars; }, get tut(){ return tut; }, get score(){ return score; },
     god(v = true){ god = v; }, level: n => launch(n), get L(){ return L; }, bossNow: () => { dist = lvl.dur; tut = null; foes = []; startBoss(); }, killBoss: () => { if (boss){ boss.hpNow = 0; bossDown(); } },
-    skipTut(){ tut = null; tutDone = true; }, fill(o){ Object.assign(P, o); }, star: k => addStar(k, P.x, P.y - 120), spawn: (k, x, y) => spawn(k, x, y), setDist: d => { dist = d; },
+    skipTut(){ if (tut) endTut(); }, fill(o){ Object.assign(P, o); }, star: k => addStar(k, P.x, P.y - 120), spawn: (k, x, y) => spawn(k, x, y), setDist: d => { dist = d; },
     lucky: k => addLucky(k || 'comet'), get luckyList(){ return lucky; }, wish: () => openWish(), pickWish: i => pickWish(i), get FW(){ return FW; }, get sound(){ return !!snd; },
     pause: () => menu ? menu.open() : setPause(true), resume: () => menu ? menu.close() : setPause(false), restart: () => launch(L + 1, true), menu: () => toMenu(), get saved(){ return menu ? menu.load() : 1; }
   };

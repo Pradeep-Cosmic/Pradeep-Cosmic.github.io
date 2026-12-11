@@ -41,14 +41,13 @@ window.PK_DATA = {
         { t: 'Mockup Frame', case: '/play/tools/mockup-frame/', d: 'Drop in a screenshot and get a presentation mockup in a phone, laptop or browser frame, ready to download.', a: 'signal', g: 2, img: '/img/software/mockup-frame-1.webp' }
       ] },
     { k: 'game', t: 'Game design', s: 'Game UI, characters and worlds', a: 'game', g: 1, cover: '/img/game/pulse-1.webp',
-      intro: 'Game interfaces, characters and worlds, and ten games you can play right here in the browser.',
+      intro: 'Game interfaces, characters and worlds, and nine games you can play right here in the browser.',
       projects: [
         { t: 'Overload', case: '/case-studies/overload/', d: 'Survive a workday in three minutes: an arcade roguelite of pings, emails and meetings. Case study and playable game.', a: 'game', g: 2, img: '/img/game/overload-1.webp', gal: ['/img/game/overload-1.webp', '/img/game/overload-2.webp', '/img/game/overload-3.webp'] },
         { t: 'Starlance', case: '/play/starlance/', d: 'A retro space shooter: fly from the Moon to a black hole across eight levels, blast meteors and aliens, catch stars for hull, ammo and fuel, and beat eight bosses.', a: 'game', g: 3, img: '/img/game/starlance-1.webp' },
         { t: 'Orbit', case: '/play/orbit/', d: 'A one-tap space game: hop outward past six worlds, from a ringed giant to a black hole, in time with the music.', a: 'game', g: 2, img: '/img/game/orbit-1.webp' },
         { t: 'Pulse', case: '/play/pulse/', d: 'A disco piano rhythm game: notes fall onto real piano keys and every hit plays the tune. Ten levels, a new song every time.', a: 'game', g: 1, img: '/img/game/pulse-1.webp' },
-        { t: 'Rally Ridge', case: '/play/racing/', d: 'A hill racing game: pick a car, buggy, sports car or big-wheel off-roader and race eight levels of hills, gaps and weather, against rivals in two of them. Grab coins, fuel and repairs.', a: 'game', g: 2, img: '/img/game/racing-1.webp' },
-        { t: 'Boundary', case: '/play/cricket/', d: 'A cricket batting game, eleven players a side: bat right or left-handed, time each shot from the TV view, hit into the gaps and chase the target across eight matches.', a: 'game', g: 4, img: '/img/game/cricket-1.webp' },
+        { t: 'Summit Rush', case: '/play/summit-rush/', d: 'A mountain hill climb game: bouncy suspension, flips and air time, a boost button, and roads of mud, ice, wet rock and lava gaps that are tough from level one.', a: 'game', g: 4, img: '/img/game/summit-rush-1.webp' },
         { t: 'Spark', case: '/play/spark/', d: 'A calm logic puzzle: turn the wire tiles so power flows from the battery to every lamp, across twelve boards that grow step by step.', a: 'game', g: 1, img: '/img/game/spark-1.webp' },
         { t: 'The Heist', case: '/play/games/', d: 'Two short games, one heist: find the combination in Vault, then slip past the guards in Nightshift.', a: 'game', g: 3, img: '/img/game/nightshift-1.webp', gal: ['/img/game/nightshift-1.webp', '/img/game/vault-1.webp'] },
         { t: 'Reassemble', case: '/play/games/reassemble.html', d: 'A calm repair puzzle: put six gadgets back together, from a GPS tracker to a drone, with less help each time.', a: 'game', g: 4, img: '/img/game/reassemble-1.webp' }
@@ -125,8 +124,7 @@ window.PK_DATA = {
   games: [
     { t: 'Orbit', k: 'One tap', d: 'Start slow and hop past six worlds to a black hole.', img: '/img/game/thumbs/orbit.webp', href: '/play/orbit/' },
     { t: 'Starlance', k: 'Space shooter', d: 'Blast across eight levels and beat the bosses.', img: '/img/game/thumbs/starlance.webp', href: '/play/starlance/' },
-    { t: 'Rally Ridge', k: 'Racing', d: 'Four vehicles, eight levels of hills, gaps and weather.', img: '/img/game/thumbs/racing.webp', href: '/play/racing/' },
-    { t: 'Boundary', k: 'Cricket', d: 'Time your shot, find the gap, chase the target.', img: '/img/game/thumbs/cricket.webp', href: '/play/cricket/' },
+    { t: 'Summit Rush', k: 'Hill climb', d: 'Flip, boost and slide up eight extreme mountain roads.', img: '/img/game/thumbs/summit-rush.webp', href: '/play/summit-rush/' },
     { t: 'Spark', k: 'Logic puzzle', d: 'Turn the wires to light every lamp on twelve boards.', img: '/img/game/thumbs/spark.webp', href: '/play/spark/' },
     { t: 'Pulse', k: 'Rhythm', d: 'Disco piano: hit the falling notes, play the song.', img: '/img/game/thumbs/pulse.webp', href: '/play/pulse/' },
     { t: 'Overload', k: 'Arcade', d: 'Survive a workday of bells, emails and meetings.', img: '/img/game/thumbs/overload.webp', href: '/play/overload/' },
