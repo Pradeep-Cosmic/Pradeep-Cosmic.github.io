@@ -52,7 +52,7 @@
   "kick": "Case study · Game design",
   "title": "Nine browser games",
   "titleGrad": null,
-  "desc": "Orbit, Starlance, Rally Ridge, Spark, Pulse, Overload, Vault, Nightshift and Reassemble: small games that teach themselves, sound good and run on any phone.",
+  "desc": "Orbit, Starlance, Summit Rush, Spark, Pulse, Overload, Vault, Nightshift and Reassemble: small games that teach themselves, sound good and run on any phone.",
   "imgs": [
    "/img/game/orbit-1.webp"
   ],
@@ -268,13 +268,13 @@
   "pos": "center"
  },
  {
-  "slug": "play-racing",
+  "slug": "play-summit-rush",
   "kick": "Play · Game design",
-  "title": "Rally Ridge",
+  "title": "Summit Rush",
   "titleGrad": null,
-  "desc": "A hill racing game: four vehicles, eight levels of hills, gaps and weather, two races against rivals, and coins, fuel and repairs to grab.",
+  "desc": "A mountain hill climb game: bouncy suspension, flips, a boost button, and mud, ice and lava-gap roads that are extreme from level one.",
   "imgs": [
-   "/img/game/racing-1.webp"
+   "/img/game/summit-rush-1.webp"
   ],
   "pos": "center"
  },
