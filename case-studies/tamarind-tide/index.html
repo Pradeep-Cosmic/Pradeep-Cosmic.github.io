@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamarind & Tide brand identity | Pradeep</title>
+<meta name="description" content="Tamarind & Tide, a food and restaurants brand identity concept: Coastal plates, cooked loud. Case study, research, logo guidelines, colour, type, voice and design creations.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Young+Serif&family=DM+Sans:wght@400;600&family=Space+Grotesk:wght@500;700&family=Lora:wght@600&family=Nunito+Sans:wght@400;700&family=Baloo+2:wght@700;800&family=Nunito:wght@400;700&family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500&family=Syne:wght@700;800&family=Manrope:wght@400;600&family=Chakra+Petch:wght@600;700&family=Rubik:wght@400;600&family=Fraunces:opsz,wght@9..144,700&family=Work+Sans:wght@400;600&family=Italiana&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111113);--ink:light-dark(#141414,#f1f0ec);--mute:light-dark(#5b5b5b,#a9a8a3);--line:light-dark(#e6e4df,#2a2a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+img,svg{max-width:100%;display:block}
+h1,h2,h3,h4{margin:0;line-height:1.08}
+p{margin:0}
+a{color:inherit}
+button{font:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:13px;opacity:.75}
+
+/* home */
+.home .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:clamp(24px,3vw,40px)}
+.home h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.home .lede{color:var(--mute);font-size:17px;max-width:48ch}
+.home .note{color:var(--mute);margin-top:10px;opacity:1}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;text-decoration:none;border-radius:18px;overflow:hidden;transition:transform .25s ease}
+.tile:hover,.tile:focus-visible{transform:translateY(-4px)}
+.tile:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.tile .mk{aspect-ratio:1/1;display:grid;place-items:center;padding:22%}
+.tile .lb{padding:10px 14px 12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tile .lb b{font:600 16px/1.2 "Inter Tight",sans-serif}
+.tile .lb span{font-size:13px;opacity:.85;text-align:right}
+.inside{margin-top:clamp(28px,4vw,48px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.inside div{border-top:2px solid var(--ink);padding-top:10px}
+.inside b{display:block;font:600 16px "Inter Tight",sans-serif}
+.inside span{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.home .top{grid-template-columns:1fr}.inside{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .lb{flex-direction:column;gap:0}.tile .lb span{text-align:left}.inside{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* brand book */
+.bk{font-family:var(--fb)}
+.bk h1,.bk h2,.bk h3,.bk .disp{font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls,0)}
+.s-bb{background:var(--bb);color:var(--bi)}
+.s-l{background:var(--p1);color:var(--p0)}
+.s-d{background:var(--p0);color:var(--p1)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+.bar a,.bar button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid currentColor;text-decoration:none;font:600 15px Inter,sans-serif;background:none;color:inherit;cursor:pointer}
+.bar .pn{display:flex;gap:8px}
+.bar a:focus-visible,.secnav button:focus-visible,.replay:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 56px;align-items:center}
+.cover .fld{display:inline-block;border:1.5px solid currentColor;border-radius:99px;padding:3px 12px;font:600 13px Inter,sans-serif;margin-bottom:16px}
+.cover h1{font-size:clamp(46px,7vw,92px);line-height:.98}
+.cover .tg{font-family:var(--fd);font-weight:var(--fw);font-size:clamp(22px,2.8vw,32px);margin-top:14px;line-height:1.15}
+.cover .st{font-size:17px;margin-top:18px;max-width:56ch;opacity:.92}
+.hero-mk{background:var(--p1);border-radius:var(--r,28px);aspect-ratio:1/1;display:grid;place-items:center;padding:20%;position:relative;max-width:480px;width:100%;justify-self:end}
+.replay{position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--p0);color:var(--p1);font:600 14px Inter,sans-serif;cursor:pointer}
+.secnav{display:flex;gap:8px;overflow-x:auto;padding-block:14px;scrollbar-width:none}
+.secnav button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:color-mix(in srgb,var(--bi) 12%,transparent);color:inherit;font:600 15px Inter,sans-serif;cursor:pointer}
+@media(max-width:820px){.cover .wrap{grid-template-columns:1fr}.hero-mk{justify-self:start;max-width:340px}}
+
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;margin-bottom:clamp(20px,3vw,32px)}
+.sh h2{font-size:clamp(32px,4vw,48px)}
+.sh p{max-width:52ch;opacity:.85;font-size:16px}
+.k{font:600 14px Inter,sans-serif;opacity:.7;margin-bottom:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.two,.three{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pnl{border-radius:var(--r,20px);padding:clamp(18px,2.2vw,26px);background:color-mix(in srgb,currentColor 6%,transparent)}
+.pnl h3{font-size:22px;margin-bottom:8px}
+.big{font-size:clamp(19px,2vw,23px);line-height:1.4}
+.goals{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.goals li{display:flex;gap:12px;align-items:flex-start}
+.goals li::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--p2);margin-top:7px}
+.blk{margin-top:clamp(36px,5vw,56px)}
+.blk>h3{font-size:clamp(24px,2.6vw,30px);margin-bottom:6px}
+.blk>.note{margin-bottom:16px}
+
+/* research */
+.per{display:flex;gap:14px;align-items:flex-start}
+.per .av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--p2);display:grid;place-items:center;color:var(--p0);font:700 20px Inter,sans-serif}
+.per b{display:block;font-size:17px}
+.map{position:relative;aspect-ratio:1/1;max-width:460px;width:100%;margin:0 auto;border-left:2px solid currentColor;border-bottom:2px solid currentColor}
+.map::before,.map::after{content:"";position:absolute;background:currentColor;opacity:.15}
+.map::before{left:50%;top:0;bottom:0;width:1px}.map::after{top:50%;left:0;right:0;height:1px}
+.map .d{position:absolute;transform:translate(-50%,50%);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.2;text-align:center;width:120px}
+.map .d i{width:14px;height:14px;border-radius:50%;background:currentColor;opacity:.45}
+.map .d.me i{width:26px;height:26px;opacity:1;background:var(--p2);box-shadow:0 0 0 6px color-mix(in srgb,var(--p2) 30%,transparent)}
+.map .d.me{font-weight:700;font-size:15px}
+.map .ax{position:absolute;font-size:13px;opacity:.8}
+.mapw{padding:34px 24px 40px 12px}
+.ins{counter-reset:i;list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.ins li{padding-left:18px;border-left:3px solid var(--p2)}
+.pos{font-family:var(--fd);font-weight:var(--fw);font-size:clamp(22px,2.8vw,32px);line-height:1.25;max-width:32em}
+.pil b{display:block;font-family:var(--fd);font-weight:var(--fw);font-size:22px;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.steps div{border-top:3px solid currentColor;padding-top:10px;font-size:15px}
+.steps div:last-child{border-color:var(--p2)}
+.steps b{display:block;font-size:16px}
+@media(max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* logo */
+.lgt{border-radius:var(--r,18px);aspect-ratio:1/1;display:grid;place-items:center;padding:18%;position:relative}
+.lgt.on-l{background:var(--p1)}.lgt.on-d{background:var(--p0)}.lgt.on-b{background:var(--bb)}.lgt.on-a{background:var(--p3)}
+.cap{font-size:14px;margin-top:8px;opacity:.85}
+.sk>:not(.gd),.sk>:not(.gd) *{fill:none!important;stroke:currentColor!important;stroke-width:1.4!important;stroke-dasharray:none!important}
+.keep3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.s-d .lgt.on-d,.s-d .lgt.on-b{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p1) 25%,transparent)}
+.csw{position:relative;width:min(300px,100%);margin:0 auto;padding:16%;outline:1.5px dashed currentColor;outline-offset:0}
+.csw .x{position:absolute;font:600 13px 'JetBrains Mono',monospace;opacity:.8}
+.gd line,.gd circle{stroke:currentColor;stroke-width:.35;opacity:.35;fill:none}
+.gd circle{stroke-dasharray:2 2;opacity:.6}
+.cs{position:relative;padding:14%}
+.cs .box{position:absolute;inset:14%;border:1.5px dashed currentColor;opacity:.6}
+.cs .x{position:absolute;font:600 13px "JetBrains Mono",monospace;opacity:.8}
+.mins{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.mins figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px}
+.mis .lgt{overflow:hidden}
+.mis .lgt::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - 2px),#e0182d calc(50% - 2px),#e0182d calc(50% + 2px),transparent calc(50% + 2px))}
+.mis .busy{background:repeating-linear-gradient(45deg,var(--p2) 0 12px,var(--p3) 12px 24px)}
+
+/* colour */
+.sw{border-radius:var(--r,18px);overflow:hidden;display:flex;flex-direction:column}
+.sw .c{aspect-ratio:4/3;display:flex;align-items:flex-end;padding:14px;font:600 18px var(--fd)}
+.sw button{all:unset;cursor:pointer}
+.sw button:focus-visible .c{outline:3px solid var(--p2);outline-offset:-3px}
+.sw .m{padding:12px 14px;font-size:14px;line-height:1.5;background:color-mix(in srgb,currentColor 6%,transparent);flex:1}
+.sw code{font:500 13px "JetBrains Mono",ui-monospace,monospace}
+.ratio{display:flex;height:22px;border-radius:99px;overflow:hidden;margin-top:18px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--p0) 25%,transparent)}
+.pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pair{border-radius:var(--r,14px);padding:14px;display:flex;flex-direction:column;gap:6px}
+.pair .t{font-family:var(--fd);font-weight:var(--fw);font-size:24px;line-height:1}
+.pair .r{font-size:13px;font-weight:600}
+@media(max-width:820px){.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* type */
+.aa{font-family:var(--fd);font-weight:var(--fw);font-size:clamp(110px,16vw,200px);line-height:.9}
+.scale{display:grid;gap:4px}
+.scale div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.scale span{font:500 13px "JetBrains Mono",monospace;opacity:.75}
+.glyph{font-size:22px;letter-spacing:.04em;overflow-wrap:anywhere;margin-top:10px}
+@media(max-width:520px){.scale div{grid-template-columns:1fr;gap:2px}}
+
+/* voice */
+.traits{display:flex;flex-wrap:wrap;gap:10px}
+.traits span{background:var(--bi);color:var(--bb);border-radius:99px;padding:6px 18px;font-weight:600;font-size:17px}
+.sa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.sa .pnl p{font-size:18px;margin-top:6px}
+.sa .no p{text-decoration:line-through;opacity:.75}
+.hl{display:grid;gap:12px;margin-top:20px}
+.hl p{font-family:var(--fd);font-weight:var(--fw);font-size:clamp(24px,3vw,36px);line-height:1.1}
+.hl em{font-style:normal;color:var(--p2)}
+.s-bb .hl em{color:inherit;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.pat{border-radius:var(--r,20px);overflow:hidden;min-height:220px}
+@media(max-width:620px){.sa{grid-template-columns:1fr}}
+
+/* creations */
+.cr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.cr figure{margin:0;display:flex;flex-direction:column;gap:8px}
+.cr .w6{grid-column:span 6}.cr .w3{grid-column:span 3}.cr .w2{grid-column:span 2}.cr .w4{grid-column:span 4}
+.stage{flex:1;border-radius:var(--r,20px);background:var(--bb);display:grid;place-items:center;padding:clamp(18px,3vw,36px);min-height:280px}
+.stage.alt{background:color-mix(in srgb,var(--p0) 8%,var(--p1))}
+figcaption{font-size:14px;opacity:.85}
+@media(max-width:900px){.cr .w2,.cr .w4,.cr .w3{grid-column:span 3}}
+@media(max-width:620px){.cr{grid-template-columns:minmax(0,1fr)}.cr .w2,.cr .w3,.cr .w4,.cr .w6{grid-column:auto}}
+
+.card{width:100%;max-width:340px;aspect-ratio:1.75/1;background:var(--p1);color:var(--p0);border-radius:10px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px -12px rgba(0,0,0,.35);font-family:var(--fb)}
+.card .t{display:flex;align-items:center;gap:10px}
+.card .t svg{width:34px;height:34px}
+.card .t b{font-family:var(--fd);font-weight:var(--fw);font-size:20px;line-height:1;letter-spacing:var(--ls,0)}
+.card .p{font-size:13px;line-height:1.4}
+.card .p strong{display:block;font-size:15px}
+.card .ln{height:5px;border-radius:3px;background:var(--p2);width:36%}
+.card.back{background:var(--p0);color:var(--p1);align-items:center;justify-content:center;gap:10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--p1) 22%,transparent),0 14px 30px -12px rgba(0,0,0,.35)}
+.card.back svg{width:64px;height:64px;background:var(--p1);border-radius:12px;padding:8px}
+.card.back span{font-family:var(--fd);font-weight:var(--fw);font-size:15px}
+.cards{display:grid;gap:14px;width:100%;justify-items:center}
+.post{width:100%;max-width:280px;outline:1px solid color-mix(in srgb,var(--p1) 18%,transparent);aspect-ratio:1/1;background:var(--p0);color:var(--p1);border-radius:8px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 14px 30px -12px rgba(0,0,0,.35)}
+
+.post.v3{background:var(--p1);color:var(--p0)}
+.post .q{font-family:var(--fd);font-weight:var(--fw);font-size:clamp(21px,2.2vw,27px);line-height:1.1;letter-spacing:var(--ls,0)}
+.post .q em{font-style:normal;color:var(--p2)}
+.post.v2{background:var(--p2);color:var(--p0)}.post.v2 .q em{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.post .f{display:flex;justify-content:space-between;align-items:center;gap:6px;font:500 13px var(--fb)}
+.post .f span{display:flex;align-items:center;gap:8px}
+.post .f svg{width:26px;height:26px;background:var(--p1);border-radius:6px;padding:3px}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%}
+@media(max-width:620px){.posts{grid-template-columns:1fr;justify-items:center}}
+.phone{width:200px;aspect-ratio:9/18.5;background:#0c0c0d;border-radius:30px;padding:8px;box-shadow:0 18px 34px -14px rgba(0,0,0,.5)}
+.phone .scr{height:100%;background:var(--p1);color:var(--p0);border-radius:23px;overflow:hidden;display:flex;flex-direction:column;font-family:var(--fb);font-size:13px}
+.phone .sb{display:flex;justify-content:space-between;padding:8px 16px 4px;font-size:13px;font-weight:600}
+.phone .hd{display:flex;align-items:center;gap:8px;padding:8px 14px}
+.phone .hd svg{width:24px;height:24px}
+.phone .hd b{font-family:var(--fd);font-weight:var(--fw);font-size:17px}
+.phone .bg{margin:6px 12px;background:var(--p0);color:var(--p1);border-radius:16px;padding:14px}
+.phone .bg small{font-size:13px;opacity:.8}
+.phone .bg strong{display:block;font-family:var(--fd);font-weight:var(--fw);font-size:24px;line-height:1.1;margin-top:2px}
+.phone .meter{height:6px;border-radius:3px;background:color-mix(in srgb,var(--p1) 25%,transparent);margin-top:10px}
+.phone .meter i{display:block;height:100%;border-radius:3px;background:var(--p2)}
+.phone ul{list-style:none;margin:6px 12px;padding:0;flex:1}
+.phone li{display:flex;justify-content:space-between;gap:6px;padding:8px 2px;border-bottom:1px solid color-mix(in srgb,var(--p0) 12%,transparent)}
+.phone li b{font-weight:600;text-align:right}
+.phone .cta{margin:8px 12px 14px;background:var(--p2);color:var(--cta,var(--p0));border-radius:99px;text-align:center;padding:10px;font-weight:700}
+.htag{width:180px;background:var(--p1);color:var(--p0);padding:40px 18px 20px;clip-path:polygon(22% 0,78% 0,100% 13%,100% 100%,0 100%,0 13%);position:relative;font-family:var(--fb);text-align:center;filter:drop-shadow(0 12px 16px rgba(0,0,0,.35))}
+.htag::before{content:"";position:absolute;top:14px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bb)}
+.htag svg{width:64px;margin:10px auto 8px}
+.htag b{font-family:var(--fd);font-weight:var(--fw);font-size:28px;display:block;line-height:1}
+.htag p{font-size:13px;margin-top:10px;line-height:1.4}
+.htag .pr{font-size:17px;font-weight:500;border-top:1px solid color-mix(in srgb,var(--p0) 25%,transparent);margin-top:12px;padding-top:10px}
+.ticket{width:100%;max-width:340px;display:flex;border-radius:14px;overflow:hidden;box-shadow:0 14px 30px -12px rgba(0,0,0,.4);font-family:var(--fb)}
+.ticket .m{flex:1;background:var(--p1);color:var(--p0);padding:16px;border-right:2px dashed color-mix(in srgb,var(--p0) 35%,transparent)}
+.ticket .m .r{font-family:var(--fd);font-weight:var(--fw);font-size:30px;line-height:1;display:flex;align-items:center;gap:8px}
+.ticket .m .r svg{width:28px;height:16px}
+.ticket .m .c{font-size:13px;margin-top:4px}
+.ticket .m dl{display:grid;grid-template-columns:repeat(3,auto);gap:2px 14px;margin:14px 0 0;font-size:13px}
+.ticket .m dt{opacity:.7}.ticket .m dd{margin:0;font-weight:600;grid-row:2}
+.ticket .s{width:76px;background:var(--p0);color:var(--p1);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 8px;font-size:13px;text-align:center}
+.ticket .s svg{width:44px;background:var(--p1);border-radius:10px;padding:5px}
+.mock{width:100%;max-width:300px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.3))}
+.letter{width:100%;max-width:250px;aspect-ratio:1/1.414;background:var(--p1);color:var(--p0);padding:20px 20px 0;display:flex;flex-direction:column;gap:7px;box-shadow:0 18px 30px -14px rgba(0,0,0,.4);font-family:var(--fb);font-size:9px;line-height:1.4;position:relative;overflow:hidden}
+.letter .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.letter .lh div{display:flex;align-items:center;gap:6px}
+.letter .lh svg{width:22px;height:22px}
+.letter .lh b{font-family:var(--fd);font-weight:var(--fw);font-size:13px}
+.letter i{display:block;height:5px;border-radius:3px;background:color-mix(in srgb,var(--p0) 16%,transparent)}
+.letter .ft{position:absolute;left:0;right:0;bottom:0;height:16px;background:var(--p2)}
+.letter .ft::before{content:"";position:absolute;inset:0 60% 0 0;background:var(--p0)}
+.browser{width:100%;border-radius:14px;overflow:hidden;background:var(--p1);color:var(--p0);box-shadow:0 22px 40px -18px rgba(0,0,0,.45);font-family:var(--fb)}
+.browser .chrome{display:flex;gap:6px;padding:10px 14px;background:color-mix(in srgb,var(--p0) 10%,var(--p1))}
+.browser .chrome i{width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--p0) 30%,transparent)}
+.browser nav{display:flex;align-items:center;gap:18px;padding:14px clamp(16px,3vw,32px);font-size:14px}
+.browser nav .lg{display:flex;align-items:center;gap:8px;margin-right:auto}
+.browser nav svg{width:28px;height:28px}
+.browser nav b{font-family:var(--fd);font-weight:var(--fw);font-size:19px;letter-spacing:var(--ls,0)}
+.browser nav .btn{background:var(--p0);color:var(--p1);border-radius:99px;padding:6px 14px;font-weight:600}
+.browser .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(16px,3vw,32px);padding-top:clamp(20px,4vw,48px)}
+.browser .hero h4{font-family:var(--fd);font-weight:var(--fw);font-size:clamp(28px,4vw,52px);letter-spacing:var(--ls,0);line-height:1.02}
+.browser .hero p{margin-top:12px;font-size:15px;max-width:40ch;opacity:.85}
+.browser .hero .go{display:inline-block;margin-top:18px;background:var(--p2);color:var(--cta,var(--p0));border-radius:99px;padding:10px 20px;font-weight:700;font-size:15px}
+.browser .art{border-radius:16px;overflow:hidden;aspect-ratio:4/3;position:relative;background:var(--bb)}
+.browser .art svg.pt{position:absolute;inset:0;width:100%;height:100%}
+.browser .art .lgw{position:absolute;inset:22%;background:var(--p1);border-radius:24px;display:grid;place-items:center;padding:14%}
+.browser .navl{display:contents}
+@media(max-width:620px){.browser .hero{grid-template-columns:1fr}.browser nav .navl span{display:none}}
+.next{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;text-decoration:none}
+.next b{font-family:var(--fd);font-weight:var(--fw);font-size:clamp(28px,4vw,44px)}
+footer.band{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+footer p{max-width:72ch}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+
+/* animated logo */
+.anim .pp{transform-box:fill-box;transform-origin:center;animation:pp .7s cubic-bezier(.3,1.6,.5,1) both}
+.anim .dr{animation:dr 1s cubic-bezier(.6,0,.3,1) both}
+@keyframes pp{from{opacity:0;transform:scale(.2) rotate(-12deg)}}
+@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.idle{animation:bob 4s ease-in-out 2s infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-1deg)}}
+@media(prefers-reduced-motion:reduce){.anim .pp,.anim .dr,.idle{animation:none}.tile{transition:none}}
+
+/* screenshot frames */
+.shot{width:1600px;height:1000px;overflow:hidden;position:relative}
+.shot.hero{width:2100px;height:900px}
+
+/* brand website heroes */
+.hx{position:relative;overflow:hidden;background:var(--bb);color:var(--bi);padding:0 max(5vw,16px) clamp(40px,6vw,80px)}
+.bnav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:18px 0;font:500 15px var(--fb)}
+.bnav .lg{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
+.bnav .lg svg{width:36px;height:36px;background:var(--p1);border-radius:10px;padding:3px}
+.bnav .lg b{font-family:var(--fd);font-weight:var(--fw);font-size:22px;letter-spacing:var(--ls,0)}
+.bnav nav{display:flex;gap:22px}
+.bnav .cta{background:var(--bi);color:var(--bb);border-radius:99px;padding:9px 18px;font-weight:600}
+@media(max-width:720px){.bnav nav{display:none}}
+.hx-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px;align-items:center;min-height:min(78vh,640px);padding-top:clamp(12px,3vw,40px)}
+.hx .mega{font-family:var(--fd);font-weight:var(--fw);letter-spacing:var(--ls,0);font-size:clamp(44px,6.2vw,88px);line-height:.98}
+.hx .lead{font-size:clamp(17px,1.6vw,20px);margin-top:20px;max-width:40ch;opacity:.9}
+.hx .go{display:inline-flex;align-items:center;min-height:48px;margin-top:26px;padding:0 26px;border-radius:99px;background:var(--p2);color:var(--cta,var(--p0));font-weight:700;font-size:16px}
+.hx .kick{font-weight:600;font-size:15px;opacity:.8;margin-bottom:14px}
+.scene{position:relative;height:clamp(320px,40vw,480px);perspective:1100px;display:grid;place-items:center}
+@media(max-width:820px){.hx-in{grid-template-columns:1fr;min-height:0}.scene{height:340px}}
+
+/* 1 Tamarind & Tide: bold, sticker-y, 3D takeaway box, moving tide */
+.t-tamarind-tide{--r:26px}
+.t-tamarind-tide .stk{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.t-tamarind-tide .stk span{background:var(--p1);color:var(--p0);border:3px solid var(--p0);border-radius:12px;padding:6px 14px;font-weight:700;transform:rotate(-3deg);box-shadow:4px 4px 0 var(--p0)}
+.t-tamarind-tide .stk span:nth-child(2){transform:rotate(2deg);background:var(--p3);color:var(--p1)}
+.cube{--w:230px;--h:190px;--d:170px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;animation:spin 14s linear infinite;transform:rotateX(-14deg) rotateY(-30deg)}
+.cube .f{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--p1);font-family:var(--fd)}
+.cube .fr,.cube .bk{width:var(--w);height:var(--h);background:var(--p0)}
+.cube .fr{transform:translateZ(calc(var(--d)/2))}.cube .bk{transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+.cube .fr b{font-size:22px}.cube .bk b{font-size:24px}
+.cube .fr>div{background:var(--p1);border-radius:16px;padding:8px}
+.cube .lf,.cube .rt{width:var(--d);height:var(--h);left:calc((var(--w) - var(--d))/2);background:var(--p3)}
+.cube .lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}.cube .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.cube .tp,.cube .bt{width:var(--w);height:var(--d);top:calc((var(--h) - var(--d))/2)}
+.cube .tp{background:var(--p2);transform:rotateX(90deg) translateZ(calc(var(--h)/2));box-shadow:inset 0 0 0 6px var(--p0)}.cube .bt{background:#2d170d;transform:rotateX(-90deg) translateZ(calc(var(--h)/2))}
+@keyframes spin{to{transform:rotateX(-14deg) rotateY(330deg)}}
+.t-tamarind-tide .shd{position:absolute;bottom:10%;width:260px;height:30px;border-radius:50%;background:rgba(60,30,10,.28)}
+.steam{position:absolute;top:12%;width:10px;height:60px;border-radius:10px;background:var(--p1);opacity:0;animation:steam 3s ease-in infinite}
+.steam.s1{left:44%}.steam.s2{left:50%;animation-delay:1s}.steam.s3{left:56%;animation-delay:2s}
+@keyframes steam{20%{opacity:.6}to{opacity:0;transform:translateY(-60px) scaleX(1.6)}}
+.wv{position:absolute;left:0;right:0;bottom:0;height:70px;overflow:hidden}
+.wv svg{position:absolute;left:0;width:200%;height:40px;animation:tide 9s linear infinite}
+.wv svg:first-child{bottom:28px;opacity:.9}.wv svg:last-child{bottom:4px;animation-duration:6s}
+@keyframes tide{to{transform:translateX(-50%)}}
+
+/* 2 Kosh: calm fintech, coins into the vault, tilted phone, counting number */
+.t-kosh{--r:24px}
+.t-kosh .count{font-family:var(--fd);font-weight:700;font-size:clamp(40px,5vw,64px);color:var(--p3);line-height:1;margin-bottom:18px;font-variant-numeric:tabular-nums}
+.t-kosh .vault{position:absolute;left:4%;top:16%;width:42%;max-width:220px}
+.coins{position:absolute;left:30%;top:-55%;width:40%;height:80%}
+.coins i{position:absolute;left:30%;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd27a,#e6a43a 70%);box-shadow:inset 0 0 0 3px #c98a2a;animation:drop 2.4s cubic-bezier(.5,0,.8,.6) infinite;opacity:0}
+.coins i:nth-child(2){animation-delay:.6s}.coins i:nth-child(3){animation-delay:1.2s}.coins i:nth-child(4){animation-delay:1.8s}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) rotateY(0)}15%{opacity:1}80%{opacity:1;transform:translateY(120px) rotateY(360deg) scaleX(.5)}100%{opacity:0;transform:translateY(130px) scaleX(.2)}}
+.ph3{position:absolute;right:6%;transform:rotateY(-22deg) rotateX(8deg) rotateZ(2deg);transform-style:preserve-3d;animation:float 6s ease-in-out infinite}
+.ph3 .phone{width:230px;box-shadow:-30px 40px 60px -20px rgba(0,0,0,.6)}
+@keyframes float{50%{transform:rotateY(-16deg) rotateX(4deg) translateY(-10px)}}
+
+/* 3 Nadi: soft, airy, pulse line, glass cards */
+.t-nadi{--r:32px}
+.ecg{position:absolute;left:0;top:34%;width:100%;height:200px;opacity:.55}
+.ecg path{stroke-dasharray:1;animation:ecg 4s linear infinite}
+@keyframes ecg{from{stroke-dashoffset:1}60%{stroke-dashoffset:0}to{stroke-dashoffset:-1}}
+.orb{width:min(300px,70%);aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;padding:16%;box-shadow:0 30px 60px -20px rgba(18,52,77,.35);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.04)}}
+.glass{position:absolute;background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:14px 18px;display:grid;gap:2px;box-shadow:0 16px 30px -14px rgba(18,52,77,.35);animation:float2 7s ease-in-out infinite}
+.glass small{font-size:13px;opacity:.75}.glass b{font-family:var(--fd);font-size:22px}.glass span{font-size:13px}
+.g1{left:0;top:12%}.g2{right:0;bottom:12%;animation-delay:-3s}
+.g2 b{color:#2e7d5b}
+@keyframes float2{50%{transform:translateY(-12px)}}
+
+/* 4 Chalkbird: chalkboard with wooden frame, doodles drawn live, Pip flying */
+.t-chalkbird{--r:28px}
+.t-chalkbird .hx{border:14px solid #8a5a2b;border-radius:0 0 28px 28px;background:radial-gradient(ellipse at 30% 20%,#2c5446,#1e3a30 70%)}
+.t-chalkbird .hx .mega{text-shadow:0 0 1px #fff}
+.chalk{position:absolute;inset:0;width:100%;height:100%}
+.chalk path{stroke-dasharray:1;animation:draw 1.4s ease forwards;stroke-dashoffset:1}
+.chalk path:nth-child(2){animation-delay:.4s}.chalk path:nth-child(3){animation-delay:.8s}.chalk path:nth-child(4){animation-delay:1.2s}.chalk path:nth-child(5){animation-delay:1.4s}.chalk path:nth-child(6){animation-delay:1.7s}.chalk path:nth-child(7){animation-delay:2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pip{position:absolute;width:150px;left:36%;top:30%;background:#fff;border-radius:30px;padding:16px;animation:fly 6s ease-in-out infinite}
+@keyframes fly{25%{transform:translate(30px,-24px) rotate(-6deg)}50%{transform:translate(60px,0) rotate(0)}75%{transform:translate(20px,18px) rotate(5deg)}}
+.t-chalkbird .pnl,.t-chalkbird .lgt.on-l{border:2px dashed color-mix(in srgb,currentColor 30%,transparent)}
+
+/* 5 Taana: editorial, hairlines, a loom weaving itself */
+.t-taana{--r:0px}
+.t-taana .hx-in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.t-taana .ed{border-top:1px solid currentColor;border-bottom:1px solid currentColor;padding:28px 0}
+.t-taana .mega{font-style:italic;font-weight:500}
+.t-taana .go{border-radius:0;background:transparent;border:1px solid currentColor;color:inherit}
+.loom{width:100%;height:100%;border:1px solid var(--p1)}
+.loom .th{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:weave 2.4s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes weave{to{transform:scaleX(1)}}
+.cred{position:absolute;bottom:-30px;left:0;font-style:italic;font-family:var(--fd);font-size:18px}
+.t-taana .pnl{background:transparent;border-top:1px solid currentColor;padding-left:0;padding-right:0}
+.t-taana .sh{border-bottom:1px solid currentColor;padding-bottom:16px}
+
+/* 6 Ghumo: travel journal, route with a moving pin, tilted polaroids */
+.t-ghumo{--r:14px}
+.route{width:100%;max-width:440px;margin-top:30px;overflow:visible}
+.pol{position:absolute;width:min(220px,46%);background:#fff;padding:10px 10px 36px;box-shadow:0 20px 30px -14px rgba(0,0,0,.45);transition:transform .4s}
+.pol svg{width:100%;display:block}
+.pol span{position:absolute;bottom:9px;left:12px;font:600 15px var(--fb);color:#2f2f2f}
+.p1{transform:rotate(-8deg) translate(-70%,-30%)}.p2{transform:rotate(4deg) translate(-10%,10%);z-index:2}.p3{transform:rotate(10deg) translate(60%,-40%)}
+.scene:hover .p1{transform:rotate(-12deg) translate(-90%,-36%)}.scene:hover .p3{transform:rotate(14deg) translate(80%,-46%)}
+.t-ghumo .pnl{transform:rotate(-.6deg)}.t-ghumo .pnl:nth-child(even){transform:rotate(.6deg)}
+
+/* 7 Bitbrawl: arcade CRT, glitch type, pixel fighters */
+.t-bitbrawl{--r:0px}
+.t-bitbrawl .hx{background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),var(--bb)}
+.t-bitbrawl .mega{text-transform:uppercase;position:relative}
+.gl{animation:glitch 3s steps(1) infinite}
+@keyframes glitch{0%,86%,100%{text-shadow:3px 0 var(--p3),-3px 0 var(--p2)}88%{text-shadow:-6px 2px var(--p3),6px -2px var(--p2);transform:translateX(2px)}92%{text-shadow:4px -1px var(--p3),-4px 1px var(--p2);transform:translateX(-2px)}}
+.t-bitbrawl .go{border-radius:0;box-shadow:5px 5px 0 var(--p3);color:var(--p1)}
+.crt{position:relative;width:min(520px,100%);border:10px solid #2a2b33;border-radius:18px;background:#0e0f14;overflow:hidden;transform:rotateX(10deg) rotateY(-14deg);box-shadow:0 40px 70px -30px #000,0 0 60px -10px color-mix(in srgb,var(--p3) 40%,transparent)}
+.hud{display:flex;justify-content:space-between;padding:8px 12px;font:700 13px var(--fd);color:var(--p1)}
+.hud span:nth-child(2){color:var(--p2)}
+.arena{width:100%;display:block;image-rendering:pixelated}
+.f1{animation:hop 1.2s steps(2) infinite}.f2{animation:hop 1.2s steps(2) .6s infinite}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.zap{animation:blink 1.2s steps(2) infinite}
+.press{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:700 18px var(--fd);color:var(--p1);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px);pointer-events:none}
+.t-bitbrawl .pnl,.t-bitbrawl .lgt,.t-bitbrawl .stage,.t-bitbrawl .sw{box-shadow:6px 6px 0 var(--p3)}
+.t-bitbrawl .s-l .pnl{box-shadow:6px 6px 0 var(--p2)}
+.t-bitbrawl .sh h2{text-transform:uppercase}
+
+/* 8 Mulch & Co: kraft texture, open box with a sprout, rotating stamp */
+.t-mulch{--r:6px}
+.t-mulch .hx,.t-mulch .s-bb{background:radial-gradient(circle at 20% 30%,rgba(0,0,0,.05) 1px,transparent 1.5px) 0 0/7px 7px,radial-gradient(circle at 70% 60%,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/11px 11px,var(--bb)}
+.obox{--w:250px;--h:170px;--d:180px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-32deg);animation:sway 9s ease-in-out infinite}
+@keyframes sway{50%{transform:rotateX(-18deg) rotateY(-12deg)}}
+.obox .f{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#b8925a;color:var(--p0);font-family:var(--fb);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.obox .fr,.obox .bk{width:var(--w);height:var(--h)}
+.obox .fr{transform:translateZ(calc(var(--d)/2));background:var(--bb)}.obox .bk{transform:rotateY(180deg) translateZ(calc(var(--d)/2));background:#a98450}
+.obox .fr b{font-family:var(--fd);font-size:22px}.obox .fr small,.obox .rt small{font-size:13px}
+.obox .lf,.obox .rt{width:var(--d);height:var(--h);left:calc((var(--w) - var(--d))/2)}
+.obox .lf{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:#a98450}.obox .rt{transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+.obox .bt{width:var(--w);height:var(--d);top:calc((var(--h) - var(--d))/2);transform:rotateX(-90deg) translateZ(calc(var(--h)/2));background:#7d5f35}
+.flap{position:absolute;width:var(--w);height:70px;background:#c6a26a;top:0;transform-origin:top}
+.fl1{transform:translateZ(calc(var(--d)/2)) rotateX(-125deg)}.fl2{transform:rotateY(180deg) translateZ(calc(var(--d)/2)) rotateX(-125deg);background:#b18c55}
+.sprout{position:absolute;width:110px;left:calc(50% - 55px);top:-110px;transform:rotateY(32deg);transform-origin:bottom}
+.sprout path:first-child{transform-box:fill-box;transform-origin:bottom;animation:grow 2s ease-out both}
+.sprout .lf1,.sprout .lf2{transform-box:fill-box;animation:pp 1s 1.4s cubic-bezier(.3,1.6,.5,1) both}.sprout .lf1{transform-origin:left bottom}.sprout .lf2{transform-origin:right bottom;animation-delay:1.8s}
+@keyframes grow{from{transform:scaleY(0)}}
+.badge{position:absolute;right:2%;top:4%;width:120px;animation:rot 18s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.t-mulch .pnl,.t-mulch .lgt.on-l{outline:1.5px dashed color-mix(in srgb,currentColor 35%,transparent);outline-offset:-8px}
+
+/* 9 Aangan: architectural arch with moving sun and parallax courtyard */
+.t-aangan{--r:4px}
+.t-aangan .mega{font-weight:400}
+.t-aangan .go{border-radius:0;background:var(--p2);color:var(--p0)}
+.arch{--mx:0;--my:0;position:relative;width:min(380px,82%);height:100%;border-radius:999px 999px 0 0;overflow:hidden;border:6px solid var(--p2);background:#e8dcc4}
+.arch .sky{position:absolute;inset:0;background:linear-gradient(#f4c98f,#f7e6c8 60%,#e9e4da);animation:dusk 16s ease-in-out infinite alternate}
+@keyframes dusk{to{filter:hue-rotate(-20deg) saturate(1.3)}}
+.arch .sun{position:absolute;width:70px;height:70px;border-radius:50%;background:#fff3c4;box-shadow:0 0 50px 10px rgba(255,236,180,.8);left:10%;top:40%;animation:sunpath 16s ease-in-out infinite alternate}
+@keyframes sunpath{50%{left:42%;top:14%}to{left:72%;top:40%}}
+.arch .ly{position:absolute;left:-5%;width:110%;bottom:0;height:100%}
+.arch .l1{transform:translate(calc(var(--mx)*-10px),calc(var(--my)*-6px))}
+.arch .l2{transform:translate(calc(var(--mx)*-24px),calc(var(--my)*-10px))}
+.cap2{position:absolute;bottom:-34px;font-family:var(--fd);font-size:20px}
+.t-aangan .hero-mk,.t-aangan .lgt.on-l{border-radius:999px 999px var(--r) var(--r)}
+.t-aangan .sh{border-bottom:1px solid currentColor;padding-bottom:18px}
+
+/* 10 Plotline: product UI in perspective, grid paper, live timeline */
+.t-plotline{--r:10px}
+.t-plotline .hx,.t-plotline .s-bb{background:linear-gradient(rgba(0,0,0,.06) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,rgba(0,0,0,.06) 1px,transparent 1px) 0 0/32px 32px,var(--bb)}
+.t-plotline .go{color:#fff}
+.ui{width:min(560px,100%);background:#fff;border-radius:14px;box-shadow:0 50px 80px -40px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.08);transform:rotateX(18deg) rotateY(-14deg) rotateZ(2deg);font-family:var(--fb);font-size:13px;overflow:hidden}
+.uih{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #eee}
+.uih b{font-family:var(--fd);font-size:18px}
+.tl{position:relative;padding:12px 18px 22px}
+.today{position:absolute;left:calc(138px + (100% - 156px) * .52);top:0;bottom:0;border-left:2px dashed var(--p2);z-index:1}
+.today span{position:absolute;top:2px;left:4px;color:var(--p2);font-size:12px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f2f2f2}
+.trk{position:relative;height:16px}
+.bar{position:absolute;top:0;height:16px;border-radius:5px;background:#e6e6e6;transform-origin:left;animation:barin .9s cubic-bezier(.2,.8,.2,1) both}
+.bar.done{background:var(--p3)}.bar.now{background:var(--p0)}.bar.next{background:color-mix(in srgb,var(--p2) 25%,#fff);box-shadow:inset 0 0 0 1.5px var(--p2)}
+@keyframes barin{from{transform:scaleX(0)}}
+.dot{position:absolute;top:-3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--p2);box-shadow:0 0 0 0 color-mix(in srgb,var(--p2) 50%,transparent);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{to{box-shadow:0 0 0 14px transparent}}
+.cur{position:absolute;display:flex;align-items:flex-start;gap:2px;animation:cur 7s ease-in-out infinite;left:30%;top:40%;z-index:2}
+.cur svg{width:18px}.cur span{background:var(--p2);color:#fff;font-size:12px;padding:2px 8px;border-radius:6px;margin-top:12px}
+@keyframes cur{30%{transform:translate(120px,40px)}60%{transform:translate(200px,-20px)}}
+.t-plotline .k,.t-plotline .sh p{font-family:var(--fb)}
+
+@media(prefers-reduced-motion:reduce){.bk *,.bk *::before{animation:none!important}.chalk path{stroke-dashoffset:0}.loom .th{transform:none}}
+.t-tamarind-tide .hx .go,.t-ghumo .hx .go{background:var(--p0);color:var(--p1)}
+.t-kosh .vault svg{width:100%}
+.bnav .lg b,.bnav .cta{white-space:nowrap}
+@media(max-width:440px){.bnav .cta{display:none}}
+@media(max-width:820px){.t-kosh .scene{height:440px}.ph3 .phone{width:180px}.t-kosh .vault{width:30%;top:30%}.press{font-size:13px;bottom:6%}}
+.t-kosh .vault{background:var(--p1);border-radius:28px;padding:14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+
+</style>
+<!-- share -->
+<link rel="canonical" href="https://pradeep-cosmic.github.io/case-studies/tamarind-tide/">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pradeep-cosmic.github.io/case-studies/tamarind-tide/">
+<meta property="og:title" content="Tamarind &amp; Tide brand identity | Pradeep">
+<meta property="og:description" content="A food and restaurants brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.">
+<meta property="og:image" content="https://pradeep-cosmic.github.io/assets/og/case-tamarind-tide.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Tamarind &amp; Tide brand identity | Pradeep: link preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tamarind &amp; Tide brand identity | Pradeep">
+<meta name="twitter:description" content="A food and restaurants brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.">
+<meta name="twitter:image" content="https://pradeep-cosmic.github.io/assets/og/case-tamarind-tide.jpg">
+<!-- /share -->
+</head>
+<body>
+<main id="view"></main>
+<footer class="band"><div class="wrap"><p>A concept identity by Pradeep for his portfolio. The brand, people, prices and contact details are made up. <a href="/">Back to the portfolio</a></p></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FIX="tamarind-tide";
+const B=[
+{id:"tamarind-tide",name:"Tamarind & Tide",field:"Food and restaurants",tagline:"Coastal plates, cooked loud.",
+ story:"A Konkan coast street-food kitchen with three counters in Mumbai. The identity pairs the sour-sweet brown of tamarind with the sea that brings the catch in each morning.",
+ bb:"#f2b134",bi:"#3b1f12",fd:"'Young Serif',Georgia,serif",fdn:"Young Serif",fw:400,fb:"'DM Sans',sans-serif",fbn:"DM Sans",
+ pal:[["Tamarind","#5a2e1a","Headlines, type, dark fields"],["Coconut","#fbf1e1","Backgrounds and takeaway paper"],["Turmeric","#f2b134","Signage, counters and the sun"],["Tide","#0f6e6e","Waves, menus and small details"]],
+ voice:["Warm","Bold","Playful"],say:"Fresh bombil just landed. Fry it, dip it, fight over it.",avoid:"Experience our exquisite curated culinary journey.",
+ person:["Rohan Kamat","Head chef"],post:["Friday means <em>prawn koliwada</em>.","@tamarindandtide"],
+ heads:["Bombil, but make it crunchy.","Sol kadhi is the after-party.","The coast is clear. <em>Lunch is ready.</em>"],
+ web:{h:"The Konkan coast, cooked loud.",s:"Malvani fry, sol kadhi and prawn koliwada from three counters across Mumbai.",cta:"See the menu",nav:["Menu","Counters","Order"]},
+ cs:{brief:"Three counters selling Malvani and Konkani street food needed one name and look that felt as lively as the food, printed on a paper boat as well as a six-metre shop sign, and stood out in a crowded food court.",
+  goals:["Be spotted from 30 metres away in a food court","Print cleanly in one colour on takeaway paper","Give staff a voice they can use on the counter chalkboard"],
+  aud:[["College crowd, 18 to 24","Wants big flavour for under ₹250, and food worth posting."],["Office lunch, 25 to 40","Wants quick, filling food that tastes homemade, eaten at the desk."]],
+  ax:["Everyday","Special occasion","Generic","Regional and specific"],comp:[["Mall food chains",25,20],["Fine-dining seafood",85,72],["Roadside stalls",16,60],["Cloud kitchens",42,32]],me:[32,88],
+  ins:["Coastal food in the city is either fine dining or a roadside stall, with little in between.","In a food court, bright colour and big type get noticed before a tasteful logo does.","The mark has to survive one-colour printing on cheap, greasy takeaway paper."],
+  pos:"For young Mumbaikars who want real coastal flavour on a weekday budget, Tamarind & Tide is the street-food kitchen that cooks the Konkan coast loud and fast.",
+  pil:[["Coastal and specific","Named dishes and real places, never just 'seafood'."],["Loud and joyful","Turmeric fields, big type and sizzle in the copy."],["Honest value","Prices up front and portions that fill."]]},
+ app:{k:"box",cap:"Takeaway box",title:"Prawn koliwada",sub:"Crisp, hot, a little loud"},
+ logo:p=>`<path d="M22 54a28 28 0 0 1 56 0z" fill="${p[2]}"/><path d="M12 62q9.5-8 19 0t19 0t19 0t19 0" fill="none" stroke="${p[3]}" stroke-width="7" stroke-linecap="round"/><path d="M12 78q9.5-8 19 0t19 0t19 0t19 0" fill="none" stroke="${p[0]}" stroke-width="7" stroke-linecap="round"/>`,
+ build:["A rising sun for the morning catch","Two waves for the tide","Turmeric and tamarind for the kitchen"]},
+
+{id:"kosh",name:"Kosh",field:"Fintech",tagline:"Small change, growing.",
+ story:"A savings app for people in their first job. It rounds up every UPI payment and parks the change in goals. The mark is a coin slot with a sprout, because money here is meant to grow slowly and visibly.",
+ bb:"#0c3b2e",bi:"#f4f1ea",fd:"'Space Grotesk',sans-serif",fdn:"Space Grotesk",fw:700,ls:"-.03em",fb:"Inter,sans-serif",fbn:"Inter",
+ pal:[["Banyan","#0c3b2e","Primary fields, app header, type"],["Paper","#f4f1ea","Backgrounds and cards"],["Coral","#ff6b4a","Nudges and the main button"],["Sprout","#9ad18b","Progress and growth only"]],
+ voice:["Clear","Encouraging","Honest"],say:"You saved ₹312 this week without noticing. Nice.",avoid:"Maximise your wealth potential with smart AI investing.",
+ person:["Ananya Rao","Head of product"],post:["Your chai habit just funded <em>a weekend in Goa</em>.","@kosh.app"],
+ heads:["Your chai habit, now a savings plan.","₹10 at a time is <em>still a plan</em>.","Save without the spreadsheet."],
+ web:{h:"Small change, growing.",s:"Kosh rounds up every UPI payment and parks the change in goals you choose.",cta:"Get the app",nav:["How it works","Safety","Help"]},
+ cs:{brief:"A savings app for people in their first job needed to feel safe enough to trust with a salary, yet warm and unstuffy enough that a 23-year-old opens it every week.",
+  goals:["Read as a safe place for money without looking like a bank","Make progress the hero of every screen","Scale from a 48-pixel app icon to a metro poster"],
+  aud:[["First-jobber, 22 to 27","Spends by UPI, has never kept a savings goal for long."],["Young couple, 27 to 32","Saving for a trip or a deposit, wants one shared goal."]],
+  ax:["Formal","Friendly","Investing","Saving"],comp:[["Bank apps",15,62],["Trading apps",55,12],["Payment wallets",75,42],["Wealth advisers",20,22]],me:[84,88],
+  ins:["Young earners feel that most finance brands speak to someone older and richer.","Small automatic wins, like round-ups, build the habit better than big goals.","Trust comes from plain numbers and calm colour, not gold and navy."],
+  pos:"For people in their first job who have never kept savings, Kosh is the savings app that grows small change into real goals, automatically and in plain words.",
+  pil:[["Grow slowly","Celebrate small amounts; progress is always visible."],["Plain numbers","No jargon, and every fee shown."],["Warm trust","Deep green for safety, coral for a friendly nudge."]]},
+ app:{k:"phone",cap:"App home screen",bl:"Saved this month",bv:"₹4,820",pct:64,rows:[["Round-ups","+₹312"],["Goa trip goal","64%"],["Next auto-save","Fri"]],cta:"Add money"},
+ logo:p=>`<rect x="14" y="14" width="72" height="72" rx="22" fill="${p[0]}"/><rect x="36" y="28" width="28" height="7" rx="3.5" fill="${p[1]}"/><path d="M50 76V52" stroke="${p[3]}" stroke-width="6" stroke-linecap="round"/><path d="M50 58c0-12 9-17 18-17 0 11-8 17-18 17z" fill="${p[3]}"/><path d="M50 62c0-9-7-13-14-13 0 8 6 13 14 13z" fill="${p[2]}"/>`,
+ build:["A rounded vault for safety","A coin slot on top","A sprout growing out of it"]},
+
+{id:"nadi",name:"Nadi",field:"Health and care",tagline:"Listen early.",
+ story:"A chain of preventive-health clinics that books yearly check-ups and follows up by message. Nadi means pulse; the mark holds a pulse line inside a calm circle.",
+ bb:"#f6d6cf",bi:"#12344d",fd:"Lora,Georgia,serif",fdn:"Lora",fw:600,fb:"'Nunito Sans',sans-serif",fbn:"Nunito Sans",
+ pal:[["Deep pulse","#1e5f8c","Type, the ring and signage"],["Cloud","#ffffff","Reports, screens and walls"],["Signal","#e0453a","Only for results that need action"],["Blush","#f6d6cf","Warm fields and waiting areas"]],
+ voice:["Calm","Kind","Precise"],say:"Your results are in. Two things to talk about, nothing to worry about tonight.",avoid:"Alarming symptoms? Don't ignore them!",
+ person:["Dr. Meera Sethi","Medical director"],post:["One check-up a year. <em>Twenty minutes.</em> That's the habit.","@nadi.clinics"],
+ heads:["Twenty minutes, <em>once a year</em>.","Your heart has things to say.","Check up before it's a check-in."],
+ web:{h:"Listen early.",s:"Yearly check-ups in twenty minutes, with every result explained by a real doctor.",cta:"Book a check-up",nav:["Check-ups","Clinics","Reports"]},
+ cs:{brief:"A new chain of preventive-health clinics needed an identity that feels calm rather than clinical, so people book a check-up before something goes wrong instead of after.",
+  goals:["Lower the worry of booking a check-up","Keep red only for things that need action","Work across signage, reports and text messages"],
+  aud:[["Working professional, 30 to 45","Skips check-ups, has a family history, short on time."],["Caring child, 35 to 55","Books tests for ageing parents and wants clear reports."]],
+  ax:["Clinical","Caring","Treat illness","Prevent illness"],comp:[["Hospital chains",18,25],["Diagnostic labs",30,55],["Wellness apps",80,68],["Neighbourhood GPs",64,30]],me:[76,90],
+  ins:["Health brands often lean on fear, and people delay check-ups because the experience feels alarming.","A kind, clear results message matters as much as the test itself.","Blue reads as medical and trustworthy; blush softens it without looking like a spa."],
+  pos:"For busy adults who keep putting off check-ups, Nadi is the clinic that makes yearly health checks calm, quick and clearly explained.",
+  pil:[["Calm first","Soft colour, plenty of space, no alarm red unless it matters."],["Explain clearly","Every result in plain words first, then the detail."],["Follow through","Reminders and follow-ups are part of the brand."]]},
+ app:{k:"phone",cap:"Appointment screen",bl:"Next check-in",bv:"Tue, 10:30",pct:0,rows:[["Blood panel","Ready"],["Doctor","Dr. Sethi"],["Reminder","Fast from 10 pm"]],cta:"Reschedule",ctaInk:"#ffffff"},
+ logo:p=>`<circle cx="50" cy="50" r="35" fill="none" stroke="${p[0]}" stroke-width="7"/><path d="M22 52h15l6-14 9 28 6-20 4 6h16" fill="none" stroke="${p[2]}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+ build:["A calm circle for care","A pulse line across it","Red kept for the signal alone"]},
+
+{id:"chalkbird",name:"Chalkbird",field:"Education",tagline:"Learn out loud.",
+ story:"A learning app for ages 6 to 11 that turns maths and reading into ten-minute quests. The bird, Pip, is built from shapes simple enough for a child to draw on a slate.",
+ bb:"#24463a",bi:"#ffffff",fd:"'Baloo 2',sans-serif",fdn:"Baloo 2",fw:800,fb:"Nunito,sans-serif",fbn:"Nunito",
+ pal:[["Board","#24463a","Backgrounds and type"],["Chalk","#ffffff","Screens and text on board"],["Sunny","#ffd23f","Stars, rewards and buttons"],["Sky","#6ec6ff","Pip and friendly details"]],
+ voice:["Cheerful","Simple","Curious"],say:"Three more stars and Pip can fly over the mountain!",avoid:"Complete your assigned module to improve learning outcomes.",
+ person:["Kabir Shah","Learning designer"],post:["Fractions are just <em>pizza maths</em>.","@chalkbird"],
+ heads:["Pip learned fractions. <em>You can too.</em>","Ten minutes. One quest. Big smile.","Reading is a race you always win."],
+ web:{h:"Learn out loud.",s:"Ten-minute maths and reading quests for ages 6 to 11. No ads, ever.",cta:"Try a free quest",nav:["Quests","For parents","Schools"]},
+ cs:{brief:"A learning app for ages 6 to 11 needed a character-led brand that children love and parents trust, without the noisy, ad-heavy look of most children's apps.",
+  goals:["Be loved by kids and trusted by parents","Give the mascot a shape a child can copy","Keep screens calm, with bright colour only for rewards"],
+  aud:[["Child, 6 to 11","Loves stories, stars and characters; short attention span."],["Parent, 30 to 42","Wants screen time that is real learning, with no ads."]],
+  ax:["Noisy","Calm","Entertainment","Learning"],comp:[["Cartoon video apps",20,24],["Test-prep platforms",58,84],["Puzzle games",35,42],["School portals",86,55]],me:[74,92],
+  ins:["Children connect with a character; parents connect with a promise of real progress.","Chalkboard green says school without feeling strict.","A mascot made of shapes kids can draw becomes theirs."],
+  pos:"For curious kids aged 6 to 11 and parents who want screen time to count, Chalkbird is the learning app that turns lessons into short, joyful quests.",
+  pil:[["Drawable","Every character is built from circles and triangles."],["Short and sweet","Ten-minute quests, one idea at a time."],["Proud progress","Stars and streaks that parents can see too."]]},
+ app:{k:"phone",cap:"Quest screen",bl:"Today's quest",bv:"Fractions",pct:80,rows:[["Stars","12 of 15"],["Streak","6 days"],["Up next","Reading race"]],cta:"Start quest"},
+ logo:p=>`<path d="M18 68 62 30v38z" fill="${p[3]}"/><circle cx="64" cy="36" r="13" fill="${p[3]}"/><path d="M30 68 52 48v20z" fill="${p[0]}"/><circle cx="67" cy="33" r="3.2" fill="${p[0]}"/><path d="m76 32 12 4-12 5z" fill="${p[2]}"/><path d="M14 80h72" stroke="${p[2]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 8"/>`,
+ build:["A triangle body and a round head","A wing and a beak","A chalk line to stand on"]},
+
+{id:"taana",name:"Taana",field:"Fashion",tagline:"Woven slowly, worn for years.",
+ story:"A handloom label working with forty weaving families in Chanderi and Pochampally. Taana is the warp on a loom; the mark is a literal weave, three threads over and under.",
+ bb:"#1f2a5a",bi:"#efe6d6",fd:"'Cormorant Garamond',Georgia,serif",fdn:"Cormorant Garamond",fw:600,fb:"Jost,sans-serif",fbn:"Jost",
+ pal:[["Indigo","#1f2a5a","Primary fields and type"],["Undyed","#efe6d6","Tags, paper and backgrounds"],["Saffron","#e8892b","The weft and small highlights"],["Madder","#a3242a","Seals and the maker's signature"]],
+ voice:["Quiet","Crafted","Respectful"],say:"This sari took eleven days on the loom. It should last you twenty years.",avoid:"Hurry! Flat 70% off the season's hottest drops.",
+ person:["Nandini Iyer","Founder"],post:["Eleven days on the loom. <em>Twenty years</em> in your wardrobe.","@taana.handloom"],
+ heads:["Eleven days on the loom.","Made by hand, <em>signed by name</em>.","Some things should take time."],
+ web:{h:"Woven slowly, worn for years.",s:"Handloom saris and stoles from forty weaving families, each piece signed by its maker.",cta:"Meet the weavers",nav:["Saris","Stoles","Weavers"]},
+ cs:{brief:"A handloom label needed to sell online without looking like fast fashion, and to credit the weaving families as makers rather than as a charity story.",
+  goals:["Support a premium price online","Put makers at the centre of the story","Work on a cotton tag as well as a website"],
+  aud:[["Conscious buyer, 28 to 45","Buys fewer, better pieces and wants to know who made them."],["Gift giver, 35 to 60","Looking for a meaningful wedding or festival gift."]],
+  ax:["Mass made","Handmade","Trend","Timeless"],comp:[["Fast fashion sites",16,24],["Designer labels",45,60],["State emporiums",80,68],["Marketplace sellers",56,30]],me:[88,90],
+  ins:["Handloom is often sold as charity; buyers respond better to craft and maker pride.","Indigo and natural dyes are the material, so they become the palette.","A quiet, editorial look supports a higher price online."],
+  pos:"For people who buy fewer, better clothes, Taana is the handloom label that sells woven craft as luxury, with every maker named.",
+  pil:[["Name the maker","Every tag and page credits the weaver and the days it took."],["Natural colour","Indigo, madder and saffron, taken from real dyes."],["Slow by design","Unhurried layouts, no countdowns, no shouting sales."]]},
+ app:{k:"tag",cap:"Garment hang tag",title:"Chanderi cotton-silk sari",sub:"Woven by hand in 11 days",price:"₹8,400"},
+ logo:p=>{let s="";const xs=[24,44,64];xs.forEach(y=>s+=`<rect x="16" y="${y}" width="68" height="12" rx="2" fill="${p[2]}"/>`);xs.forEach(x=>s+=`<rect x="${x}" y="16" width="12" height="68" rx="2" fill="${p[0]}"/>`);xs.forEach((y,i)=>xs.forEach((x,j)=>{if((i+j)%2==0)s+=`<rect x="${x}" y="${y}" width="12" height="12" fill="${p[2]}"/>`}));return s+`<circle cx="84" cy="84" r="6" fill="${p[3]}"/>`},
+ build:["Three saffron weft threads","Three indigo warp threads","Over and under, with a madder seal"]},
+
+{id:"ghumo",name:"Ghumo",field:"Travel",tagline:"Small trips, big stories.",
+ story:"A boutique travel company for three-to-five day trips in groups of eight. Ghumo means roam; the pin carries a rising sun for the early starts.",
+ bb:"#f26b38",bi:"#1d2b26",fd:"Syne,sans-serif",fdn:"Syne",fw:800,ls:"-.02em",fb:"Manrope,sans-serif",fbn:"Manrope",
+ pal:[["Monsoon","#2f5d50","Type, vans and the pin"],["Sand","#f3e3c3","Tickets, maps and paper"],["Sunset","#f26b38","Hero fields and the sun"],["Sky","#9fd3e6","Route lines and illustration"]],
+ voice:["Adventurous","Friendly","Practical"],say:"Bags packed? We'll sort the permits, you guard the window seat.",avoid:"Unforgettable once-in-a-lifetime luxury escapes await.",
+ person:["Arjun Mehta","Trip lead"],post:["Eight people. One van. <em>Spiti in June.</em>","@ghumo.trips"],
+ heads:["Five days. Eight people. <em>One van.</em>","Leave the planning. Bring the snacks.","Your next story starts at 5 am."],
+ web:{h:"Small trips, big stories.",s:"Three-to-five day trips across India in groups of eight, planned down to the permits.",cta:"Find a trip",nav:["Trips","How it works","Stories"]},
+ cs:{brief:"A small-group travel company needed a brand that feels like a trip with friends, not a package tour, and stands out in a feed full of beach photos.",
+  goals:["Stand out in a feed of blue sky and beaches","Feel personal, like a friend's trip","Work on tickets, vans and stickers"],
+  aud:[["Young professional, 25 to 34","Has five days of leave, wants adventure without the planning."],["Solo traveller, 24 to 40","Wants company and safety without a big tour bus."]],
+  ax:["Big tours","Small groups","Luxury","Adventure"],comp:[["Package tour operators",15,30],["Luxury resorts",30,10],["Backpacker hostels",60,60],["Booking sites",45,50]],me:[88,74],
+  ins:["Travel brands look alike: blue sky, a beach and a script font.","Small groups and short trips are the real promise, so the brand speaks like a trip lead.","Warm sunset orange owns the feed against all that blue and white."],
+  pos:"For busy people with five days of leave, Ghumo is the small-group travel company that plans short trips with big stories.",
+  pil:[["Small groups","Eight people, one trip lead, first names."],["Practical fun","Permits and packing lists in the same voice as the jokes."],["Early starts","A rising sun in the mark, warm colour on every route."]]},
+ app:{k:"ticket",cap:"Trip boarding pass",from:"BOM",to:"IXL",city:"Mumbai to Leh",d:[["Date","14 Jun"],["Group","8"],["Seat","12A"]]},
+ logo:p=>`<path d="M50 90S22 60 22 40a28 28 0 0 1 56 0c0 20-28 50-28 50z" fill="${p[0]}"/><circle cx="50" cy="40" r="11" fill="${p[2]}"/><path d="M33 52h34" stroke="${p[1]}" stroke-width="5" stroke-linecap="round"/>`,
+ build:["A map pin for the destination","A sun rising inside it","A horizon line for the early start"]},
+
+{id:"bitbrawl",name:"Bitbrawl",field:"Gaming",tagline:"Play loud.",
+ story:"An indie studio making fast brawlers for four friends on one sofa. The pixel bolt with a glitch shadow nods to arcade cabinets and to the happy chaos of local multiplayer.",
+ bb:"#15161a",bi:"#f2efe9",fd:"'Chakra Petch',sans-serif",fdn:"Chakra Petch",fw:700,fb:"Rubik,sans-serif",fbn:"Rubik",
+ pal:[["Charcoal","#15161a","Backgrounds and store pages"],["Bone","#f2efe9","Type on dark and merch"],["Riot red","#ff3b30","The bolt and calls to action"],["Glitch","#22d3ee","Shadows and offsets only"]],
+ voice:["Loud","Cheeky","Fair"],say:"New map dropped. Friendships may not survive.",avoid:"A revolutionary next-gen immersive gaming experience.",
+ person:["Zoya Khan","Game director"],post:["Four players. One couch. <em>Zero mercy.</em>","@bitbrawl"],
+ heads:["Friendships <em>may not survive</em>.","Four controllers. Zero mercy.","Loser picks the snacks."],
+ web:{h:"Play loud.",s:"Fast couch brawlers for four friends on one sofa. Rooftop Rumble is out now on PC and consoles.",cta:"Watch the trailer",nav:["Games","Studio","Press"]},
+ cs:{brief:"An indie studio needed a brand that reads instantly as a tiny store thumbnail and on a convention banner, and makes local multiplayer feel like a party.",
+  goals:["Read on a 32-pixel store icon","Carry across many future games","Look great on a booth banner and merch"],
+  aud:[["Couch gamer, 16 to 28","Plays with friends at home, loves fast rounds and trash talk."],["Streamer, 20 to 30","Needs games that are fun to watch and easy to explain."]],
+  ax:["Serious","Playful","Online","Same couch"],comp:[["Big-budget shooters",18,22],["Mobile casual games",80,30],["Retro indie studios",60,60],["Esports titles",22,35]],me:[86,88],
+  ins:["Store thumbnails are tiny, so the mark must read at 32 pixels.","Pixel art says arcade and couch play in a single look.","Red and cyan glitch colours stay bright against dark store pages."],
+  pos:"For friends who play on one sofa, Bitbrawl is the indie studio that makes loud, fast party brawlers.",
+  pil:[["Reads at 32 pixels","A chunky pixel mark with high contrast."],["Loud but fair","A cheeky voice that is never mean."],["Arcade energy","Glitch offsets, scanlines and bold caps."]]},
+ app:{k:"cover",cap:"Game cover",title:"Rooftop Rumble"},
+ logo:p=>{const m=[[4,5],[3,4],[2,3],[1,2,3,4,5],[4,5],[3,4],[2,3],[2]];let a="",b="";m.forEach((r,y)=>r.forEach(x=>{a+=`<rect x="${18+x*9}" y="${18+y*9}" width="9" height="9" fill="${p[3]}"/>`;b+=`<rect x="${14+x*9}" y="${14+y*9}" width="9" height="9" fill="${p[2]}"/>`}));return `<g>${a}</g><g>${b}</g>`},
+ build:["A lightning bolt on a pixel grid","A cyan copy for the glitch","Offset by four pixels"]},
+
+{id:"mulch",name:"Mulch & Co",field:"Sustainability",tagline:"Packaging that goes back to the ground.",
+ story:"Home-compostable mailers and food boxes for small online brands. Kraft brown is the material itself, and the leaf mark prints in a single colour to save ink.",
+ bb:"#c9a46b",bi:"#22301a",fd:"Fraunces,Georgia,serif",fdn:"Fraunces",fw:700,fb:"'Work Sans',sans-serif",fbn:"Work Sans",
+ pal:[["Moss","#3c5a2c","The mark and all type"],["Ash","#f5f1e8","Labels and screens"],["Clay","#d06a43","Facts, prices and highlights"],["Kraft","#c9a46b","The unprinted box itself"]],
+ voice:["Grounded","Factual","Warm"],say:"Tear it, soak it, compost it. Back to soil in about twelve weeks.",avoid:"The world's most revolutionary eco-friendly solution.",
+ person:["Ishaan Verma","Materials lead"],post:["Your parcel box is <em>future soil</em>.","@mulchandco"],
+ heads:["Your box, <em>future soil</em>.","Twelve weeks to compost.","Less ink. Less plastic. Less guilt."],
+ web:{h:"Packaging that goes back to the ground.",s:"Home-compostable mailers and food boxes for small brands, from 100 pieces.",cta:"Order samples",nav:["Mailers","Food boxes","The facts"]},
+ cs:{brief:"A compostable packaging maker needed a brand that small online businesses are proud to print on their boxes, without the vague green claims customers no longer trust.",
+  goals:["Look honest rather than greenwashed","Print in one colour on bare kraft","Sit comfortably beside a client's own brand"],
+  aud:[["D2C founder, 26 to 40","Ships hundreds of orders a month, wants packaging that matches their values."],["Café owner, 30 to 50","Needs takeaway boxes that are compostable and affordable."]],
+  ax:["Vague claims","Clear facts","Plastic look","Natural look"],comp:[["Plastic mailers",24,20],["Recycled-paper suppliers",45,55],["'Eco' marketplace brands",25,80],["Industrial compostables",75,35]],me:[86,86],
+  ins:["Customers are tired of leaf logos with no facts behind them.","Kraft is the material, so leaving it unprinted is the most honest design.","A one-colour mark saves ink and keeps the box easy to compost."],
+  pos:"For small brands that ship and serve every day, Mulch & Co makes home-compostable packaging, with the facts printed right on the box.",
+  pil:[["Facts on the box","Breakdown time and materials printed plainly."],["Less ink","One-colour marks, kraft left bare."],["Back to soil","Earthy colours from moss, clay and kraft."]]},
+ app:{k:"box",cap:"Compostable mailer",title:"Mailer box, medium",sub:"Home-compostable kraft"},
+ logo:p=>`<circle cx="50" cy="50" r="38" fill="${p[0]}"/><path d="M50 80c-20-12-22-38 0-58 22 20 20 46 0 58z" fill="${p[1]}"/><path d="M50 76V36M50 56l-9-8M50 64l10-9" stroke="${p[0]}" stroke-width="4" stroke-linecap="round"/>`,
+ build:["A circle of soil","A leaf growing up through it","Veins drawn as one line"]},
+
+{id:"aangan",name:"Aangan",field:"Real estate",tagline:"Homes built around light.",
+ story:"A developer of mid-rise homes where every block wraps a shared courtyard. Aangan is the open courtyard at the heart of old Indian homes; the arch frames it with a sun inside.",
+ bb:"#2a2826",bi:"#e9e4da",fd:"Italiana,Georgia,serif",fdn:"Italiana",fw:400,ls:".02em",fb:"Inter,sans-serif",fbn:"Inter",
+ pal:[["Basalt","#2a2826","Type, the arch and hoardings"],["Limestone","#e9e4da","Brochures and walls"],["Brass","#b08d57","The sun, fittings and details"],["Sage","#8a9a86","Courtyard greens and maps"]],
+ voice:["Assured","Calm","Generous"],say:"Every home faces the courtyard. Morning sun included.",avoid:"Ultra-luxurious world-class lifestyle at unbeatable prices.",
+ person:["Vikram Desai","Sales director"],post:["Every window opens onto <em>the courtyard</em>.","@aangan.homes"],
+ heads:["Every home faces <em>the courtyard</em>.","Morning sun included.","Room for grandparents. And mango trees."],
+ web:{h:"Homes built around light.",s:"Three and four bedroom homes around shared courtyards in Baner, Pune.",cta:"Book a site visit",nav:["Homes","Courtyards","Visit"]},
+ cs:{brief:"A mid-size developer needed an identity that sells calm and community rather than gold-plated luxury, for courtyard homes on the edge of the city.",
+  goals:["Stand apart from loud luxury ads","Feel premium through restraint","Hold up on large site hoardings"],
+  aud:[["Upgrading family, 32 to 45","Moving from a flat to a bigger home, wants space for kids and parents."],["Returning NRI, 35 to 55","Wants a home that feels like the courtyard houses they grew up in."]],
+  ax:["Flashy","Understated","Tower living","Community living"],comp:[["Luxury towers",18,24],["Budget housing",55,30],["Gated villas",30,65],["Township projects",62,70]],me:[86,90],
+  ins:["Property ads compete on 'luxury'; a courtyard is a quieter, more believable promise.","Families buy light, air and neighbours, so the brand shows those.","Brass and limestone feel premium without gold."],
+  pos:"For families who want space and neighbours, Aangan builds mid-rise homes around shared courtyards full of light.",
+  pil:[["Light and air","Generous space in every layout, the sun in the mark."],["Shared courtyard","Community shown in every image."],["Quiet confidence","A thin display serif and no superlatives."]]},
+ app:{k:"board",cap:"Site hoarding",title:"Courtyard homes",sub:"3 and 4 BHK · Baner, Pune"},
+ logo:p=>`<path d="M28 84V50a22 22 0 0 1 44 0v34" fill="none" stroke="${p[0]}" stroke-width="7"/><circle cx="50" cy="56" r="9" fill="${p[2]}"/><path d="M14 84h72" stroke="${p[0]}" stroke-width="7" stroke-linecap="round"/><path d="M40 70h20" stroke="${p[3]}" stroke-width="4" stroke-linecap="round"/>`,
+ build:["A courtyard arch","The sun inside it","A ground line and a garden"]},
+
+{id:"plotline",name:"Plotline",field:"Software",tagline:"Plans that keep moving.",
+ story:"Planning software for small product teams that turns goals into a living timeline. The mark is three milestones on a rising line, with the next one lit.",
+ bb:"#b8f5d0",bi:"#0a0a0a",fd:"'Inter Tight',sans-serif",fdn:"Inter Tight",fw:700,ls:"-.03em",fb:"'JetBrains Mono',monospace",fbn:"JetBrains Mono",
+ pal:[["Ink","#0a0a0a","Type and the timeline"],["White","#ffffff","The product canvas"],["Signal blue","#2f5bff","Only the next milestone"],["Mint","#b8f5d0","Marketing fields and done states"]],
+ voice:["Direct","Useful","Light"],say:"Three tasks slipped. Here's the new date, and why.",avoid:"Leverage synergies to unlock 10x productivity.",
+ person:["Sara Thomas","Co-founder"],post:["Your roadmap, <em>but it updates itself</em>.","@plotline.dev"],
+ heads:["Your roadmap, <em>but it updates itself</em>.","Three tasks slipped. Here's why.","Mondays without the status meeting."],
+ web:{h:"Plans that keep moving.",s:"Turn goals into a living timeline your whole team can read in ten seconds.",cta:"Start free",nav:["Product","Pricing","Docs"]},
+ cs:{brief:"A planning tool for small product teams needed to stand out from colourful, busy project tools and look as calm as the plans it promises.",
+  goals:["Look calm next to busy competitors","Make the next milestone the visual idea","Work as an app icon and inside the product"],
+  aud:[["Product lead, 28 to 40","Runs a team of 5 to 20 and loses Mondays to roadmap updates."],["Founder, 25 to 40","Wants one view of what ships when, without heavy process."]],
+  ax:["Heavy process","Lightweight","Task lists","Living timeline"],comp:[["Enterprise suites",18,36],["Kanban boards",60,20],["Spreadsheets",42,50],["Docs and wikis",70,44]],me:[86,88],
+  ins:["Project tools look busy, so a calm brand stands out.","Teams care most about the next milestone, so the mark lights the next dot.","Mint and signal blue feel fresh without the usual purple."],
+  pos:"For small product teams, Plotline is the planning tool that turns goals into a timeline that updates itself.",
+  pil:[["Next step lit","One accent colour, always on what's next."],["Calm by default","White space, mono labels, few colours."],["Honest dates","Slips are shown with reasons, never hidden."]]},
+ app:{k:"phone",cap:"Mobile timeline",bl:"Launch v2",bv:"12 of 18 done",pct:66,rows:[["Design review","Today"],["Beta invites","Thu"],["Ship","24 Jan"]],cta:"Open timeline",ctaInk:"#ffffff"},
+ logo:p=>`<path d="M16 82h68" stroke="${p[3]}" stroke-width="6" stroke-linecap="round"/><path d="M22 70 48 48l28-20" fill="none" stroke="${p[0]}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="70" r="9" fill="${p[0]}"/><circle cx="48" cy="48" r="9" fill="${p[0]}"/><circle cx="76" cy="28" r="11" fill="${p[2]}"/>`,
+ build:["A baseline","A rising line through two milestones","The next one lit in blue"]}
+];
+
+{
+const $=s=>document.querySelector(s);
+const hx=b=>b.pal.map(c=>c[1]);
+const C1={"tamarind-tide":1,kosh:2,nadi:1,chalkbird:2,taana:3,ghumo:1,bitbrawl:1,mulch:1,aangan:1,plotline:1};
+const mk=(b,p,cls="",lab="")=>`<svg viewBox="0 0 100 100" class="${cls}" ${lab?`role="img" aria-label="${lab}"`:'aria-hidden="true"'}>${b.logo(p||hx(b))}</svg>`;
+const svg=(b,cls="")=>mk(b,null,cls);
+const rev=b=>{const p=hx(b);return [p[1],p[0],p[2],p[3]]};
+const mono=b=>{const p=hx(b);return [p[0],p[1],p[0],p[0]]};
+const monoL=b=>{const p=hx(b);return [p[1],p[0],p[1],p[1]]};
+function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+const con=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]};
+const cmyk=h=>{const [r,g,b]=rgb(h).map(v=>v/255),k=1-Math.max(r,g,b);if(k>=1)return [0,0,0,100];return [r,g,b].map(v=>Math.round((1-v-k)/(1-k)*100)).concat(Math.round(k*100))};
+const vars=b=>{const p=hx(b);return `--bb:${b.bb};--bi:${b.bi};--fd:${b.fd};--fw:${b.fw};--fb:${b.fb};--ls:${b.ls||0};--p0:${p[0]};--p1:${p[1]};--p2:${p[2]};--p3:${p[3]}`};
+const ini=s=>s.split(/[ ,]/)[0].slice(0,1);
+const FIX=window.FIX||"";const L=id=>FIX?`/case-studies/${id}/`:`#${id}`;const HOME=FIX?"/work/brand/":"#";
+
+/* animation: pop filled shapes, draw stroked lines */
+function animate(root){root.querySelectorAll("svg.al").forEach(s=>{const k=[...s.children];const n=k.length,step=Math.min(.16,1.4/n);
+ k.forEach((el,i)=>{const stroked=el.getAttribute("stroke")&&(el.getAttribute("fill")==="none"||el.tagName==="path"&&!el.getAttribute("fill"));
+  el.classList.remove("pp","dr");
+  if(stroked){el.setAttribute("pathLength","1");el.style.strokeDasharray=el.getAttribute("stroke-dasharray")?"":"1";if(!el.getAttribute("stroke-dasharray"))el.classList.add("dr");else el.classList.add("pp")}else el.classList.add("pp");
+  el.style.animationDelay=(i*step+.15).toFixed(2)+"s"})})}
+function replay(s){const c=s.cloneNode(true);s.replaceWith(c);animate(c.parentNode)}
+
+/* mock-ups */
+const box=b=>{const p=hx(b),a=b.app;return `<svg class="mock" viewBox="0 0 300 240" role="img" aria-label="${a.title} box">
+<ellipse cx="150" cy="222" rx="120" ry="10" fill="rgba(0,0,0,.25)"/><path d="M40 70 100 40h160l-60 30z" fill="${p[2]}"/>
+<path d="M200 70l60-30v140l-60 40z" fill="${p[3]}"/><path d="M200 70l60-30v140l-60 40z" fill="rgba(0,0,0,.18)"/>
+<rect x="40" y="70" width="160" height="150" fill="${p[0]}"/><rect x="40" y="70" width="160" height="10" fill="rgba(255,255,255,.12)"/>
+<g transform="translate(92 92) scale(.56)"><rect x="4" y="4" width="92" height="92" rx="20" fill="${p[1]}"/>${b.logo(p)}</g>
+<text x="120" y="178" text-anchor="middle" fill="${p[1]}" style="font-family:${b.fd};font-weight:${b.fw};font-size:17px">${a.title}</text>
+<text x="120" y="198" text-anchor="middle" fill="${p[1]}" opacity=".85" style="font-family:${b.fb};font-size:11px">${a.sub}</text></svg>`};
+const phone=b=>{const a=b.app;return `<div class="phone"><div class="scr" style="${a.ctaInk?`--cta:${a.ctaInk}`:""}">
+<div class="sb"><span>9:41</span><span>●●● ▮</span></div><div class="hd">${svg(b)}<b>${b.name}</b></div>
+<div class="bg"><small>${a.bl}</small><strong>${a.bv}</strong>${a.pct?`<div class="meter"><i style="width:${a.pct}%"></i></div>`:""}</div>
+<ul>${a.rows.map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join("")}</ul><div class="cta">${a.cta}</div></div></div>`};
+const tag=b=>{const a=b.app;return `<div class="htag">${svg(b)}<b>${b.name}</b><p>${a.title}<br>${a.sub}</p><div class="pr">${a.price}</div></div>`};
+const ticket=b=>{const a=b.app;return `<div class="ticket"><div class="m"><div class="r">${a.from}<svg viewBox="0 0 28 16"><path d="M2 8h22m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${a.to}</div>
+<div class="c">${a.city}</div><dl>${a.d.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl></div><div class="s">${svg(b)}<span>${b.name}</span></div></div>`};
+const cover=b=>{const p=hx(b);let city="",win="";[90,130,70,150,110,80,140,100].forEach((h,i)=>{const x=i*30;city+=`<rect x="${x}" y="${300-h}" width="30" height="${h}" fill="${i%2?"#22242b":"#1c1d22"}"/>`;for(let y=300-h+14;y<290;y+=18){if((x+y)%3)win+=`<rect x="${x+8}" y="${y}" width="6" height="6" fill="${(x+y)%7?p[3]:p[2]}" opacity=".9"/>`}});
+const fx=[[70,158,p[2]],[150,170,p[3]]];
+return `<svg class="mock" viewBox="0 0 240 320" role="img" aria-label="Rooftop Rumble game cover"><rect width="240" height="320" rx="10" fill="${p[0]}"/><circle cx="180" cy="70" r="34" fill="${p[2]}"/>${city}${win}
+<rect x="0" y="210" width="240" height="110" fill="#0e0f12"/><rect x="0" y="206" width="240" height="6" fill="${p[1]}" opacity=".85"/>
+${fx.map(([x,y,c],i)=>`<g transform="translate(${x} ${y})"><rect width="16" height="16" fill="${c}"/><rect x="2" y="16" width="12" height="18" fill="${c}"/><rect x="${i?-8:14}" y="18" width="10" height="6" fill="${c}"/><rect x="4" y="4" width="3" height="3" fill="${p[0]}"/><rect x="9" y="4" width="3" height="3" fill="${p[0]}"/><rect x="2" y="34" width="5" height="8" fill="${c}"/><rect x="9" y="34" width="5" height="8" fill="${c}"/></g>`).join("")}
+<path d="M112 168l6-8 4 6 6-10" stroke="${p[1]}" stroke-width="3" fill="none"/>
+<text x="20" y="250" fill="${p[1]}" style="font-family:${b.fd};font-weight:700;font-size:28px">ROOFTOP</text><text x="20" y="280" fill="${p[2]}" style="font-family:${b.fd};font-weight:700;font-size:28px">RUMBLE</text>
+<g transform="translate(192 268) scale(.32)">${b.logo(p)}</g><text x="20" y="302" fill="${p[1]}" opacity=".7" style="font-family:${b.fb};font-size:10px">1 to 4 players · same couch</text></svg>`};
+const board=b=>{const p=hx(b),a=b.app;return `<svg class="mock" viewBox="0 0 300 230" role="img" aria-label="${a.title} hoarding">
+<defs><linearGradient id="sky-${b.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd9cc"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs>
+<rect width="300" height="230" rx="10" fill="url(#sky-${b.id})"/><path d="M0 190q60-30 120-8t180-12v60H0z" fill="${p[3]}" opacity=".7"/>
+<rect x="88" y="150" width="8" height="60" fill="#55504a"/><rect x="204" y="150" width="8" height="60" fill="#55504a"/>
+<rect x="30" y="34" width="240" height="122" rx="4" fill="${p[0]}"/><rect x="30" y="148" width="240" height="8" fill="${p[2]}"/>
+<g transform="translate(46 52) scale(.62)"><rect x="4" y="4" width="92" height="92" rx="14" fill="${p[1]}"/>${b.logo(p)}</g>
+<text x="122" y="80" fill="${p[1]}" style="font-family:${b.fd};font-size:17px">${a.title}</text>
+<text x="124" y="102" fill="${p[1]}" opacity=".85" style="font-family:${b.fb};font-size:11px">${a.sub}</text>
+<text x="124" y="128" fill="${p[2]}" style="font-family:${b.fb};font-size:11px;font-weight:600">Show homes open daily</text>
+<path d="M0 210h300v20H0z" fill="#6f6a62" opacity=".5"/></svg>`};
+const R={box,phone,tag,ticket,cover,board};
+/* each brand's own website-style hero */
+const NAV=b=>`<header class="bnav"><a class="lg" href="${L(b.id)}">${svg(b)}<b>${b.name}</b></a><nav>${b.web.nav.map(n=>`<span>${n}</span>`).join("")}</nav><span class="cta">${b.web.cta}</span></header>`;
+const wave=(c,w=6)=>`<path d="M0 20q25-16 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const H={
+"tamarind-tide":b=>{const p=hx(b);return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span>
+  <div class="stk"><span>Bombil fry ₹180</span><span>Sol kadhi ₹60</span><span>Prawn koliwada ₹240</span></div></div>
+ <div class="scene"><div class="cube"><div class="f fr"><div style="width:46%">${svg(b)}</div><b>${b.name}</b></div><div class="f bk"><b>Hot. Crisp. Loud.</b></div><div class="f lf"></div><div class="f rt"><div style="width:40%">${mk(b,monoL(b))}</div></div><div class="f tp"></div><div class="f bt"></div></div><div class="shd"></div><span class="steam s1"></span><span class="steam s2"></span><span class="steam s3"></span></div>
+</div><div class="wv"><svg viewBox="0 0 800 40" preserveAspectRatio="none">${wave(p[3])}</svg><svg viewBox="0 0 800 40" preserveAspectRatio="none">${wave(p[0])}</svg></div></section>`},
+
+kosh:b=>{const p=hx(b);return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><p class="kick">Saved by Kosh users this month, in sample data</p><p class="count" data-to="4820">₹0</p><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><div class="vault"><div class="coins"><i></i><i></i><i></i><i></i></div>${svg(b)}</div><div class="ph3">${phone(b)}</div></div>
+</div></section>`},
+
+nadi:b=>{const p=hx(b);return `<section class="hx">${NAV(b)}
+ <svg class="ecg" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 110H300l20-40 30 90 25-120 25 110 15-40h120l15-20 20 40 15-20H760l20-40 30 90 25-120 25 110 15-40H1200" fill="none" stroke="${p[2]}" stroke-width="3" stroke-linejoin="round"/></svg>
+ <div class="hx-in"><div><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><div class="orb">${svg(b)}</div><div class="glass g1"><small>Next check-in</small><b>Tue, 10:30</b><span>Dr. Sethi · Bandra clinic</span></div><div class="glass g2"><small>Blood panel</small><b>All clear</b><span>Explained in plain words</span></div></div></div></section>`},
+
+chalkbird:b=>{const p=hx(b);return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><svg class="chalk" viewBox="0 0 400 300" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <path pathLength="1" d="M40 60l8 18 20 2-15 13 5 20-18-10-18 10 5-20-15-13 20-2z"/><path pathLength="1" d="M300 40l6 13 14 1-11 9 4 14-13-7-13 7 4-14-11-9 14-1z" stroke="${p[2]}"/>
+  <path pathLength="1" d="M60 220h40m-20-20v40M130 220h30m10-10h30m-30 20h30m20-10h40"/><path pathLength="1" d="M250 120c20-30 60-30 80 0" stroke="${p[3]}"/><path pathLength="1" d="M320 112l10 8-12 4"  stroke="${p[3]}"/>
+  <path pathLength="1" d="M300 200l20-30 20 30m-34-10h28"/><path pathLength="1" d="M350 200v-30h12c10 0 10 14 0 14h-12m12 0c12 0 12 16 0 16h-12"/>
+ </g><text x="78" y="160" fill="#fff" font-size="40" font-family="Baloo 2,sans-serif" font-weight="800" opacity=".9">½</text></svg>
+ <div class="pip">${svg(b)}</div></div></div></section>`},
+
+taana:b=>{const p=hx(b);let warp="",weft="";for(let x=10;x<400;x+=22)warp+=`<line x1="${x}" y1="0" x2="${x}" y2="300"/>`;[40,80,120,160,200,240].forEach((y,i)=>weft+=`<rect class="th" style="animation-delay:${i*.35}s" x="0" y="${y}" width="400" height="12" fill="${i%3==2?p[3]:p[2]}"/>`);
+ return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div class="ed"><p class="kick">Collection one · Chanderi and Pochampally</p><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><svg class="loom" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${weft}<g stroke="${p[1]}" stroke-width="3" opacity=".85">${warp}</g></svg><p class="cred">Woven by Lakshmi's family, 11 days on the loom</p></div></div></section>`},
+
+ghumo:b=>{const p=hx(b);const scene=(sky,hill,sun)=>`<svg viewBox="0 0 160 120"><rect width="160" height="120" fill="${sky}"/><circle cx="118" cy="40" r="16" fill="${sun}"/><path d="M0 120V80l30-30 25 22 35-40 40 45 30-20v63z" fill="${hill}"/><path d="M50 50l5-6 8 9" stroke="#fff" stroke-width="3" fill="none"/></svg>`;
+ return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span>
+  <svg class="route" viewBox="0 0 420 120" aria-hidden="true"><path id="rt-${b.id}" d="M20 90C90 20 150 110 220 60s140-40 180-20" fill="none" stroke="${p[0]}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>${[[20,90,"Mumbai"],[220,60,"Manali"],[400,40,"Leh"]].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="6" fill="${p[0]}"/><text x="${x}" y="${y+24}" text-anchor="middle" font-size="13" fill="${b.bi}" font-family="Manrope,sans-serif" font-weight="600">${n}</text>`).join("")}<g><animateMotion dur="7s" repeatCount="indefinite" rotate="0"><mpath href="#rt-${b.id}"/></animateMotion><g transform="translate(-14 -34) scale(.28)">${b.logo(p)}</g></g></svg></div>
+ <div class="scene"><div class="pol p1">${scene(p[3],p[0],p[1])}<span>Manali, day 1</span></div><div class="pol p2">${scene("#f7c59f",p[0],p[2])}<span>Spiti, 5 am</span></div><div class="pol p3">${scene(p[3],"#4b6b8a",p[1])}<span>Leh, day 4</span></div></div></div></section>`},
+
+bitbrawl:b=>{const p=hx(b);return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><h2 class="mega gl" data-t="${b.web.h}">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><div class="crt"><div class="hud"><span>P1 0420</span><span>ROUND 3</span><span>P2 0390</span></div>
+  <svg viewBox="0 0 240 150" class="arena" aria-hidden="true"><rect width="240" height="150" fill="#0e0f14"/>${[30,90,150,200].map((x,i)=>`<rect x="${x}" y="${40+i%2*20}" width="34" height="${80-i%2*20}" fill="#1c1d24"/>`).join("")}<rect y="118" width="240" height="32" fill="#22242c"/><rect y="116" width="240" height="3" fill="${p[1]}" opacity=".6"/>
+   <g class="f1">${fighter(70,84,p[2],p[0],0)}</g><g class="f2">${fighter(150,84,p[3],p[0],1)}</g><g class="zap"><path d="M112 92l8-8 4 6 8-10" stroke="${p[1]}" stroke-width="3" fill="none"/></g></svg>
+  <p class="press">PRESS START</p><div class="scan"></div></div></div></div></section>`},
+
+mulch:b=>{const p=hx(b);return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><div class="obox"><div class="f fr"><div style="width:34%">${mk(b,mono(b))}</div><b>${b.name}</b><small>Home-compostable · 12 weeks</small></div><div class="f bk"></div><div class="f lf"></div><div class="f rt"><small>Tear · soak · compost</small></div><div class="f bt"></div><div class="flap fl1"></div><div class="flap fl2"></div>
+  <svg class="sprout" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 120V50" stroke="${p[0]}" stroke-width="5" stroke-linecap="round"/><path class="lf1" d="M50 70C50 46 66 36 84 36c0 22-16 34-34 34z" fill="${p[0]}"/><path class="lf2" d="M50 82C50 64 36 56 20 56c0 18 14 26 30 26z" fill="#5b7f43"/></svg></div>
+  <svg class="badge" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="bc-${b.id}" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs><circle cx="60" cy="60" r="58" fill="${p[2]}"/><text font-size="11.5" font-weight="600" fill="${p[1]}" font-family="Work Sans,sans-serif" letter-spacing="1.5"><textPath href="#bc-${b.id}">BACK TO SOIL IN ABOUT 12 WEEKS · NO PLASTIC · </textPath></text><text x="60" y="68" text-anchor="middle" font-size="22" fill="${p[1]}" font-family="Fraunces,serif" font-weight="700">12w</text></svg></div></div></section>`},
+
+aangan:b=>{const p=hx(b);return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><p class="kick">Baner, Pune · Possession 2028</p><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><div class="arch" id="arch"><div class="sky"></div><div class="sun"></div>
+  <svg class="ly l1" viewBox="0 0 300 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 300V170h60v-30h60v30h60v-50h60v50h60v130z" fill="#cfc6b6"/>${[70,130,190,250].map(x=>`<rect x="${x-14}" y="200" width="18" height="26" rx="9" fill="${p[0]}" opacity=".35"/>`).join("")}</svg>
+  <svg class="ly l2" viewBox="0 0 300 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><ellipse cx="150" cy="300" rx="170" ry="40" fill="${p[3]}"/><path d="M150 290v-70" stroke="#5a4a3a" stroke-width="8"/><circle cx="150" cy="200" r="42" fill="#6f8569"/><circle cx="120" cy="215" r="28" fill="#7f9479"/><circle cx="182" cy="212" r="30" fill="#5f775a"/></svg>
+ </div><div class="cap2">Every home faces the courtyard</div></div></div></section>`},
+
+plotline:b=>{const p=hx(b);const rows=[["Research","done",4,22],["Design review","done",18,30],["Beta invites","now",40,26],["Ship v2","next",64,24],["Launch post","",80,16]];
+ return `<section class="hx">${NAV(b)}<div class="hx-in">
+ <div><h2 class="mega">${b.web.h}</h2><p class="lead">${b.web.s}</p><span class="go">${b.web.cta}</span></div>
+ <div class="scene"><div class="ui"><div class="uih"><b>Launch v2</b><span>12 of 18 done</span></div><div class="tl"><div class="today"><span>Today</span></div>
+  ${rows.map(([n,s,x,w],i)=>`<div class="row"><span class="nm">${n}</span><div class="trk"><i class="bar ${s}" style="left:${x}%;width:${w}%;animation-delay:${i*.15}s"></i>${s=="next"?`<i class="dot" style="left:${x+w}%"></i>`:""}</div></div>`).join("")}
+  <div class="cur"><svg viewBox="0 0 16 16"><path d="M1 1l14 5-6 2-2 6z" fill="${p[2]}"/></svg><span>Sara</span></div></div></div></div></div></section>`}
+};
+const fighter=(x,y,c,e,flip)=>`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><rect x="-8" y="-4" width="16" height="16" fill="${c}"/><rect x="-6" y="12" width="12" height="16" fill="${c}"/><rect x="6" y="14" width="12" height="5" fill="${c}"/><rect x="-4" y="0" width="3" height="3" fill="${e}"/><rect x="2" y="0" width="3" height="3" fill="${e}"/><rect x="-6" y="28" width="5" height="6" fill="${c}"/><rect x="1" y="28" width="5" height="6" fill="${c}"/></g>`;
+function heroFx(root){const c=root.querySelector(".count");if(c){const to=+c.dataset.to,t0=performance.now(),rm=matchMedia("(prefers-reduced-motion:reduce)").matches;const f=t=>{const k=rm?1:Math.min(1,(t-t0)/1600),v=Math.round(to*(1-(1-k)**3));c.textContent="₹"+v.toLocaleString("en-IN");if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ const a=root.querySelector("#arch");if(a&&matchMedia("(pointer:fine)").matches){a.addEventListener("pointermove",e=>{const r=a.getBoundingClientRect();a.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5).toFixed(3));a.style.setProperty("--my",((e.clientY-r.top)/r.height-.5).toFixed(3))});a.addEventListener("pointerleave",()=>{a.style.setProperty("--mx",0);a.style.setProperty("--my",0)})}}
+
+const tel=b=>`+91 555 010 ${1000+B.indexOf(b)*37}`;
+const card=b=>`<div class="card"><div class="t">${svg(b)}<b>${b.name}</b></div><div class="ln"></div><div class="p"><strong>${b.person[0]}</strong>${b.person[1]}<br>${tel(b)}</div></div>`;
+const cardBack=b=>`<div class="card back">${svg(b)}<span>${b.tagline}</span></div>`;
+const post=(b,i)=>{const q=i==0?b.post[0]:b.heads[i];return `<div class="post${i?" v"+(i+1):""}"><p class="q">${q}</p><div class="f"><span>${svg(b)}${b.name}</span><span>${b.post[1]}</span></div></div>`};
+const letter=b=>`<div class="letter"><div class="lh"><div>${svg(b)}<b>${b.name}</b></div><span>${b.field}</span></div><p>13 December 2026</p>${[90,100,96,100,70,0,100,94,100,60].map(w=>w?`<i style="width:${w}%"></i>`:"<br>").join("")}<p style="margin-top:8px"><b>${b.person[0]}</b><br>${b.person[1]}</p><div class="ft"></div></div>`;
+const pattern=(b,id,op=.22)=>{const p=hx(b);return `<svg class="pt" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="pt-${id}" width="60" height="60" patternUnits="userSpaceOnUse"><g transform="translate(4 4) scale(.3)">${b.logo(monoL(b))}</g><g transform="translate(36 36) scale(.2) rotate(15 50 50)">${b.logo(monoL(b))}</g></pattern></defs><rect width="400" height="300" fill="${p[0]}"/><rect width="400" height="300" fill="url(#pt-${id})" opacity="${op*3}"/></svg>`};
+const tote=b=>{const p=hx(b);return `<svg class="mock" viewBox="0 0 260 300" role="img" aria-label="${b.name} tote bag"><ellipse cx="130" cy="290" rx="100" ry="8" fill="rgba(0,0,0,.22)"/><path d="M85 95V60a45 45 0 0 1 90 0v35" fill="none" stroke="${p[0]}" stroke-width="9" stroke-linecap="round"/><path d="M40 90h180l-10 195H50z" fill="${p[1]}"/><path d="M40 90h180l-2 20H42z" fill="rgba(0,0,0,.06)"/><g transform="translate(90 130) scale(.8)">${b.logo(hx(b))}</g><text x="130" y="246" text-anchor="middle" fill="${p[0]}" style="font-family:${b.fd};font-weight:${b.fw};font-size:19px">${b.name}</text></svg>`};
+const web=b=>`<div class="browser" style="${b.app.ctaInk?`--cta:${b.app.ctaInk}`:""}"><div class="chrome"><i></i><i></i><i></i></div><nav><div class="lg">${svg(b)}<b>${b.name}</b></div><span class="navl">${b.web.nav.map(n=>`<span>${n}</span>`).join("")}</span><span class="btn">${b.web.cta}</span></nav><div class="hero"><div><h4>${b.web.h}</h4><p>${b.web.s}</p><span class="go">${b.web.cta}</span></div><div class="art">${pattern(b,"w"+b.id)}<div class="lgw">${svg(b)}</div></div></div></div>`;
+
+/* guideline parts */
+const guides=`<g class="gd">${[10,20,30,40,50,60,70,80,90].map(v=>`<line x1="${v}" y1="0" x2="${v}" y2="100"/><line x1="0" y1="${v}" x2="100" y2="${v}"/>`).join("")}<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="18"/></g>`;
+const partial=(b,n,cls)=>{const tmp=document.createElement("div");tmp.innerHTML=mk(b);const s=tmp.firstChild;[...s.children].slice(n).forEach(e=>e.remove());s.setAttribute("class",cls);s.insertAdjacentHTML("afterbegin",guides);return s.outerHTML};
+const buildSteps=b=>{const n=C1[b.id]||1;return `<div class="three keep3">${[partial(b,n,"sk"),partial(b,99,"sk"),mk(b)].map((s,i)=>`<figure style="margin:0"><div class="lgt on-l" style="color:var(--p0)">${s}</div><figcaption class="cap">${b.build[i]}</figcaption></figure>`).join("")}</div>`};
+const clear=b=>`<div class="lgt on-l" style="aspect-ratio:auto;padding:40px 24px;color:var(--p0)"><div class="csw"><span class="x" style="top:4%;left:50%;transform:translateX(-50%)">x</span><span class="x" style="left:5%;top:50%;transform:translateY(-50%)">x</span>${svg(b)}</div></div>`;
+const mins=b=>`<div class="mins">${[96,48,24].map(s=>`<figure><div style="width:${s}px;height:${s}px">${svg(b)}</div><span>${s} px</span></figure>`).join("")}</div>`;
+const variants=b=>`<div class="four">${[["on-l",mk(b),"Primary"],["on-d",mk(b,rev(b)),"Reversed"],["on-l",mk(b,mono(b)),"One colour"],["on-b",`<div style="width:100%;aspect-ratio:1;border-radius:22%;background:var(--p0);padding:16%;box-shadow:0 10px 20px -10px rgba(0,0,0,.5)">${mk(b,rev(b))}</div>`,"App icon"]].map(([c,s,l])=>`<figure style="margin:0"><div class="lgt ${c}">${s}</div><figcaption class="cap">${l}</figcaption></figure>`).join("")}</div>`;
+const misuse=b=>`<div class="four mis">${[["transform:scale(1.35,.75)","Don't stretch it"],["filter:hue-rotate(140deg)","Don't recolour it"],["transform:rotate(-18deg)","Don't rotate it"],["","Don't place it on busy patterns","busy"]].map(([st,l,x])=>`<figure style="margin:0"><div class="lgt ${x||"on-l"}"><div style="${st};width:100%">${svg(b)}</div></div><figcaption class="cap">${l}</figcaption></figure>`).join("")}</div>`;
+const swatches=b=>{const w=[40,30,10,20];return `<div class="four">${b.pal.map((c,i)=>{const r=rgb(c[1]),k=cmyk(c[1]),ink=con(c[1],hx(b)[0])>con(c[1],hx(b)[1])?hx(b)[0]:hx(b)[1];return `<div class="sw"><button type="button" data-hex="${c[1]}" aria-label="Copy ${c[0]} ${c[1]}"><div class="c" style="background:${c[1]};color:${ink};${i==1?`box-shadow:inset 0 0 0 1px ${hx(b)[0]}33`:""}">${c[0]}</div></button><div class="m"><code>HEX ${c[1].toUpperCase()}</code><br><code>RGB ${r.join(" ")}</code><br><code>CMYK ${k.join(" ")}</code><br>${c[2]}</div></div>`}).join("")}</div>
+<div class="ratio" aria-label="Colour use ratio">${b.pal.map((c,i)=>`<i style="flex:${w[i]};background:${c[1]}"></i>`).join("")}</div><p class="note" style="margin-top:8px">Rough share of each colour across a typical layout: ${b.pal.map((c,i)=>`${c[0]} ${w[i]}%`).join(", ")}. CMYK values are converted from screen colour; check them against a printed proof.</p>`};
+const pairs=b=>{const p=hx(b),combos=[[0,1],[1,0],[2,0],[3,0],[0,2],[1,3],[0,3],[2,1]];const seen=new Set();const out=[];combos.forEach(([f,g])=>{const k=f+"-"+g;if(seen.has(k)||p[f]===p[g])return;seen.add(k);out.push([f,g,con(p[f],p[g])])});
+ return `<div class="pairs">${out.slice(0,8).map(([f,g,r])=>`<div class="pair" style="background:${p[g]};color:${p[f]};${lum(p[g])>.8?`box-shadow:inset 0 0 0 1px ${p[0]}33`:""}"><span class="t">Aa</span><span>${b.pal[f][0]} on ${b.pal[g][0]}</span><span class="r">${r.toFixed(1)}:1 · ${r>=7?"AAA text":r>=4.5?"AA text":r>=3?"Large text only":"Decoration only"}</span></div>`).join("")}</div>`};
+const typeScale=b=>{const rows=[["Display","56 / 1.05",b.fd,b.fw,56,b.tagline],["Heading","32 / 1.1",b.fd,b.fw,32,b.heads[1].replace(/<[^>]+>/g,"")],["Subhead","22 / 1.3",b.fb,600,22,b.web.s.split(".")[0]+"."],["Body","17 / 1.55",b.fb,400,17,b.story],["Caption","13 / 1.4",b.fb,400,13,`${b.person[0]}, ${b.person[1]}`]];
+ return `<div class="scale">${rows.map(r=>`<div><span>${r[0]}<br>${r[1]}</span><p style="font-family:${r[2]};font-weight:${r[3]};font-size:min(${r[4]}px,${(r[4]/4).toFixed(1)}vw + ${(r[4]*.55).toFixed(0)}px);line-height:${r[1].split("/ ")[1]};letter-spacing:${r[2]===b.fd?b.ls||0:0}">${r[5]}</p></div>`).join("")}</div>`};
+
+const PROC=[["Research","Audience, rivals and the gap"],["Position","One line the brand stands on"],["Sketch","Marks drawn on a grid"],["System","Colour, type and voice"],["Apply","Real things people touch"]];
+
+function book(b){const i=B.indexOf(b),pv=B[(i+B.length-1)%B.length],nx=B[(i+1)%B.length],c=b.cs;
+return `<div class="bk t-${b.id}" style="${vars(b)}">
+<div class="s-bb band bar" style="padding-block:12px"><a href="${HOME}">← ${FIX?"All brand identity work":"All brands"}</a><div class="pn"><a href="${L(pv.id)}" aria-label="Previous: ${pv.name}">← ${pv.name}</a><a href="${L(nx.id)}" aria-label="Next: ${nx.name}">${nx.name} →</a></div></div>
+${H[b.id](b)}
+<section class="s-bb intro" style="padding-bottom:clamp(28px,4vw,48px)">
+ <div class="band cover" style="padding-block:clamp(36px,5vw,64px) clamp(12px,2vw,24px)"><div class="wrap">
+  <div><span class="fld">${b.field} · Brand identity case study</span><h1>${b.name}</h1><p class="tg">${b.tagline}</p><p class="st">${b.story}</p></div>
+  <div class="hero-mk"><div class="idle" style="width:100%">${mk(b,null,"al",b.name+" logo")}</div><button class="replay" type="button" id="replay">Replay logo animation</button></div>
+ </div></div>
+ <div class="band" style="padding-block:0"><div class="wrap"><nav class="secnav" aria-label="Sections">${[["case","Case study"],["research","Research"],["logo","Logo"],["colour","Colour"],["type","Typography"],["voice","Voice"],["creations","Design creations"]].map(([k,l])=>`<button type="button" data-go="${k}">${l}</button>`).join("")}</nav></div></div>
+</section>
+
+<section class="band s-l" id="s-case"><div class="wrap">
+ <div class="sh"><h2>Case study</h2><p>${b.name} is a concept identity. The brief, audience and research below set the problem the identity solves.</p></div>
+ <div class="two"><div><p class="k">The brief</p><p class="big">${c.brief}</p></div><div class="pnl"><h3>What the identity must do</h3><ul class="goals">${c.goals.map(g=>`<li>${g}</li>`).join("")}</ul></div></div>
+ <div class="blk"><p class="k">How I approached it</p><div class="steps">${PROC.map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join("")}</div></div>
+</div></section>
+
+<section class="band s-l" id="s-research" style="padding-top:0"><div class="wrap">
+ <div class="sh"><h2>Research</h2><p class="note" style="font-size:14px">Concept-stage desk research and assumptions, not survey data.</p></div>
+ <div class="two">
+  <div style="display:grid;gap:16px;align-content:start">
+   <p class="k">Who it is for</p>
+   ${c.aud.map(a=>`<div class="pnl per"><span class="av" aria-hidden="true">${ini(a[0])}</span><div><b>${a[0]}</b>${a[1]}</div></div>`).join("")}
+   <p class="k" style="margin-top:12px">What we learned</p>
+   <ol class="ins">${c.ins.map(x=>`<li>${x}</li>`).join("")}</ol>
+  </div>
+  <div><p class="k">Where it sits</p><div class="mapw"><div class="map" role="img" aria-label="Positioning map: ${b.name} sits at ${c.ax[1]} and ${c.ax[3]}">
+   ${c.comp.map(d=>`<div class="d" style="left:${d[1]}%;bottom:${d[2]}%"><i></i>${d[0]}</div>`).join("")}
+   <div class="d me" style="left:${c.me[0]}%;bottom:${c.me[1]}%"><i></i>${b.name}</div>
+   <span class="ax" style="left:0;bottom:-30px">← ${c.ax[0]}</span><span class="ax" style="right:0;bottom:-30px">${c.ax[1]} →</span>
+   <span class="ax" style="left:8px;bottom:6px">↓ ${c.ax[2]}</span><span class="ax" style="left:8px;top:-26px">↑ ${c.ax[3]}</span>
+  </div></div></div>
+ </div>
+ <div class="blk"><p class="k">Positioning</p><p class="pos">${c.pos}</p></div>
+ <div class="blk"><p class="k">Brand pillars</p><div class="three pil">${c.pil.map(x=>`<div class="pnl"><b>${x[0]}</b>${x[1]}</div>`).join("")}</div></div>
+</div></section>
+
+<section class="band s-d" id="s-logo"><div class="wrap">
+ <div class="sh"><h2>Logo</h2><p>How the mark is built, how much room it needs, and the versions to use.</p></div>
+ <div class="blk" style="margin-top:0"><h3>Construction</h3><p class="note">Drawn on a 10 by 10 grid with two guide circles.</p>${buildSteps(b)}</div>
+ <div class="blk"><div class="two"><div><h3>Clear space</h3><p class="note">Keep at least x clear on every side, where x is a quarter of the mark's height.</p>${clear(b)}</div>
+  <div><h3>Minimum size</h3><p class="note">Use the mark at 24 px or larger on screen and 10 mm or larger in print.</p><div class="lgt on-l" style="aspect-ratio:auto;padding:32px;color:var(--p0)">${mins(b)}</div>
+  <h3 style="margin-top:28px">Lock-up</h3><div class="lgt on-l" style="aspect-ratio:auto;padding:28px;display:flex;align-items:center;gap:16px;justify-content:center;color:var(--p0)"><div style="width:64px;flex:none">${svg(b)}</div><span class="disp" style="font-size:clamp(28px,3.4vw,44px)">${b.name}</span></div></div></div></div>
+ <div class="blk"><h3>Versions</h3><p class="note">Primary on light grounds, reversed on dark, one colour for stamps and embossing.</p>${variants(b)}</div>
+ <div class="blk"><h3>Misuse</h3><p class="note">Four things that break the mark.</p>${misuse(b)}</div>
+</div></section>
+
+<section class="band s-l" id="s-colour"><div class="wrap">
+ <div class="sh"><h2>Colour</h2><p>One dominant, one light ground, one sharp accent and one support colour. Tap a swatch to copy its hex.</p></div>
+ ${swatches(b)}
+ <div class="blk"><h3>Accessible pairs</h3><p class="note">Contrast ratios worked out from the hex values against WCAG 2.1.</p>${pairs(b)}</div>
+</div></section>
+
+<section class="band s-d" id="s-type"><div class="wrap">
+ <div class="sh"><h2>Typography</h2><p>${b.fdn} for headlines and ${b.fbn} for everything you read. Both are free Google Fonts.</p></div>
+ <div class="two"><div><div class="aa">Aa</div><p class="glyph disp">ABCDEFGHIJKLM<br>abcdefghijklm 0123456789</p></div><div><p class="k">${b.fdn}</p><p class="disp" style="font-size:28px">${b.tagline}</p><p class="k" style="margin-top:20px">${b.fbn}</p><p style="font-size:17px">${b.story}</p></div></div>
+ <div class="blk"><h3>Type scale</h3>${typeScale(b)}</div>
+</div></section>
+
+<section class="band s-bb" id="s-voice"><div class="wrap">
+ <div class="sh"><h2>Voice</h2><p>How ${b.name} sounds, on a sign, a screen or a message.</p></div>
+ <div class="two"><div><div class="traits">${b.voice.map(v=>`<span>${v}</span>`).join("")}</div>
+  <div class="sa"><div class="pnl"><b>We say</b><p>“${b.say}”</p></div><div class="pnl no"><b>We avoid</b><p>${b.avoid}</p></div></div>
+  <div class="hl">${b.heads.map(h=>`<p>${h}</p>`).join("")}</div></div>
+  <div><p class="k">Brand pattern</p><div class="pat">${pattern(b,"v"+b.id)}</div><p class="note" style="margin-top:8px">Built from the mark, for packaging, backgrounds and wrapping.</p></div></div>
+</div></section>
+
+<section class="band s-l" id="s-creations"><div class="wrap">
+ <div class="sh"><h2>Design creations</h2><p>The first places people meet ${b.name}.</p></div>
+ <div class="cr">
+  <figure class="w6"><div class="stage">${web(b)}</div><figcaption>Website home page</figcaption></figure>
+  <figure class="w3"><div class="stage"><div class="cards">${card(b)}${cardBack(b)}</div></div><figcaption>Business card, front and back</figcaption></figure>
+  <figure class="w3"><div class="stage alt">${R[b.app.k](b)}</div><figcaption>${b.app.cap}</figcaption></figure>
+  <figure class="w6"><div class="stage alt"><div class="posts">${[0,1,2].map(i=>post(b,i)).join("")}</div></div><figcaption>Social posts</figcaption></figure>
+  <figure class="w3"><div class="stage alt">${letter(b)}</div><figcaption>Letterhead</figcaption></figure>
+  <figure class="w3"><div class="stage">${tote(b)}</div><figcaption>Tote bag</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="band s-d"><div class="wrap"><a class="next" href="${L(nx.id)}"><span>Next brand</span><b>${nx.name} →</b></a></div></section>
+</div>`}
+
+/* screenshot frames, used to make images for the portfolio site */
+function shot(b,k){const p=hx(b);const F=(cls,inner,st="")=>`<div class="bk shot ${cls}" style="${vars(b)};${st}">${inner}</div>`;
+ const center=(inner,bg)=>F("",`<div style="position:absolute;inset:0;display:grid;place-items:center;padding:90px 200px;background:${bg}">${inner}</div>`);
+ if(k=="hero")return F("hero",`<div style="position:absolute;inset:0;background:${b.bb};color:${b.bi}"></div><div style="position:absolute;right:0;top:0;bottom:0;width:38%">${pattern(b,"h"+b.id,.3)}</div>
+  <div style="position:absolute;left:470px;top:0;bottom:0;width:640px;display:flex;flex-direction:column;justify-content:center;color:${b.bi}"><span class="fld" style="align-self:flex-start;border:2px solid currentColor;border-radius:99px;padding:6px 18px;font:600 22px Inter,sans-serif;margin-bottom:28px">${b.field}</span><h1 style="font-size:100px;line-height:.98">${b.name}</h1><p class="disp" style="font-size:40px;margin-top:22px;line-height:1.12">${b.tagline}</p></div>
+  <div style="position:absolute;left:1150px;top:190px;width:520px;height:520px;background:${p[1]};border-radius:48px;padding:96px;box-shadow:0 40px 80px -30px rgba(0,0,0,.5)">${svg(b)}</div>`);
+ if(k=="research")return F("",`<div class="band s-l" style="height:769px;width:1231px;zoom:1.3;padding:50px 60px;font-size:17px"><div class="two" style="gap:70px;height:100%;align-items:center"><div style="display:grid;gap:22px"><h2 style="font-size:60px">Who it's for</h2>${c3(b)}</div><div class="mapw" style="padding:20px 30px 60px 60px"><div class="map" style="max-width:none;font-size:18px">${b.cs.comp.map(d=>`<div class="d" style="left:${d[1]}%;bottom:${d[2]}%;width:170px;font-size:18px"><i></i>${d[0]}</div>`).join("")}<div class="d me" style="left:${b.cs.me[0]}%;bottom:${b.cs.me[1]}%;font-size:22px;width:180px"><i></i>${b.name}</div><span class="ax" style="left:0;bottom:-40px;font-size:18px">${b.cs.ax[0]}</span><span class="ax" style="right:0;bottom:-40px;font-size:18px">${b.cs.ax[1]} →</span><span class="ax" style="left:10px;top:-34px;font-size:18px">↑ ${b.cs.ax[3]}</span><span class="ax" style="left:10px;bottom:8px;font-size:18px">↓ ${b.cs.ax[2]}</span></div></div></div></div>`);
+ if(k=="mark")return F("",`<div class="s-d" style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding:150px 110px;align-items:center">${[partial(b,C1[b.id]||1,"sk"),partial(b,99,"sk"),mk(b)].map((s,i)=>`<div><div class="lgt on-l" style="color:${p[0]}">${s}</div><p style="font-size:26px;margin-top:18px">${b.build[i]}</p></div>`).join("")}</div>`);
+ if(k=="system")return F("",`<div class="s-l" style="position:absolute;inset:0;padding:90px 110px;display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center"><div><div class="aa" style="font-size:260px">Aa</div><p style="font-size:30px;margin-top:20px"><b>${b.fdn}</b> + ${b.fbn}</p><p class="disp" style="font-size:44px;margin-top:20px;line-height:1.1">${b.tagline}</p></div><div style="display:grid;gap:16px">${b.pal.map(c=>`<div style="background:${c[1]};border-radius:22px;height:170px;padding:22px 28px;display:flex;justify-content:space-between;align-items:flex-end;font:600 26px Inter,sans-serif;color:${con(c[1],p[0])>con(c[1],p[1])?p[0]:p[1]};box-shadow:inset 0 0 0 2px ${p[0]}22"><span>${c[0]}</span><code style="font:500 24px 'JetBrains Mono',monospace">${c[1].toUpperCase()}</code></div>`).join("")}</div></div>`);
+ if(k=="web")return F("",`<div style="position:absolute;inset:0;background:${b.bb};padding:90px 130px;display:grid;place-items:center;font-size:150%"><div style="width:1030px;zoom:1.3">${web(b)}</div></div>`);
+ if(k=="card")return center(`<div style="display:grid;grid-template-columns:1fr 1fr;gap:60px;width:100%;zoom:1.9">${card(b)}${cardBack(b)}</div>`,b.bb);
+ if(k=="posts")return center(`<div class="posts" style="gap:40px;zoom:1.55;width:100%">${[0,1,2].map(i=>post(b,i)).join("")}</div>`,`color-mix(in srgb,${p[0]} 8%,${p[1]})`);
+ if(k=="app")return center(`<div style="zoom:${{phone:1.55,tag:1.9,ticket:2.2,box:2.1,cover:1.75,board:2.2}[b.app.k]}">${R[b.app.k](b)}</div>`,b.bb);
+ if(k=="print")return center(`<div style="display:flex;gap:70px;align-items:center;zoom:1.6">${letter(b)}<div>${tote(b).replace('class="mock"','class="mock" style="width:300px"')}</div></div>`,`color-mix(in srgb,${p[0]} 8%,${p[1]})`);
+ return ""}
+const c3=b=>b.cs.aud.map(a=>`<div class="pnl per" style="font-size:22px"><span class="av" style="width:70px;height:70px;font-size:28px">${ini(a[0])}</span><div><b style="font-size:26px">${a[0]}</b>${a[1]}</div></div>`).join("")+`<ol class="ins" style="margin-top:10px">${b.cs.ins.slice(0,2).map(x=>`<li>${x}</li>`).join("")}</ol>`;
+
+/* home */
+function home(){return `<header class="band home"><div class="wrap">
+ <div class="top"><div><h1>Ten brand identities, ten different fields</h1></div><div><p class="lede">Original concepts from food to software. Open a brand for its full book: case study, research, logo guidelines, colour, type, voice and design creations.</p><p class="note">All names, people, prices and contact details are made up for these concepts.</p></div></div>
+ <nav class="grid" aria-label="Brands">${B.map(b=>`<a class="tile" href="#${b.id}" style="background:${b.pal[1][1]};color:${b.pal[0][1]}"><div class="mk">${mk(b,null,"al")}</div><div class="lb" style="background:${b.bb};color:${b.bi}"><b>${b.name}</b><span>${b.field}</span></div></a>`).join("")}</nav>
+ <div class="inside">${[["Case study","Brief, goals and process"],["Research","Audience, rivals, insights"],["Logo","Construction, clear space, misuse"],["Colour","Hex, RGB, CMYK, contrast"],["Type and voice","Scale, tone, headlines"],["Creations","Web, print, social, product"]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>
+</div></header>`}
+
+const view=$("#view"),toast=$("#toast");let tt;
+function route(){const id=FIX||location.hash.slice(1),b=B.find(x=>x.id===id);
+ view.innerHTML=b?book(b):home();if(!FIX)document.title=b?`${b.name} brand book`:"Ten brand identities";
+ animate(view);if(b)heroFx(view);window.scrollTo(0,0)}
+const q=new URLSearchParams(location.search);
+if(q.get("shot")){const b=B.find(x=>x.id===q.get("shot"));document.body.style.margin="0";view.innerHTML=shot(b,q.get("k"));$("footer")?.remove()}
+else{route();if(!FIX)addEventListener("hashchange",route)}
+document.addEventListener("click",e=>{
+ const r=e.target.closest("#replay");if(r){replay(r.parentNode.querySelector("svg.al"));return}
+ const g=e.target.closest("[data-go]");if(g){document.getElementById("s-"+g.dataset.go)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+ const t=e.target.closest(".tile");if(t&&e.type==="click"){}
+ const btn=e.target.closest("[data-hex]");if(!btn)return;const h=btn.dataset.hex;
+ const done=m=>{toast.textContent=m;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),1600)};
+ try{navigator.clipboard.writeText(h).then(()=>done(h+" copied"),()=>done(h))}catch(err){done(h)}});
+document.addEventListener("mouseover",e=>{const t=e.target.closest(".tile");if(t&&!t.dataset.p){t.dataset.p=1;replay(t.querySelector("svg.al"));setTimeout(()=>delete t.dataset.p,1800)}});
+}
+
+</script>
+<script src="/assets/js/stats.js?v=e2b7ce72" defer></script>
+</body>
+</html>

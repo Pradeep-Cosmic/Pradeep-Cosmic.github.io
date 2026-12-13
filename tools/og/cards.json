@@ -118,7 +118,7 @@
   "kick": "Work · Logos, guidelines, brand systems",
   "title": "Brand identity",
   "titleGrad": null,
-  "desc": "Marks and full brand systems for B2B and B2C clients, from monograms to complete guidelines.",
+  "desc": "Marks and full brand systems for B2B and B2C clients, from monograms to complete guidelines, plus ten concept brands, each with its own case study site.",
   "imgs": [
    "/img/case/paramantra/hero-m.webp"
   ],
@@ -363,6 +363,127 @@
   "desc": "Choose a folder, keep out the junk and the secrets, see the token cost, and copy one clean context file for an AI assistant.",
   "imgs": [
    "/img/software/repopack-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-tamarind-tide",
+  "kick": "Case study · Brand identity concept",
+  "title": "Tamarind & Tide brand identity",
+  "titleGrad": null,
+  "desc": "A food and restaurants brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/tamarind-tide-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-kosh",
+  "kick": "Case study · Brand identity concept",
+  "title": "Kosh brand identity",
+  "titleGrad": null,
+  "desc": "A fintech brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/kosh-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-nadi",
+  "kick": "Case study · Brand identity concept",
+  "title": "Nadi brand identity",
+  "titleGrad": null,
+  "desc": "A health and care brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/nadi-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-chalkbird",
+  "kick": "Case study · Brand identity concept",
+  "title": "Chalkbird brand identity",
+  "titleGrad": null,
+  "desc": "A education brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/chalkbird-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-taana",
+  "kick": "Case study · Brand identity concept",
+  "title": "Taana brand identity",
+  "titleGrad": null,
+  "desc": "A fashion brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/taana-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-ghumo",
+  "kick": "Case study · Brand identity concept",
+  "title": "Ghumo brand identity",
+  "titleGrad": null,
+  "desc": "A travel brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/ghumo-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-bitbrawl",
+  "kick": "Case study · Brand identity concept",
+  "title": "Bitbrawl brand identity",
+  "titleGrad": null,
+  "desc": "A gaming brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/bitbrawl-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-mulch",
+  "kick": "Case study · Brand identity concept",
+  "title": "Mulch & Co brand identity",
+  "titleGrad": null,
+  "desc": "A sustainability brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/mulch-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-aangan",
+  "kick": "Case study · Brand identity concept",
+  "title": "Aangan brand identity",
+  "titleGrad": null,
+  "desc": "A real estate brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/aangan-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-plotline",
+  "kick": "Case study · Brand identity concept",
+  "title": "Plotline brand identity",
+  "titleGrad": null,
+  "desc": "A software brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.",
+  "imgs": [
+   "/img/brand/concepts/plotline-site.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-brand-concepts",
+  "kick": "Brand identity · Ten concepts",
+  "title": "Ten brand identities",
+  "titleGrad": null,
+  "desc": "Ten original brand identity concepts, one per field, each with a full brand book.",
+  "imgs": [
+   "/img/brand/concepts/kosh-site.webp"
   ],
   "pos": "center"
  }
