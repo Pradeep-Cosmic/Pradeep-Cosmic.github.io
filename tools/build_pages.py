@@ -390,7 +390,11 @@ def mini_main(c):
 <section class="band"><div class="wrap"><a class="next" href="{c['next'][0]}"><span>Next case study</span><b>{c['next'][1]} →</b></a></div></section>
 </main>"""
 
-ALLCASES = [('paramantra', 'Paramantra brand system', 'Brand identity', '/img/case/paramantra/hero.webp')] + [(c['slug'], c['t'], c['catt'], c['hero'][0]) for c in MINI]
+# Ten concept brands: hand-built themed pages from tools/brand-concepts/build_site.py
+BRANDS = [('tamarind-tide', 'Tamarind & Tide', 'Food and restaurants'), ('kosh', 'Kosh', 'Fintech'), ('nadi', 'Nadi', 'Health and care'),
+          ('chalkbird', 'Chalkbird', 'Education'), ('taana', 'Taana', 'Fashion'), ('ghumo', 'Ghumo', 'Travel'), ('bitbrawl', 'Bitbrawl', 'Gaming'),
+          ('mulch', 'Mulch & Co', 'Sustainability'), ('aangan', 'Aangan', 'Real estate'), ('plotline', 'Plotline', 'Software')]
+ALLCASES = [('paramantra', 'Paramantra brand system', 'Brand identity', '/img/case/paramantra/hero.webp')] + [(c['slug'], c['t'], c['catt'], c['hero'][0]) for c in MINI] + [(k, t, 'Brand identity concept', f'/img/brand/concepts/{k}-site.webp') for k, t, _ in BRANDS]
 CASES_INDEX = """<main>
 <section class="band page-head"><div class="wrap">
  <nav class="crumbs"><a href="/">Home</a><span>/</span><span>Case studies</span></nav>
@@ -440,12 +444,14 @@ PLAY = [
     ('play/tools/rc-gps-live/index.html', 'RC GPS Live Map | Telemetry dashboard', 'A live map for an RC GPS tracker: speed, distance, battery, satellites, geofence alerts, GPX export and replay.', 'Tool · Runs in your browser', '/img/software/rcgps-live-1.webp'),
     ('play/tools/repopack/index.html', 'RepoPack | Pack a project into one AI-ready file', 'Choose a folder, keep out the junk and the secrets, see the token cost, and copy one clean context file for an AI assistant.', 'Tool · Runs in your browser', '/img/software/repopack-1.webp'),
 ]
+PLAY += [(f'case-studies/{k}/index.html', f'{t} brand identity | Pradeep', f'A {f.lower()} brand identity concept with its own case study site: research, logo guidelines, colour, type, voice and design creations.', 'Case study · Brand identity concept', f'/img/brand/concepts/{k}-site.webp') for k, t, f in BRANDS]
+PLAY.append(('case-studies/brand-concepts/index.html', 'Ten brand identities | Pradeep', 'Ten original brand identity concepts, one per field, each with a full brand book.', 'Brand identity · Ten concepts', '/img/brand/concepts/kosh-site.webp'))
 for path, title, desc, kick, img in PLAY:
     f = ROOT / path
     src = f.read_text()
     src = re.sub(r'\n<!-- share -->.*?<!-- /share -->', '', src, flags=re.S)
     src = re.sub(r'\n<meta property="og:[^>]*>', '', src)
-    slug = 'play-' + path.split('/')[-2]
+    slug = ('case-' if path.startswith('case-studies/') else 'play-') + path.split('/')[-2]
     src = src.replace('</head>', f'<!-- share -->\n{share_tags(title, desc, path, slug, kick, [img])}\n<!-- /share -->\n</head>', 1)
     if STATS not in src:
         src = re.sub(r'<script src="/assets/js/stats\.js[^"]*" defer></script>\n?', '', src)
