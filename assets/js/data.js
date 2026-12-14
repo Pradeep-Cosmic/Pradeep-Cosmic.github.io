@@ -124,23 +124,24 @@ window.PK_DATA = {
       ] }
   ],
   featured: [
-    { t: 'Orbit', c: 'game', d: 'A one-tap space game people keep coming back to: hop past six worlds to a black hole, in time with the music. Play it right now, sound on.', a: 'game', g: 2, case: '/play/orbit/', img: '/img/game/orbit-1.webp' },
     { t: 'Paramantra brand system', c: 'brand', d: 'A complete brand system for a global CRM company, from logo construction to tone of voice.', a: 'hex', case: '/case-studies/paramantra/', img: '/img/case/paramantra/hero-m.webp' },
-    { t: 'Land Lords', c: 'app', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp' },
-    { t: 'HomeAbroad', c: 'web', d: 'Cross-border property and mortgage platform helping global buyers purchase in the USA.', a: 'web', g: 4, img: '/img/web/homeabroad-1.webp' },
+    { t: 'Bitbrawl', c: 'brand', d: 'An indie couch-brawler studio: a pixel bolt with a glitch shadow, an arcade CRT website and pixel fighters.', a: 'mark', g: 1, case: '/case-studies/bitbrawl/', img: '/img/brand/concepts/bitbrawl-site.webp' },
+    { t: 'Miro Transit', c: 'app', wip: 1, d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'app', g: 3, img: '/img/brand/miro-2.webp' },
     { t: '92° Coffee', case: '/case-studies/92-coffee/', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp' },
-    { t: 'Lyca Mobile', c: 'print', d: 'A five-panel 5G social carousel and a partnership pitch deck for a global mobile network.', a: 'social', g: 1, img: '/img/print/lyca-carousel-1.webp' }
+    { t: 'OG Online Game', c: 'web', case: '/case-studies/og-online-game/', d: 'A landing page for a multiplayer gaming community, with a bold illustrated hero of a phone, headset and controller.', a: 'web', g: 1, img: '/img/web/og-1.webp' },
+    { t: 'Crumb & Co. bakery', c: 'video', case: '/img/video/crumb-and-co-ad.mp4', d: 'An AI-assisted concept ad for a fictional bakery, cut like live action from generated photos, with a soft piano score.', a: 'video', g: 4, img: '/img/video/crumb-and-co-ad-1.webp' },
+    { t: 'Dogsee Chew', c: 'packaging', d: 'Four colour-coded stand-up pouches for a dog treat range, one flavour per colour.', a: 'dieline', g: 3, img: '/img/packaging/dogsee-1.webp' }
   ],
   games: [
-    { t: 'Orbit', k: 'One tap', d: 'Start slow and hop past six worlds to a black hole.', img: '/img/game/thumbs/orbit.webp', href: '/play/orbit/' },
-    { t: 'Starlance', k: 'Space shooter', d: 'Blast across eight levels and beat the bosses.', img: '/img/game/thumbs/starlance.webp', href: '/play/starlance/' },
-    { t: 'Summit Rush', k: 'Hill climb', d: 'Flip, boost and slide up eight extreme mountain roads.', img: '/img/game/thumbs/summit-rush.webp', href: '/play/summit-rush/' },
-    { t: 'Spark', k: 'Logic puzzle', d: 'Turn the wires to light every lamp on twelve boards.', img: '/img/game/thumbs/spark.webp', href: '/play/spark/' },
-    { t: 'Pulse', k: 'Rhythm', d: 'Disco piano: hit the falling notes, play the song.', img: '/img/game/thumbs/pulse.webp', href: '/play/pulse/' },
-    { t: 'Overload', k: 'Arcade', d: 'Survive a workday of bells, emails and meetings.', img: '/img/game/thumbs/overload.webp', href: '/play/overload/' },
-    { t: 'Vault', k: 'Feel and sound', d: 'Dial safes and digital keypads, one tumbler at a time.', img: '/img/game/thumbs/vault.webp', href: '/play/games/vault.html' },
-    { t: 'Nightshift', k: 'Stealth', d: 'Grab the drive and sneak out across six floors.', img: '/img/game/thumbs/nightshift.webp', href: '/play/games/nightshift.html' },
-    { t: 'Reassemble', k: 'Repair puzzle', d: 'Put six gadgets back together in the right order.', img: '/img/game/thumbs/reassemble.webp', href: '/play/games/reassemble.html' }
+    { t: 'Orbit', k: 'One tap', d: 'Start slow and hop past six worlds to a black hole.', c: ['#6D28D9', '#EC4899'], ic: '<circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-22 12 12)"/><circle cx="19.6" cy="6.6" r="1.3" fill="currentColor" stroke="none"/>', href: '/play/orbit/' },
+    { t: 'Starlance', k: 'Space shooter', d: 'Blast across eight levels and beat the bosses.', c: ['#1D4ED8', '#22D3EE'], ic: '<path d="M12 2.5c2.6 2.2 3.8 5.2 3.8 9v4.2H8.2v-4.2c0-3.8 1.2-6.8 3.8-9z"/><path d="M8.2 12.5 5 15.5v3l3.2-1.6M15.8 12.5l3.2 3v3l-3.2-1.6"/><path d="M10.4 19.2 12 22l1.6-2.8"/><circle cx="12" cy="9.5" r="1.6"/>', href: '/play/starlance/' },
+    { t: 'Summit Rush', k: 'Hill climb', d: 'Flip, boost and slide up eight extreme mountain roads.', c: ['#EA580C', '#FACC15'], ic: '<path d="M2.5 20 9 9l3.6 6 2.4-3.4L21.5 20z"/><path d="M9 9V3.5l4 1.6-4 1.6"/>', href: '/play/summit-rush/' },
+    { t: 'Spark', k: 'Logic puzzle', d: 'Turn the wires to light every lamp on twelve boards.', c: ['#0EA5E9', '#A3E635'], ic: '<path d="M13.5 2.5 5 13.5h6l-1.5 8 8.5-11h-6z"/>', href: '/play/spark/' },
+    { t: 'Pulse', k: 'Rhythm', d: 'Disco piano: hit the falling notes, play the song.', c: ['#DB2777', '#F59E0B'], ic: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 4v16M12 4v16M16 4v16"/><path d="M6.5 4v8.5h3V4M14.5 4v8.5h3V4" fill="currentColor"/>', href: '/play/pulse/' },
+    { t: 'Overload', k: 'Arcade', d: 'Survive a workday of bells, emails and meetings.', c: ['#DC2626', '#FB923C'], ic: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.8 2.2H4.2z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M3 7.5 1.8 6.2M21 7.5l1.2-1.3M4.6 4.4 3.8 2.8M19.4 4.4l.8-1.6"/>', href: '/play/overload/' },
+    { t: 'Vault', k: 'Feel and sound', d: 'Dial safes and digital keypads, one tumbler at a time.', c: ['#0F766E', '#34D399'], ic: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="5"/><path d="M12 7v1.8M17 12h-1.8M12 17v-1.8M7 12h1.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>', href: '/play/games/vault.html' },
+    { t: 'Nightshift', k: 'Stealth', d: 'Grab the drive and sneak out across six floors.', c: ['#312E81', '#818CF8'], ic: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/><path d="M17 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor"/>', href: '/play/games/nightshift.html' },
+    { t: 'Reassemble', k: 'Repair puzzle', d: 'Put six gadgets back together in the right order.', c: ['#4F46E5', '#2DD4BF'], ic: '<path d="M14.7 6.3a4 4 0 0 0-5.3 5.3l-6 6a1.6 1.6 0 0 0 2.3 2.3l6-6a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.3-.6-.6-2.3z"/>', href: '/play/games/reassemble.html' }
   ],
   tools: [
     { g: 'Design', items: ['Photoshop', 'Illustrator', 'InDesign', 'Figma', 'Affinity', 'Canva', 'PowerPoint', 'InVision'] },

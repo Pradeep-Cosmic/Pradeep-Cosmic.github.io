@@ -126,7 +126,7 @@
     $('#grid').innerHTML = D.featured.map(card).join('');
     /* Try it: every game, one tap away */
     const gb = $('#games');
-    if (gb && D.games) gb.innerHTML = D.games.map(g => `<a class="gcard rv" href="${g.href}" data-cursor="open"><span class="g-art"><img src="${g.img}" alt="${esc(g.t)} game screen" loading="lazy" decoding="async"></span><span class="g-meta"><span class="cat">${esc(g.k)}</span><b>${esc(g.t)}</b><span class="g-d">${esc(g.d)}</span><span class="g-play">Play <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span></a>`).join('');
+    if (gb && D.games) gb.innerHTML = D.games.map(g => `<a class="gcard rv" href="${g.href}" data-cursor="open" style="--g1:${g.c[0]};--g2:${g.c[1]}"><span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${g.ic}</svg></span><span class="g-meta"><span class="cat">${esc(g.k)}</span><b>${esc(g.t)}</b><span class="g-d">${esc(g.d)}</span><span class="g-play">Play <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span></a>`).join('');
     const TI = window.PK_TOOL_ICONS || {};
     const badge = t => { const i = TI[t]; if (!i) return `<span>${esc(t)}</span>`;
       const g = i.p ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i.p}"/></svg>` : `<b aria-hidden="true"${i.m.length > 2 ? ' class="sm"' : ''}>${esc(i.m)}</b>`;

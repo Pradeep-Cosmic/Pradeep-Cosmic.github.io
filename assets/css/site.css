@@ -599,3 +599,15 @@ html.curs .panel input{cursor:text}
 @media(min-width:1001px){.games:has(> :nth-child(9):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.games:has(> :nth-child(9):last-child) .g-d{min-height:calc(2 * 1.45em)}}
 @media(max-width:1000px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.games > :last-child:nth-child(odd){grid-column:1 / -1}.games > :last-child:nth-child(odd) .g-art{aspect-ratio:21/9}}
 @media(max-width:480px){.g-meta{padding:12px 12px 14px}.g-meta b{font-size:16px}.g-d{font-size:13px;min-height:calc(3 * 1.45em)}}
+/* Try it: each game gets its own app-style icon instead of a screenshot */
+.gcard{flex-direction:row;align-items:flex-start;gap:16px;padding:18px}
+.g-ico{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:18px;color:#fff;background:linear-gradient(140deg,var(--g1),var(--g2));box-shadow:inset 0 1px 0 rgb(255 255 255/.28),0 14px 26px -16px var(--g1);transition:transform .5s var(--ease)}
+.g-ico svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgb(0 0 0/.18))}
+.gcard:hover .g-ico{transform:rotate(-6deg) scale(1.06)}
+.gcard .g-meta{padding:0}
+@media(max-width:600px){.gcard{flex-direction:column;gap:12px;padding:14px}.g-ico{width:52px;height:52px;border-radius:15px}.g-ico svg{width:28px;height:28px}.games > :last-child:nth-child(odd){flex-direction:row;align-items:center}.games > :last-child:nth-child(odd) .g-d{min-height:0}}
+@media(prefers-reduced-motion:reduce){.gcard:hover .g-ico{transform:none}}
+
+/* Featured: seven projects fill the grid with no gap (first and last cards run wide) */
+@media(min-width:901px){#grid:has(> :nth-child(7):last-child) > :is(:first-child,:last-child){grid-column:span 2}#grid:has(> :nth-child(7):last-child) > :is(:first-child,:last-child) .card-art{aspect-ratio:2.75}}
+@media(min-width:561px) and (max-width:900px){#grid:has(> :nth-child(7):last-child) > :first-child{grid-column:1 / -1}#grid:has(> :nth-child(7):last-child) > :first-child .card-art{aspect-ratio:2.75}}
