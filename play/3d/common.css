@@ -29,3 +29,12 @@ h1::after{content:"";display:block;width:56px;height:2px;margin-top:12px;backgro
 .label:hover,.label.sel{border-color:#ff4fa3}
 .tip{position:fixed;left:22px;bottom:18px;font:11px ui-monospace,Consolas,monospace;color:var(--mut);z-index:5;pointer-events:none;max-width:240px}
 @media(max-width:720px){.tip{display:none}.hud p{display:none}.info{top:auto;bottom:86px;right:12px}}
+/* Render mode (path traced) */
+.render-btn::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--g)}
+.render-btn.on::before{animation:rpulse 1s ease-in-out infinite alternate}
+@keyframes rpulse{to{opacity:.25}}
+.render-chip{position:fixed;left:50%;top:18px;transform:translate(-50%,-8px);opacity:0;transition:opacity .25s,transform .25s;z-index:7;pointer-events:none;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--tx);white-space:nowrap}
+.render-chip.show{opacity:1;transform:translate(-50%,0)}
+body.rendering .labels{opacity:0;transition:opacity .3s}
+@media(max-width:720px){.render-chip{top:54px}}
+@media(max-width:720px){.top-right{right:10px;top:10px;gap:6px}.top-right .btn,.top-right .back{padding:8px 9px;letter-spacing:.06em;font-size:10px}.hud{top:58px;left:16px}}

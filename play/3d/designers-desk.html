@@ -13,7 +13,7 @@
 <!-- /icons -->
 <link rel="stylesheet" href="common.css">
 <style>:root{--bg:#ffe9c7;--panel:#fffaf0ec;--line:#e0c9a0;--tx:#2a1e12;--mut:#7a6247;--g:linear-gradient(90deg,#f7902e,#eacc39,#a3ca49,#7bb6df,#8a61a8)}.btn{background:#fff}.btn.pri{color:#fff;background:#f7902e}.btn.on{background:#ffe9b0;border-color:#f7902e}.label{background:#fffffff2}.back{background:#fff}.sl input{accent-color:#f7902e}</style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/","three/examples/jsm/":"./vendor/jsm/","three-mesh-bvh":"./vendor/pathtracer/three-mesh-bvh.module.js","three-gpu-pathtracer":"./vendor/pathtracer/three-gpu-pathtracer.module.js"}}</script>
 </head>
 <body>
 <div id="view"></div>
@@ -174,7 +174,7 @@ $('#reset').onclick=()=>{tw={t:0,fromP:camera.position.clone(),fromT:controls.ta
 // ---- controls ----
 let day=true,lampOn=true;
 function applyLight(){
-  scene.background.set(day?'#ffe3b8':'#0f1020');sun.intensity=day?2.6:.12;hemi.intensity=day?.9:.18;S.renderer.toneMappingExposure=day?1:1.25;
+  scene.background.set(day?'#ffe3b8':'#0f1020');sun.intensity=day?2.6:.12;hemi.intensity=day?.9:.18;S.renderer.toneMappingExposure=(day?1:1.25)*S.expo;
   winMat.emissiveIntensity=day?.9:.04;winMat.emissive.set(day?0xcfeaff:0x203050);
   lampLight.intensity=lampOn?(day?30:90):0;bulb.material.color.set(lampOn?0xfff1c0:0x555555);
   screenLight.intensity=day?0:14;aura.intensity=day?0:6;
