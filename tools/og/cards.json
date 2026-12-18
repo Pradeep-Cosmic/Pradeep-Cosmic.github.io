@@ -114,6 +114,61 @@
   "pos": "top"
  },
  {
+  "slug": "case-lyca-mobile",
+  "kick": "Case study · Infographics and decks",
+  "title": "Lyca Mobile deck and carousel",
+  "titleGrad": null,
+  "desc": "A partnership deck and a 5G social carousel for Lyca Mobile, a global mobile network: deep navy, bright hearts and friendly flat illustrations.",
+  "imgs": [
+   "/img/decks/lyca-deck-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-anee",
+  "kick": "Case study · Packaging",
+  "title": "Anee Homemade Delights",
+  "titleGrad": null,
+  "desc": "Health drink pouches and a laddu menu for a homemade food brand from Chennai: a bold green badge, folk borders and a colour per product.",
+  "imgs": [
+   "/img/packaging/anee-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-mentor-match",
+  "kick": "Case study · Web design",
+  "title": "Mentor Match landing page",
+  "titleGrad": null,
+  "desc": "A bright, friendly landing page for 1-on-1 online maths tutoring, built to turn a parent’s questions into a free trial booking, plus social posts.",
+  "imgs": [
+   "/img/web/mentor-match-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-homeabroad",
+  "kick": "Case study · Web design",
+  "title": "HomeAbroad landing page",
+  "titleGrad": null,
+  "desc": "A dark, calm landing page that helps people from other countries buy a home in the USA, with no US credit history needed.",
+  "imgs": [
+   "/img/web/homeabroad-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "case-land-lords",
+  "kick": "Case study · App design",
+  "title": "Land Lords property app",
+  "titleGrad": null,
+  "desc": "A dark, mobile-first property app for Indian cities: four doors to buy, rent, office and vendor, and chips instead of long filter forms.",
+  "imgs": [
+   "/img/app/land-lords-2.webp"
+  ],
+  "pos": "center"
+ },
+ {
   "slug": "work-brand",
   "kick": "Work · Logos, guidelines, brand systems",
   "title": "Brand identity",
