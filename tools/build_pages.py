@@ -174,8 +174,8 @@ HOME = """<main>
 </section>
 
 <section class="band" id="start"><div class="wrap">
- <div class="sec-head"><h2>Start here</h2><p>New to my work? These three case studies show it best: a brand system, a product and a packaging range.</p></div>
- <div class="grid" id="grid"></div>
+ <div class="sec-head"><h2>Start here</h2><p>Short on time? These three show how I work: a brand system, a working product and a packaging range.</p></div>
+ <div class="starts" id="starts"></div>
  <a class="pr-more" href="/case-studies/">See all case studies →</a>
 </div></section>
 

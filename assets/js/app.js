@@ -116,7 +116,8 @@
       document.addEventListener('visibilitychange', start);
       start();
     }
-    $('#grid').innerHTML = D.start.map(card).join('');
+    /* Start here: a large lead case study and two smaller ones */
+    $('#starts').innerHTML = D.start.map((s, i) => `<a class="sc rv${i ? '' : ' lead'}" href="${s.href}"><span class="sc-img"><img src="${s.img}" alt="${esc(s.alt)}" loading="lazy" decoding="async"></span><div class="sc-body"><div class="sc-top"><span class="sc-n" aria-hidden="true">0${i + 1}</span><span class="sc-tag">${esc(s.tag)}</span></div><h3>${esc(s.t)}</h3><p class="sc-why">${esc(s.why)}</p><dl>${s.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><span class="sc-go">Open case study <i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span></div></a>`).join('');
     /* Try it: every game, one tap away */
     const gb = $('#games');
     if (gb && D.games) gb.innerHTML = D.games.map(g => `<a class="gcard rv" href="${g.href}" style="--g1:${g.c[0]};--g2:${g.c[1]}"><span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${g.ic}</svg></span><span class="g-meta"><span class="cat">${esc(g.k)}</span><b>${esc(g.t)}</b><span class="g-d">${esc(g.d)}</span><span class="g-play">Play <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span></a>`).join('');
