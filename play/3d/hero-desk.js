@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {studioScene,canvasTex} from './studio.js';
 import {buildDesk} from './desk-model.js';
-import {gtr,catGirl,hero,robot,poster,note} from './desk-toys.js';
+import {initCards} from './cards3d.js';
+import {gtr,catGirl,hero,shinobi,apothecary,poster,note} from './desk-toys.js';
 
 const host=document.getElementById('hero3d');
 const phone=matchMedia('(pointer: coarse)').matches||Math.min(screen.width,screen.height)<700;
@@ -62,11 +63,11 @@ function start(){
   base.position.set(0,-.17,-4.05);base.receiveShadow=true;set.add(base);
   // back wall with the posters
   const wall=new THREE.Mesh(new RoundedBoxGeometry(8.4,5.9,.2,phone?3:5,.09),baseMat);wall.position.set(0,2.75,-6);wall.receiveShadow=true;set.add(wall);
-  set.add(poster('star',-3.0,4.6,-5.86),poster('blade',1.55,4.68,-5.86),poster('drift',3.1,4.68,-5.86));
+  set.add(poster('ninja',-3.0,4.6,-5.86),poster('dreamer',1.55,4.68,-5.86),poster('slayer',3.1,4.68,-5.86));
   set.add(note(['take it','apart'],'#ffd84d',-1.2,5.02,-5.88,.06),note(['now','fix it'],'#8fe3c8',-.1,5.06,-5.88,-.05));
   // toys
   const put=(o,x,y,z,k,r)=>{o.position.set(x,y,z);o.scale.setScalar(k);o.rotation.y=r;set.add(o)};
-  put(gtr(),-2.55,2.31,-3.35,.4,-.7);put(hero(),-3.0,2.31,-4.75,.8,.3);put(catGirl(),-2.05,2.31,-4.75,.8,.35);put(robot(),3.12,2.31,-3.75,.62,.2);
+  put(gtr(),-2.55,2.31,-3.35,.4,-.7);put(hero(),-3.17,2.31,-4.9,.66,.3);put(shinobi(),-2.47,2.31,-4.72,.8,.35);put(apothecary(),-1.76,2.31,-4.55,.74,.3);put(catGirl(),3.1,2.31,-3.72,.56,.2);
   // small bevels so edges catch the light, as in the full scenes
   const cache=new Map();
   set.traverse(o=>{
@@ -173,3 +174,5 @@ function start(){
 }
 
 try{start()}catch(e){/* no WebGL: the still image stays */}
+const strip=document.getElementById('track');
+if(strip)initCards(strip); // the category cards below the hero share this bundle
