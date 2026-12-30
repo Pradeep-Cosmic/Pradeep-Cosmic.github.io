@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {studioScene,canvasTex} from './studio.js';
 import {buildDesk} from './desk-model.js';
+import {gtr,catGirl,hero,robot,poster} from './desk-toys.js';
 
 const host=document.getElementById('hero3d');
 const phone=matchMedia('(pointer: coarse)').matches||Math.min(screen.width,screen.height)<700;
@@ -42,17 +43,23 @@ function start(){
   scene.environment=pm.fromCubemap(cubeRT.texture).texture;
   pm.dispose();cubeRT.dispose();
 
-  const camera=new THREE.PerspectiveCamera(19,4/3,1,60);
-  camera.position.set(9.6,8.4,19.6);camera.lookAt(0,-.74,0);
+  const camera=new THREE.PerspectiveCamera(22,4/3,1,60);
+  camera.position.set(9.6,8.4,19.6);camera.lookAt(0,-.02,0);
 
   // ---- desk on a small floating base, pivoting around its own centre ----
   const root=new THREE.Group();scene.add(root);
   const set=new THREE.Group();set.position.set(0,-2.2,3.9);root.add(set);
-  const {parts,gLid,gGps,steam,aura,bulb}=buildDesk(set,nameScreen);
-  for(const s of steam)s.visible=false;
+  const {parts,gLid,gGps,steam,fig,mug,bulb}=buildDesk(set,nameScreen);
+  set.remove(fig);mug.position.set(.85,2.31,-2.85);for(const s of steam)s.removeFromParent();
   const baseMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7});
-  const base=new THREE.Mesh(new RoundedBoxGeometry(8.4,.34,4.4,phone?3:5,.16),baseMat);
-  base.position.set(0,-.17,-3.9);base.receiveShadow=true;set.add(base);
+  const base=new THREE.Mesh(new RoundedBoxGeometry(8.4,.34,4.1,phone?3:5,.16),baseMat);
+  base.position.set(0,-.17,-4.05);base.receiveShadow=true;set.add(base);
+  // back wall with the posters
+  const wall=new THREE.Mesh(new RoundedBoxGeometry(8.4,5.9,.2,phone?3:5,.09),baseMat);wall.position.set(0,2.75,-6);wall.receiveShadow=true;set.add(wall);
+  set.add(poster('star',-3.0,4.6,-5.86),poster('blade',1.55,4.68,-5.86),poster('drift',3.1,4.68,-5.86));
+  // toys
+  const put=(o,x,y,z,k,r)=>{o.position.set(x,y,z);o.scale.setScalar(k);o.rotation.y=r;set.add(o)};
+  put(gtr(),-2.55,2.31,-3.35,.4,-.7);put(hero(),-3.0,2.31,-4.75,.8,.3);put(catGirl(),-2.05,2.31,-4.75,.8,.35);put(robot(),3.12,2.31,-3.75,.62,.2);
   // small bevels so edges catch the light, as in the full scenes
   const cache=new Map();
   set.traverse(o=>{
@@ -62,10 +69,32 @@ function start(){
     o.geometry=cache.get(k);
   });
 
+  // Everything that never moves on its own becomes a few big meshes: far fewer draw calls, which phones like.
+  root.updateMatrixWorld(true);
+  const movers=new Set(parts.map(p=>p[0])),groups=new Map(),inv=root.matrixWorld.clone().invert();
+  const moves=o=>{for(;o;o=o.parent)if(movers.has(o))return true;return false};
+  const old=[];
+  set.traverse(o=>{
+    const m=o.material;
+    if(!o.isMesh||moves(o)||m===baseMat||!m.isMeshStandardMaterial||m.map||m.transparent||m.side!==THREE.FrontSide||m.emissive.getHex())return;
+    const r=m.roughness<.35?.25:m.roughness<.55?.45:.65,k=r+'|'+o.castShadow;
+    if(!groups.has(k))groups.set(k,{r,cast:o.castShadow,p:[],n:[],c:[]});
+    const q=groups.get(k),g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(inv.clone().multiply(o.matrixWorld));
+    q.p.push(g.attributes.position.array);q.n.push(g.attributes.normal.array);
+    const col=new Float32Array(g.attributes.position.count*3);for(let i=0;i<col.length;i+=3)m.color.toArray(col,i);
+    q.c.push(col);old.push(o);
+  });
+  for(const o of old)o.removeFromParent();
+  const join=a=>{const out=new Float32Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){out.set(x,i);i+=x.length}return new THREE.BufferAttribute(out,3)};
+  for(const {r,cast,p,n,c} of groups.values()){
+    const g=new THREE.BufferGeometry();g.setAttribute('position',join(p));g.setAttribute('normal',join(n));g.setAttribute('color',join(c));
+    const o=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:r}));o.castShadow=cast;o.receiveShadow=true;root.add(o);
+  }
+
   // ---- light ----
   const sun=new THREE.DirectionalLight(0xfff0d6,2.4);sun.position.set(5,12,8);sun.castShadow=true;
   sun.shadow.mapSize.setScalar(phone?1024:2048);sun.shadow.radius=4;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
-  Object.assign(sun.shadow.camera,{left:-6,right:6,top:5,bottom:-5,near:1,far:28});scene.add(sun);
+  Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:28});scene.add(sun);
   const hemi=new THREE.HemisphereLight(0xfff8ee,0xb9a9c9,.9);scene.add(hemi);
   const lampLight=new THREE.SpotLight(0xffd9a0,0,9,Math.PI/3.2,.7,1.2);lampLight.position.set(2.2,3.7,-4.4);
   lampLight.target.position.set(1.2,2.3,-3.3);set.add(lampLight,lampLight.target);
@@ -76,7 +105,7 @@ function start(){
     const n=isDark();
     renderer.toneMappingExposure=n?1:.92;scene.environmentIntensity=n?.32:.55;
     sun.intensity=n?.7:2.4;sun.color.set(n?0xb9c4ff:0xfff0d6);hemi.intensity=n?.3:.9;
-    lampLight.intensity=n?34:0;screenLight.intensity=n?9:0;aura.intensity=n?4:0;
+    lampLight.intensity=n?34:0;screenLight.intensity=n?9:0;
     bulb.material.color.set(n?0xfff1c0:0x8a8478);baseMat.color.set(n?0x3a3d50:0xffffff);
     wake();
   }
