@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miro Transit 3D prototype | Pradeep</title>
+<meta name="description" content="Miro Transit, a Japan-first travel app concept: one search and one QR ticket across train, metro, bus, ferry, flight and taxi. Drag the 3D phone, explode its layers and tilt the website.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="canonical" href="https://pradeep-cosmic.github.io/play/3d/miro-transit.html">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pradeep-cosmic.github.io/play/3d/miro-transit.html">
+<meta property="og:title" content="Miro Transit 3D prototype | Pradeep">
+<meta property="og:description" content="A Japan-first travel app concept as an interactive 3D phone and a tilting website.">
+<meta property="og:image" content="https://pradeep-cosmic.github.io/img/3d/miro-transit-1.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--o:#F97A3A;--o2:#FFB27F;--b1:#0F0C09;--b2:#321405;--b3:#7F320F;--mut:#BDB3A8;--card:linear-gradient(180deg,#1E150A,#0F0C09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#000,#171207);color:#fff;font-family:Manrope,system-ui,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:-20% -10% auto -10%;height:70vh;background:radial-gradient(ellipse at 50% 0,rgba(249,122,58,.30),transparent 65%);pointer-events:none;z-index:0}
+body::after{content:"";position:fixed;right:-20vw;bottom:-20vh;width:60vw;height:60vh;background:radial-gradient(circle,rgba(127,50,15,.55),transparent 65%);pointer-events:none;z-index:0}
+main{position:relative;z-index:1}
+.grad{background:linear-gradient(90deg,#FFB27F,#F97A3A 50%,#E2621F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--o2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<header>
+<style>
+header{padding:28px 6vw 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#B5531D,#7F320F);border:1px solid rgba(249,122,58,.6);display:grid;place-items:center}
+.tag{font-size:13px;color:var(--mut);border:1px solid rgba(249,122,58,.4);border-radius:99px;padding:8px 14px;background:rgba(50,20,5,.5)}
+</style>
+<div class="brand"><div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>Miro Transit</div>
+<a class="tag" href="/play/3d/" style="color:inherit;text-decoration:none">← All 3D scenes · sample data</a>
+</header>
+
+<main>
+<section id="intro">
+<style>
+#intro{text-align:center;padding:64px 6vw 8px}
+#intro h1{font-size:clamp(38px,7vw,80px);line-height:1.04;font-weight:800;letter-spacing:-.03em}
+#intro h1 .serif{font-size:1.12em}
+#intro p{max-width:620px;margin:20px auto 0;color:var(--mut);font-size:clamp(16px,2vw,19px);line-height:1.6}
+</style>
+<h1>Japan, on <span class="grad">one</span> <span class="serif grad">ticket</span></h1>
+<p>Drag the phone to turn it. Press Explode to pull the screen apart into layers. Move over the browser to tilt it.</p>
+</section>
+
+<section id="phone-sec" aria-label="3D phone">
+<style>
+#phone-sec{padding:24px 6vw 40px}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.tab{min-height:44px;padding:0 18px;border-radius:22px;background:#321405;border:1px solid rgba(249,122,58,.4);font-weight:600;font-size:14px;transition:background .2s}
+.tab[aria-selected="true"]{background:linear-gradient(90deg,#B5531D,#7F320F);border-color:var(--o);box-shadow:0 6px 20px rgba(249,122,58,.3)}
+.tab[aria-selected="true"]::before{content:"✓ "}
+.stage{perspective:1500px;height:min(720px,150vw);display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.drag{cursor:grabbing}
+.phone{--s:1;width:300px;height:620px;position:relative;transform-style:preserve-3d;transform:scale(var(--s)) rotateX(var(--rx,6deg)) rotateY(var(--ry,-18deg))}
+.slab,.face{position:absolute;inset:0;border-radius:46px}
+.slab{background:linear-gradient(135deg,#2a1608,#0b0806);border:1px solid #3d1c08}
+.face{transform:translateZ(0);background:#000;border:3px solid #3d1c08;box-shadow:0 0 0 1px rgba(249,122,58,.35),0 40px 80px rgba(249,122,58,.18);transform-style:preserve-3d;padding:8px}
+.back{transform:translateZ(-15px) rotateY(180deg);background:linear-gradient(160deg,#321405,#0F0C09);display:grid;place-items:center;border:3px solid #3d1c08}
+.back .mark{width:72px;height:72px;border-radius:22px}
+.screen{position:absolute;inset:8px;border-radius:38px;background:linear-gradient(180deg,#000,#171207);overflow:hidden;opacity:0;pointer-events:none;transition:opacity .45s;transform-style:preserve-3d;padding:46px 16px 0}
+.screen.on{opacity:1;pointer-events:auto}
+.screen::before{content:"";position:absolute;left:50%;top:10px;width:92px;height:26px;margin-left:-46px;border-radius:14px;background:#000;z-index:5}
+.screen::after{content:"";position:absolute;left:-40px;top:-60px;width:260px;height:200px;background:radial-gradient(circle,rgba(249,122,58,.32),transparent 65%);pointer-events:none}
+.phone.explode .screen{overflow:visible}
+.phone.explode .z1{transform:translateZ(44px);box-shadow:0 18px 30px rgba(0,0,0,.6)}
+.phone.explode .z2{transform:translateZ(88px);box-shadow:0 18px 30px rgba(0,0,0,.6)}
+.phone.explode .z3{transform:translateZ(126px);box-shadow:0 18px 30px rgba(249,122,58,.4)}
+.z1,.z2,.z3{transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .7s}
+.hint{text-align:center;color:var(--mut);font-size:14px;margin-top:6px}
+.ctl{display:flex;justify-content:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 24px;border-radius:16px;font-weight:700;background:linear-gradient(90deg,#B5531D,#7F320F);border:1px solid rgba(249,122,58,.55);box-shadow:0 6px 20px rgba(249,122,58,.3)}
+.btn.ghost{background:#0F0C09;box-shadow:none;border-color:rgba(249,122,58,.7)}
+/* in-screen UI */
+.sm{font-size:11px;color:var(--mut)}
+.s-h{font-size:26px;font-weight:800;line-height:1.08;letter-spacing:-.02em;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid rgba(249,122,58,.45);border-radius:16px}
+.srch{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px}
+.srch b{font-size:13px}
+.go{margin-left:auto;width:34px;height:34px;border-radius:12px;background:var(--o);display:grid;place-items:center}
+.modes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+.modes div{text-align:center;font-size:9px;color:var(--mut)}
+.modes i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;margin:0 auto 4px;background:#321405;border:1px solid rgba(249,122,58,.5)}
+.next{padding:14px}
+.next h4{font-size:16px;margin:6px 0 2px}
+.cta{display:grid;place-items:center;height:44px;border-radius:14px;margin-top:12px;font-weight:700;font-size:13px;background:linear-gradient(90deg,#B5531D,#7F320F);border:1px solid rgba(249,122,58,.6)}
+.nav{position:absolute;left:12px;right:12px;bottom:12px;height:58px;border-radius:20px;background:#0F0C09;border:1px solid #321405;display:flex;justify-content:space-around;align-items:center;font-size:9px;color:var(--mut)}
+.nav span{display:grid;justify-items:center;gap:3px}
+.nav .a{color:var(--o);font-weight:700}
+.leg{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #321405}
+.leg:last-child{border:0}
+.leg i{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#321405;border:1px solid rgba(249,122,58,.4);flex:none}
+.leg b{font-size:12px;display:block}
+.leg small{font-size:10px;color:var(--mut)}
+.leg em{margin-left:auto;font-size:11px;font-style:normal;font-weight:700;color:#EBD9C8}
+.pad{padding:6px 14px}
+.map{height:150px;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.qrw{background:#fff;border-radius:16px;padding:10px;width:176px;height:176px;margin:10px auto}
+.qrw svg{width:100%;height:100%;display:block}
+.ok{display:flex;align-items:center;gap:8px;justify-content:center;font-weight:800;font-size:18px;margin-top:2px}
+.ok i{width:26px;height:26px;border-radius:50%;background:#7F320F;border:1px solid var(--o);display:grid;place-items:center}
+</style>
+<div class="tabs" role="tablist" aria-label="App screens" id="ptabs"></div>
+<div class="stage" id="stage1">
+  <div class="phone" id="phone"></div>
+</div>
+<p class="hint">Drag to rotate · works with touch too</p>
+<div class="ctl">
+  <button class="btn" id="explode" aria-pressed="false">Explode layers</button>
+  <button class="btn ghost" id="reset">Reset view</button>
+</div>
+</section>
+
+<section id="web-sec" aria-label="3D website">
+<style>
+#web-sec{padding:40px 6vw 100px}
+#web-sec h2{text-align:center;font-size:clamp(28px,4.5vw,46px);font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+#web-sec .sub{text-align:center;color:var(--mut);margin-bottom:22px}
+.stage2{perspective:1800px;display:grid;place-items:center;padding:24px 0 10px}
+.browser{width:min(980px,92vw);border-radius:20px;background:#0F0C09;border:1px solid rgba(249,122,58,.5);box-shadow:0 50px 100px rgba(249,122,58,.18),0 0 0 6px #120d08;overflow:hidden;transform-style:preserve-3d;transform:rotateX(var(--bx,8deg)) rotateY(var(--by,-12deg));will-change:transform}
+.bar{height:44px;background:#171207;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid #321405}
+.bar i{width:11px;height:11px;border-radius:50%;background:#321405;border:1px solid rgba(249,122,58,.5)}
+.url{margin:0 auto;font-size:12px;color:var(--mut);background:#0F0C09;border:1px solid #321405;border-radius:99px;padding:5px 40px}
+.view{position:relative;width:100%;aspect-ratio:1000/640;overflow:hidden;background:linear-gradient(180deg,#000,#171207)}
+.pg{position:absolute;left:0;top:0;width:1000px;height:640px;transform-origin:0 0;opacity:0;pointer-events:none;transition:opacity .5s;padding:0 56px}
+.pg.on{opacity:1;pointer-events:auto}
+.pg::before{content:"";position:absolute;left:200px;top:-120px;width:600px;height:300px;background:radial-gradient(ellipse,rgba(249,122,58,.32),transparent 65%)}
+.pn{display:flex;align-items:center;justify-content:space-between;height:70px;position:relative}
+.pn nav{display:flex;gap:30px;font-size:14px;color:var(--mut)}
+.pn .btn{min-height:38px;padding:0 18px;font-size:13px;border-radius:12px}
+.pg h3{font-size:56px;line-height:1.05;font-weight:800;letter-spacing:-.03em;text-align:center;margin-top:36px;position:relative}
+.pg h3 .serif{font-size:1.12em}
+.pg .lead{text-align:center;color:var(--mut);font-size:16px;margin:12px 0 22px;position:relative}
+.pg .sb{width:640px;margin:0 auto 26px;padding:18px 20px;border-radius:20px;position:relative;font-size:15px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative}
+.mc{padding:16px 18px;border-radius:18px;display:flex;gap:14px;align-items:center}
+.mc i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#321405;border:1px solid rgba(249,122,58,.4)}
+.mc b{font-size:15px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px;position:relative}
+.opt{padding:16px 18px;border-radius:18px;margin-bottom:12px}
+.opt.sel{border:2px solid var(--o)}
+.opt .r{display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin-bottom:8px}
+.chips{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.chips span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:6px 9px;border-radius:10px;background:#321405;border:1px solid rgba(249,122,58,.35)}
+.pgmap{border-radius:22px;overflow:hidden;border:1.5px solid rgba(249,122,58,.45);height:380px}
+.fld{margin-bottom:12px}.fld small{display:block;color:var(--mut);font-size:12px;margin-bottom:6px;font-weight:600}
+.fld div{padding:13px 16px;border-radius:12px;background:#0F0C09;border:1px solid rgba(249,122,58,.55);font-size:15px}
+.pay{padding:13px 16px;border-radius:14px;margin-bottom:10px;display:flex;justify-content:space-between;font-weight:600;font-size:14px;background:#0F0C09;border:1px solid #321405}
+.pay.sel{background:#321405;border:2px solid var(--o)}
+.tot{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:14px 0}
+.tot b{font-size:32px}
+</style>
+<h2>The website, <span class="grad">tilted</span></h2>
+<p class="sub">Move your pointer over the browser. Pick a page below.</p>
+<div class="tabs" role="tablist" aria-label="Website pages" id="wtabs"></div>
+<div class="stage2" id="stage2">
+  <div class="browser" id="browser">
+    <div class="bar"><i></i><i></i><i></i><div class="url">miro-transit.app</div></div>
+    <div class="view" id="view"></div>
+  </div>
+</div>
+</section>
+</main>
+
+<script>
+const P={
+ train:'<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+ bus:'<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
+ ferry:'<path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/>',
+ walk:'<circle cx="13" cy="4" r="2"/><path d="m4 17 5-1 2-3"/><path d="m9 13 2 3-1 5"/><path d="m16 21-1-6-3-3 1-5"/><path d="m13 7 3 3 3 .5"/>',
+ flight:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+ taxi:'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ arrow:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+ map:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+ ticket:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const ic=(n,s=18,c='#fff',w=1.9)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+function qr(){let s=7,c='';const N=25,inF=(i,j)=>(i<8&&j<8)||(i>=N-8&&j<8)||(i<8&&j>=N-8);
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(inF(i,j))continue;s=(s*1103515245+12345)&0x7fffffff;if((s>>16)%100<48)c+=`<rect x="${i}" y="${j}" width="1" height="1"/>`}
+ const f=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+ return `<svg viewBox="-1 -1 27 27" role="img" aria-label="Sample QR code for the whole trip" fill="#0F141D">${c}${f(0,0)}${f(N-7,0)}${f(0,N-7)}</svg>`}
+const mapSvg=(w,h)=>`<svg viewBox="0 0 520 380" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><rect width="520" height="380" fill="#120D08"/><g stroke="#2A1608" stroke-width="2"><path d="M0 70H520M0 150H520M0 230H520M0 310H520M90 0V380M230 0V380M370 0V380"/></g><path d="M-20 300 C110 270 190 200 290 220 S450 290 540 200" stroke="#1F3A44" stroke-width="40" opacity=".55"/><path d="M60 60 L170 100 L230 160 L360 150 L430 230 L400 320" stroke="#F97A3A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".18"/><path d="M60 60 L170 100 L230 160 L360 150 L430 230" stroke="#F97A3A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M430 230 L400 320" stroke="#FFD2B3" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/><circle cx="60" cy="60" r="11" fill="#fff" stroke="#F97A3A" stroke-width="4"/><circle cx="230" cy="160" r="7" fill="#0F0C09" stroke="#F97A3A" stroke-width="3"/><circle cx="360" cy="150" r="7" fill="#0F0C09" stroke="#F97A3A" stroke-width="3"/><circle cx="430" cy="230" r="7" fill="#0F0C09" stroke="#F97A3A" stroke-width="3"/><circle cx="400" cy="320" r="12" fill="#F97A3A" stroke="#fff" stroke-width="3"/></svg>`;
+const legs=[['bus','Bus to Fushimi-Inari Station','2:05 → 2:12 · 7 min','¥230'],['train','Keihan Line to Gion-Shijo','2:15 → 2:30 · 15 min','¥310'],['walk','Walk to Hanamikoji','2:30 → 2:38 · 8 min','Free']];
+const legHtml=legs.map(([k,t,s,p])=>`<div class="leg"><i>${ic(k,16)}</i><div><b>${t}</b><small>${s}</small></div><em>${p}</em></div>`).join('');
+const navHtml=a=>`<div class="nav z2">${[['home','Home'],['list','Trips'],['map','Plan'],['ticket','Tickets'],['user','Profile']].map(([k,l])=>`<span class="${l===a?'a':''}">${ic(k,18,l===a?'#F97A3A':'#BDB3A8')}${l}${l===a?' ●':''}</span>`).join('')}</div>`;
+const SCREENS={
+ 'Home':`<div class="sm">こんにちは · Konnichiwa</div><div class="s-h">Where are we <span class="grad">heading?</span></div>
+ <div class="card srch z1">${ic('search',16,'#BDB3A8')}<div><b>Where to?</b><div class="sm">Station, place or address</div></div><div class="go">${ic('arrow',16,'#fff',2.4)}</div></div>
+ <div class="modes z1">${['train','train','bus','taxi','flight','ferry'].map((k,i)=>`<div><i>${ic(k,17)}</i>${['Train','Metro','Bus','Taxi','Flight','Ferry'][i]}</div>`).join('')}</div>
+ <div class="card next z1"><div class="sm">NEXT UP · LEAVES IN 24 MIN</div><h4>Train + Bus · 1 QR</h4><div class="sm">Fushimi-Inari → Gion-Shijo · 2:15 PM</div><div class="cta z3">Show trip QR</div></div>${navHtml('Home')}`,
+ 'Route':`<div class="sm">Fushimi-Inari → Gion-Shijo</div><div class="s-h">3 legs, <span class="grad">38 min</span></div>
+ <div class="map z1 card">${mapSvg()}</div><div class="card pad z1">${legHtml}</div><div class="cta z3" style="margin:12px 0 0">Continue · ¥540</div>${navHtml('Plan')}`,
+ 'Ticket':`<div class="ok"><i>${ic('check',14,'#fff',2.6)}</i>Ticket <span class="grad">confirmed</span></div><div class="sm" style="text-align:center;margin-top:4px">One code works on every leg</div>
+ <div class="card z1" style="margin-top:12px;padding:2px 12px 8px"><div class="qrw" style="width:128px;height:128px;margin:8px auto">${qr()}</div><div class="sm" style="text-align:center">Booking ref MT-48217</div></div>
+ <div class="card pad z1" style="margin-top:8px">${legHtml}</div>${navHtml('Tickets')}`
+};
+const phone=document.getElementById('phone');
+phone.innerHTML=Array.from({length:8},(_,i)=>`<div class="slab" style="transform:translateZ(${-(i+1)*2}px)"></div>`).join('')+
+ `<div class="face back"><div class="mark" aria-hidden="true">${ic('walk',34)}</div></div><div class="face" id="face"></div>`;
+const face=document.getElementById('face');
+const ptabs=document.getElementById('ptabs');
+Object.entries(SCREENS).forEach(([k,h],i)=>{const d=document.createElement('div');d.className='screen'+(i?'':' on');d.dataset.k=k;d.innerHTML=h;face.appendChild(d);
+ const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=k;b.setAttribute('aria-selected',i?'false':'true');b.onclick=()=>{ptabs.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));face.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.dataset.k===k))};ptabs.appendChild(b)});
+const ex=document.getElementById('explode');
+ex.onclick=()=>{const on=phone.classList.toggle('explode');ex.setAttribute('aria-pressed',on);ex.textContent=on?'Collapse layers':'Explode layers'};
+// phone rotation
+const st={off:0,offX:0,drag:false,lx:0,ly:0,t:0};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stage1=document.getElementById('stage1');
+stage1.addEventListener('pointerdown',e=>{st.drag=true;st.lx=e.clientX;st.ly=e.clientY;stage1.classList.add('drag');stage1.setPointerCapture(e.pointerId)});
+stage1.addEventListener('pointermove',e=>{if(!st.drag)return;st.off+=(e.clientX-st.lx)*.5;st.offX=Math.max(-30,Math.min(30,st.offX-(e.clientY-st.ly)*.3));st.lx=e.clientX;st.ly=e.clientY});
+const up=()=>{st.drag=false;stage1.classList.remove('drag');st.off=((st.off%360)+540)%360-180};
+stage1.addEventListener('pointerup',up);stage1.addEventListener('pointercancel',up);
+document.getElementById('reset').onclick=()=>{st.off=0;st.offX=0};
+function fit(){const w=stage1.clientWidth;phone.style.setProperty('--s',Math.min(1,(w-20)/340))}
+addEventListener('resize',fit);fit();
+// website pages
+const WP={
+ 'Home':`<div class="pn"><b style="font-size:17px">Miro Transit</b><nav><span>Plan a trip</span><span>Modes</span><span>Tickets</span></nav><div class="btn">Sign in</div></div>
+ <h3>Your Japan <span class="grad">journey</span><br>on one <span class="serif grad">ticket</span></h3><p class="lead">Plan, book and ride trains, metro, buses, ferries, flights and taxis across Japan.</p>
+ <div class="card sb"><span>e.g. Fushimi-Inari to Gion-Shijo, tomorrow at 9:00</span><div class="go">${ic('arrow',16,'#fff',2.4)}</div></div>
+ <div class="grid6">${[['train','Train'],['train','Metro'],['bus','Bus'],['ferry','Ferry'],['flight','Flight'],['taxi','Taxi']].map(([k,l])=>`<div class="card mc"><i>${ic(k,20)}</i><b>${l}</b></div>`).join('')}</div>`,
+ 'Results':`<div class="pn"><b style="font-size:17px">Miro Transit</b><nav><span>Plan a trip</span><span>Modes</span><span>Tickets</span></nav><div class="btn">Sign in</div></div>
+ <div class="cols"><div><div style="font-size:34px;font-weight:800;letter-spacing:-.02em;margin-bottom:14px">3 ways to <span class="grad">get there</span></div>
+ ${[['9:05 → 10:08','63 min','✓ Selected · Fastest',true],['9:10 → 10:31','81 min','Cheapest',false],['9:20 → 10:22','62 min','Fewest transfers',false]].map(([t,d,g,s])=>`<div class="card opt${s?' sel':''}"><div class="r"><span>${t}</span><span class="grad">${d}</span></div><div class="chips"><span>${ic('walk',14)}4</span><span>${ic('train',14)}27</span><span>${ic('bus',14)}6</span><span>${ic('ferry',14)}10</span><span class="sm" style="background:none;border:0;color:#F97A3A">${g}</span></div></div>`).join('')}</div>
+ <div class="pgmap">${mapSvg()}</div></div>`,
+ 'Checkout':`<div class="pn"><b style="font-size:17px">Miro Transit</b><nav><span>Plan a trip</span><span>Modes</span><span>Tickets</span></nav><div class="btn">Sign in</div></div>
+ <div class="cols"><div><div style="font-size:38px;font-weight:800;letter-spacing:-.02em;margin-bottom:14px"><span class="grad">Checkout</span></div>
+ <div class="fld"><small>Full name</small><div>Pradeep Krishnamoorthy</div></div><div class="fld"><small>Email for your ticket</small><div>you@example.com</div></div>
+ <div class="pay sel"><span>Credit or debit card</span><span style="color:#F97A3A">✓ Selected</span></div><div class="pay"><span>Apple Pay / Google Pay</span></div><div class="pay"><span>Suica or IC card balance</span></div></div>
+ <div class="card" style="padding:22px;align-self:start"><b style="font-size:18px">Your trip</b>${legHtml}<div class="tot"><span>Total</span><b class="grad">¥540</b></div><div class="cta" style="margin:0;height:50px">Pay ¥540</div></div></div>`,
+ 'Ticket':`<div class="pn"><b style="font-size:17px">Miro Transit</b><nav><span>Plan a trip</span><span>Modes</span><span>Tickets</span></nav><div class="btn">Sign in</div></div>
+ <div class="cols" style="grid-template-columns:330px 1fr;align-items:center;gap:50px;margin-top:30px"><div class="card" style="padding:22px;text-align:center"><div class="ok"><i>${ic('check',14,'#fff',2.6)}</i>Ticket <span class="grad">confirmed</span></div><div class="qrw" style="width:230px;height:230px">${qr()}</div><div class="sm">Booking ref MT-48217</div></div>
+ <div><div style="font-size:44px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px">Your trip is <span class="grad">ready</span></div><div class="card pad">${legHtml}</div><div style="display:flex;gap:12px;margin-top:16px"><div class="btn" style="display:grid;place-items:center">Add to Wallet</div><div class="btn ghost" style="display:grid;place-items:center">Save offline</div></div></div></div>`
+};
+const view=document.getElementById('view'),wtabs=document.getElementById('wtabs');
+Object.entries(WP).forEach(([k,h],i)=>{const d=document.createElement('div');d.className='pg'+(i?'':' on');d.dataset.k=k;d.innerHTML=h;view.appendChild(d);
+ const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.textContent=k;b.setAttribute('aria-selected',i?'false':'true');b.onclick=()=>{wtabs.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));view.querySelectorAll('.pg').forEach(s=>s.classList.toggle('on',s.dataset.k===k))};wtabs.appendChild(b)});
+function scalePg(){const k=view.clientWidth/1000;view.querySelectorAll('.pg').forEach(p=>p.style.transform=`scale(${k})`)}
+new ResizeObserver(scalePg).observe(view);scalePg();
+// browser tilt
+const stage2=document.getElementById('stage2'),br=document.getElementById('browser');
+const bt={tx:8,ty:-12,x:8,y:-12,hover:false};
+stage2.addEventListener('pointermove',e=>{const r=stage2.getBoundingClientRect();bt.hover=true;bt.tx=(0.5-(e.clientY-r.top)/r.height)*18;bt.ty=((e.clientX-r.left)/r.width-0.5)*28});
+stage2.addEventListener('pointerleave',()=>{bt.hover=false});
+// loop
+function frame(ms){st.t=ms;
+ const sway=(reduce||st.drag)?0:Math.sin(ms/1600)*16;
+ if(!st.drag&&Math.abs(st.off)>.05)st.off*=.94;else if(!st.drag)st.off=0;
+ phone.style.setProperty('--ry',(-18+sway+st.off)+'deg');
+ phone.style.setProperty('--rx',(6+st.offX+(reduce?0:Math.sin(ms/2300)*3))+'deg');
+ if(!bt.hover&&!reduce){bt.tx=8+Math.sin(ms/2000)*4;bt.ty=-12+Math.sin(ms/2600)*8}
+ bt.x+=(bt.tx-bt.x)*.08;bt.y+=(bt.ty-bt.y)*.08;
+ br.style.setProperty('--bx',bt.x+'deg');br.style.setProperty('--by',bt.y+'deg');
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
