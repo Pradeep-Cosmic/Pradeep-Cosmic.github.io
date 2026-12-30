@@ -591,3 +591,14 @@ h3{font-size:19px;letter-spacing:-.01em;font-weight:600;margin:0 0 4px}
 @media(prefers-color-scheme:dark){:root:not([data-mode=light]) .hero3d .h3-l{display:none}:root:not([data-mode=light]) .hero3d .h3-d{display:block}}
 @media(prefers-color-scheme:light){:root:not([data-mode=dark]) .hero3d .h3-d{display:none}}
 @media(min-width:900px){.hero-row{grid-template-columns:minmax(0,1fr) clamp(340px,36vw,500px)}.hero3d{grid-area:1/2;width:100%;margin-top:-140px}.hero-row .intro{grid-area:1/1}}
+
+/* category cards: the live 3D block sits behind the caption while the flat drawing fades away */
+.tile{position:relative}
+.tile-in{z-index:1}
+.d3-cv{position:absolute;z-index:0;left:-20px;top:-20px;width:calc(100% + 40px);height:calc(100% + 40px);pointer-events:none}
+.tile .tile-in>svg{transition:opacity .25s}
+.drift.fly .tile.d3{z-index:3}
+.drift.fly .tile.d3 .tile-in{background:transparent;border-color:transparent;box-shadow:none;transform:none}
+.tile.d3 .tile-in>svg{opacity:0}
+.tile.tap .cap span{display:none}
+.tile.tap .cap::after{content:"Tap again to open →";color:var(--mute)}
