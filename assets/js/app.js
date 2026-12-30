@@ -79,6 +79,14 @@
 
   /* home page */
   if (page === 'home') {
+    /* 3D desk in the hero: a still image first, the live version once the page has loaded and is idle */
+    const h3 = $('#hero3d');
+    if (h3 && !reduce && !(navigator.connection && navigator.connection.saveData)) {
+      const load = () => { const s = document.createElement('script'); s.type = 'module'; s.src = h3.dataset.src; document.body.appendChild(s) };
+      const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); load() } });
+      const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => seen.observe(h3), { timeout: 2000 });
+      if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+    }
     const plates = [0, 1, 2, 3, 4, 5].map(i => `<i class="pl" style="--i:${i}"></i>`).join('');
     const tileHTML = c => { const n = (c.projects || []).length; return `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div><div class="mech" aria-hidden="true">${plates}<div class="bot"><span class="bk">${n ? n + (n > 1 ? ' projects' : ' project') : 'In progress'}</span><b>${esc(c.t)}</b><span>${esc(c.s)}</span><em>Open <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></div></div></div></a>` };
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
