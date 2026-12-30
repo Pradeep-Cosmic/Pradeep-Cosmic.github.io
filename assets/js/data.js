@@ -31,7 +31,7 @@ window.PK_DATA = {
         { t: 'Land Lords', case: '/case-studies/land-lords/', d: 'Mobile-first real estate discovery for property search, rentals and commercial leasing in Indian cities.', a: 'app', g: 2, img: '/img/app/land-lords-1.webp', gal: ['/img/app/land-lords-1.webp', '/img/app/land-lords-2.webp'] },
         { t: 'Let go', d: 'An end-to-end car buying, selling and documentation flow with payments and instant invoices.', a: 'app', g: 3, img: '/img/app/let-go-1.webp', gal: ['/img/app/let-go-1.webp'] },
         { t: 'Link', case: '/case-studies/link/', d: 'A messaging app that connects people across languages, with an infinity-loop mark, an AI assistant and live translation.', a: 'app', g: 1, img: '/img/app/link-1.webp', gal: ['/img/app/link-1.webp', '/img/app/link-2.webp', '/img/brand/link-2.webp', '/img/brand/link-1.webp'] },
-        { t: 'Miro Transit', wip: 1, d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'app', g: 3, img: '/img/brand/miro-2.webp', gal: ['/img/brand/miro-2.webp', '/img/brand/miro-1.webp'] }
+        { t: 'Miro Transit', case: '/play/3d/miro-transit.html', wip: 1, d: 'A Japan-first travel app concept: one search and one QR ticket across train, metro, bus, ferry, flight and taxi, with a door-to-door planner. Open the 3D prototype to turn the phone and tilt the website.', a: 'app', g: 3, img: '/img/brand/miro-2.webp', gal: ['/img/brand/miro-2.webp', '/img/brand/miro-1.webp'] }
       ] },
     { k: 'web', t: 'Web design', s: 'Landing pages and UX audits', a: 'web', g: 4, cover: '/img/web/homeabroad-1.webp',
       intro: 'Landing pages and websites that build trust and drive sign-ups, plus UX audits of existing sites.',
@@ -84,7 +84,8 @@ window.PK_DATA = {
         { t: 'Paramantra glass logo', case: '/play/3d/paramantra-glass.html', d: 'The Paramantra mark and wordmark extruded in frosted glass, with a band of brand-colour light sweeping behind it.', a: 'cube', g: 1, img: '/img/3d/paramantra-glass-1.webp' },
         { t: 'Pulse arcade cabinet', case: '/play/3d/arcade-cabinet.html', d: 'A retro cabinet for my Pulse game, with a live screen, joystick and buttons.', a: 'cube', g: 3, img: '/img/3d/arcade-cabinet-1.webp' },
         { t: 'Family house', case: '/play/3d/real-estate.html', d: 'One model, two views: the exterior with garden and roof, and an interior cutaway to walk the rooms.', a: 'cube', g: 2, img: '/img/3d/house-1.webp' },
-        { t: 'Isle of Embers', case: '/play/3d/game-map.html', d: 'A game world map: a procedural island with landmarks, plus a flat map view.', a: 'cube', g: 4, img: '/img/3d/isle-of-embers-1.webp' }
+        { t: 'Isle of Embers', case: '/play/3d/game-map.html', d: 'A game world map: a procedural island with landmarks, plus a flat map view.', a: 'cube', g: 4, img: '/img/3d/isle-of-embers-1.webp' },
+        { t: 'Miro Transit prototype', case: '/play/3d/miro-transit.html', d: 'A travel app concept as a 3D phone you can drag, with layers that explode apart, beside a website that tilts as you move over it.', a: 'cube', g: 3, img: '/img/3d/miro-transit-1.webp' }
       ] },
     { k: 'packaging', t: 'Packaging', s: 'Cartons, cans and pouches', a: 'dieline', g: 3, cover: '/img/packaging/92-coffee-4.webp',
       intro: 'Packaging that works on the shelf and in the hand, from cartons and cans to pouches and merch, plus concept ranges shot in 3D.',
@@ -133,7 +134,7 @@ window.PK_DATA = {
      why: one plain line on why it matters. facts: [label, value] pairs. Keep both true to the case study. */
   start: [
     { t: 'Paramantra brand system', tag: 'Brand', why: 'One hexagon, nine colours and a clear voice, so every team at a CRM with 6,500+ users looks and sounds like one company.', facts: [['My role', 'Team collaboration with Paramantra'], ['Covered', 'Mark, colour, type, voice, stationery, web and social']], href: '/case-studies/paramantra/', img: '/img/case/paramantra/hero-m.webp', alt: 'Paramantra social banners in black and blue with the six-colour hexagon mark' },
-    { t: 'RC GPS fleet tracker', tag: 'Product', why: 'See every vehicle on one live map: who is moving, who has stopped and what needs attention.', facts: [['My role', 'UI design and React build, my own product']], href: '/case-studies/rc-gps/', img: '/img/web/rcgps-web-live-cover.webp', alt: 'RC GPS live tracking screen with a vehicle list beside a city map' },
+    { t: 'Miro Transit', tag: 'App concept', why: 'One search and one QR ticket for every train, metro, bus, ferry, flight and taxi in Japan, so a trip with many changes feels like one journey.', facts: [['My role', 'App and website design, light and dark themes, 3D prototype'], ['Status', 'In development, with sample data']], href: '/play/3d/miro-transit.html', img: '/img/3d/miro-transit-1.webp', alt: 'A phone showing the Miro Transit home screen in black and orange, with search, six transport modes and a trip ticket' },
     { t: '92° Coffee', tag: 'Packaging', why: 'A logo that smiles at the perfect brew temperature, and a colour for every blend so each one is easy to spot.', facts: [['Scope', 'Logo, pouches and takeaway cups']], href: '/case-studies/92-coffee/', img: '/img/packaging/92-coffee-1.webp', alt: 'Orange 92° Coffee pouch on a wooden café table' }
   ],
   games: [
