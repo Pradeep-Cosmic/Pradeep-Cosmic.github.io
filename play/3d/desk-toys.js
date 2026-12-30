@@ -46,7 +46,7 @@ export function gtr(){
   }
   // face: big dark grille, swept lamps, splitter
   g.add(B(.08,.34,1.0,black,2.31,.52,0),B(.3,.05,1.8,black,2.2,.2,0),B(.05,.06,1.04,paint,2.33,.6,0));
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.15),new THREE.MeshStandardMaterial({roughness:.4,map:canvasTex(208,60,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#14161f';c.font='700 40px Geist,system-ui,sans-serif';c.textAlign='center';c.fillText('R35 GT-R',w/2,44,196)})}));
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.52,.15),new THREE.MeshStandardMaterial({roughness:.4,map:canvasTex(208,60,(c,w,h)=>{c.fillStyle='#fff';c.fillRect(0,0,w,h);c.fillStyle='#14161f';c.font='700 40px Geist,system-ui,sans-serif';c.textAlign='center';c.fillText('VROOM',w/2,44,196)})}));
   pl.position.set(2.375,.45,0);pl.rotation.y=Math.PI/2;g.add(pl);
   for(const z of[-1,1]){const l=B(.5,.13,.17,lamp,2.02,.79,.74*z);l.rotation.z=-.3;l.rotation.y=.28*z;g.add(l);g.add(B(.16,.14,.1,paint,.72,1.05,.98*z))}
   // tail: four round lamps and the wing
@@ -115,7 +115,7 @@ export const posters={
     poly(c,'#0e0f24',[164,222],[158,186],[180,200],[190,176],[202,198],[226,184],[218,224]);
     poly(c,'#f0443c',[176,250],[212,250],[320,226],[300,258],[340,268],[214,272]);
     c.strokeStyle='#e9f1ff';c.lineWidth=7;c.beginPath();c.moveTo(172,306);c.lineTo(62,420);c.stroke();
-    word(c,'LAST BLADE',192,518,50,'#ffe2a8')}),
+    word(c,'MOON BLADE',192,518,50,'#ffe2a8')}),
   // night drive
   drift:()=>canvasTex(384,544,(c,w,h)=>{
     sky(c,w,h,'#1b1464','#a21caf','#ff8a3d');
@@ -132,4 +132,11 @@ export function poster(name,x,y,z,w=1.2){
   g.add(B(w+.1,h+.1,.05,M(0x23263a,.5),0,0,0));
   const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:posters[name](),roughness:.55}));p.position.z=.031;p.receiveShadow=true;g.add(p);
   return g;
+}
+// a sticky note for the wall
+export function note(lines,col,x,y,z,tilt){
+  const map=canvasTex(256,256,(c,w,h)=>{c.fillStyle=col;c.fillRect(0,0,w,h);c.fillStyle='#0000001a';c.fillRect(0,0,w,34);
+    c.fillStyle='#2a2140';c.font='700 74px Geist,system-ui,sans-serif';c.textAlign='center';lines.forEach((t,i)=>c.fillText(t,w/2,128+i*80,226))});
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(.86,.86),new THREE.MeshStandardMaterial({map,roughness:.8}));
+  o.position.set(x,y,z);o.rotation.z=tilt;o.receiveShadow=true;return o;
 }
