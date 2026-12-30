@@ -29,6 +29,15 @@ python3 -m http.server 8000 & node tools/hero3d_stills.js   # only if the look c
 
 The same bundle holds the 3D category cards (`play/3d/cards3d.js`): one small model per category, drawn only while a card is hovered, focused or tapped. The desk toys and posters are in `play/3d/desk-toys.js`.
 
+## 3D landing page concepts
+
+`/concepts/` holds three concept sites (`taal`, `dakiya`, `chuski`), each built around one 3D object. The source is in `concepts/src`; `stage.js` is the shared 3D stage and `page.js` loads it. Visitors with reduced motion, data saver or no WebGL get the still images in `concepts/img`. After changing a scene:
+
+```
+tools/build_concepts.sh
+python3 -m http.server 8000 & node tools/concept_stills.js   # only if the look changed
+```
+
 ## Preview locally
 
 ```

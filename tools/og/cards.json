@@ -422,6 +422,50 @@
   "pos": "center"
  },
  {
+  "slug": "play-concepts",
+  "kick": "Web design · Concepts",
+  "title": "Three 3D landing page concepts",
+  "titleGrad": null,
+  "desc": "Three concept landing pages, each built around one 3D object: a playable speaker, a tiny planet and a shaved ice on a stick.",
+  "imgs": [
+   "/img/web/concept-taal-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-taal",
+  "kick": "Web design · 3D concept",
+  "title": "Taal, a speaker you can play",
+  "titleGrad": null,
+  "desc": "A concept landing page for a wireless speaker shaped like a tabla. Tap it to play, scroll to take it apart.",
+  "imgs": [
+   "/img/web/concept-taal-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-dakiya",
+  "kick": "Web design · 3D concept",
+  "title": "Dakiya, a very small postal route",
+  "titleGrad": null,
+  "desc": "A concept landing page for a gentle game about a postman and a very small planet. Hold to ride, scroll for sunset.",
+  "imgs": [
+   "/img/web/concept-dakiya-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
+  "slug": "play-chuski",
+  "kick": "Web design · 3D concept",
+  "title": "Chuski, shaved ice on a stick",
+  "titleGrad": null,
+  "desc": "A concept landing page for an Indian shaved ice brand. Pick a flavour, then hold to slurp the colour out.",
+  "imgs": [
+   "/img/web/concept-chuski-1.webp"
+  ],
+  "pos": "center"
+ },
+ {
   "slug": "case-tamarind-tide",
   "kick": "Case study · Brand identity concept",
   "title": "Tamarind & Tide brand identity",
