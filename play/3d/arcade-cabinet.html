@@ -13,7 +13,7 @@
 <!-- /icons -->
 <link rel="stylesheet" href="common.css">
 <style>:root{--bg:#8fd3ff;--panel:#fff4d6;--line:#1b1b2f;--tx:#1b1b2f;--mut:#2f4a6b;--g:#ffd23f}.btn{background:#fff;border:2px solid #1b1b2f;box-shadow:2px 2px 0 #1b1b2f}.btn.pri{background:#ff4b4b;color:#fff}.btn.on{background:#3ddc84}.btn:hover,.btn:focus-visible{border-color:#1b1b2f;background:#ffd23f}.back{border:2px solid #1b1b2f;background:#fff;color:#1b1b2f}</style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/","three/examples/jsm/":"./vendor/jsm/","three-mesh-bvh":"./vendor/pathtracer/three-mesh-bvh.module.js","three-gpu-pathtracer":"./vendor/pathtracer/three-gpu-pathtracer.module.js"}}</script>
 </head>
 <body>
 <div id="view"></div>
@@ -33,7 +33,7 @@
 <div class="tip">Arrows: joystick · Z, X: buttons · Enter: coin</div>
 
 <script type="module">
-import {THREE,stage,canvasTex} from './common.js';
+import {THREE,stage,softFloor,canvasTex} from './common.js';
 const S=stage({bg:'#8fd3ff',pos:[4.6,3.2,6],target:[0,1.25,0],autoRotate:.5,minD:3,maxD:14,exposure:1.1,fov:36});
 const {scene}=S;
 
@@ -42,7 +42,7 @@ const key=new THREE.DirectionalLight(0xffffff,1.0);key.position.set(4,8,5);key.c
 Object.assign(key.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});key.shadow.bias=-.0004;scene.add(key);
 const l1=new THREE.PointLight(0xffffff,4,14);l1.position.set(-3.5,2,2);scene.add(l1);
 const l2=new THREE.PointLight(0xffd23f,3,14);l2.position.set(3.5,1.2,-2);scene.add(l2);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(8,64),new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.7,metalness:0}));
+const floor=new THREE.Mesh(new THREE.CircleGeometry(14,96),new THREE.MeshStandardMaterial({color:0xfff4d6,roughness:.6,metalness:0}));softFloor(floor,.3);
 floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const glowRing=new THREE.Mesh(new THREE.RingGeometry(2.3,2.34,96),new THREE.MeshBasicMaterial({color:0x1b1b2f,transparent:true,opacity:.7}));
 glowRing.rotation.x=-Math.PI/2;glowRing.position.y=.002;scene.add(glowRing);

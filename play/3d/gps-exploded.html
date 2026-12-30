@@ -13,7 +13,7 @@
 <!-- /icons -->
 <link rel="stylesheet" href="common.css">
 <style>:root{--bg:#dce8f8;--panel:#ffffffe0;--line:#b9cbe8;--tx:#0f1b33;--mut:#4a5e82;--g:linear-gradient(90deg,#1d4ed8,#60a5fa)}.sl input{accent-color:#2563eb}.btn{background:#fff}.btn:hover,.btn:focus-visible{border-color:#2f6fed}.btn.pri{color:#fff;background:#2563eb}.btn.on{background:#dbe8ff;border-color:#2f6fed}.label{background:#ffffffe6}.label:hover,.label.sel{border-color:#2563eb}.info small{color:#2563eb}</style>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/","three/examples/jsm/":"./vendor/jsm/","three-mesh-bvh":"./vendor/pathtracer/three-mesh-bvh.module.js","three-gpu-pathtracer":"./vendor/pathtracer/three-gpu-pathtracer.module.js"}}</script>
 </head>
 <body>
 <div id="view"></div>
@@ -33,7 +33,7 @@
 <div class="tip">Space: explode or assemble · 1-6: pick a part · Esc: clear</div>
 
 <script type="module">
-import {THREE,stage,Labels,slab,canvasTex} from './common.js';
+import {THREE,stage,softFloor,Labels,slab,canvasTex} from './common.js';
 const S=stage({bg:'#dce8f8',pos:[6.2,4.4,8],target:[0,2.1,0],autoRotate:.6,minD:4,maxD:18,exposure:1.05});
 const {scene}=S;
 
@@ -43,7 +43,7 @@ key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-6,right
 scene.add(key);
 const rim=new THREE.PointLight(0x3b82f6,40,20);rim.position.set(-5,3,-4);scene.add(rim);
 const rim2=new THREE.PointLight(0x93c5fd,26,20);rim2.position.set(5,2,-5);scene.add(rim2);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0xf5f9ff,roughness:.5,metalness:.05}));
+const floor=new THREE.Mesh(new THREE.CircleGeometry(16,96),new THREE.MeshStandardMaterial({color:0xf5f9ff,roughness:.45,metalness:.05}));softFloor(floor,.3);
 floor.rotation.x=-Math.PI/2;floor.position.y=-.02;floor.receiveShadow=true;scene.add(floor);
 const ring=new THREE.Mesh(new THREE.RingGeometry(3.2,3.24,96),new THREE.MeshBasicMaterial({color:0x2f6fed,transparent:true,opacity:.7}));
 ring.rotation.x=-Math.PI/2;ring.position.y=.001;scene.add(ring);

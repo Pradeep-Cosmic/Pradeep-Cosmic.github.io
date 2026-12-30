@@ -168,10 +168,9 @@ HOME = """<main>
 <section class="band hero" id="signal" data-cursor="ring"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
  <div class="wrap">
   <h1 class="display"><span class="ln"><span>Visual design people remember.</span></span><span class="ln"><span class="gtext">Interfaces that feel easy.</span></span></h1>
-  <div class="hero-row"><div class="lede intro"><p>Hey, I'm Pradeep. My brain rarely sticks to one tab.</p><p>I love cracking puzzles, chasing random ideas, experimenting, and learning things just because they catch my curiosity. I'm always up for a new challenge, whether it's figuring out how something works or exploring something I've never tried before.</p><p>Away from the screen, you'll find me watching anime, taking gadgets apart and hopefully putting them back together, or going down a rabbit hole of random interests.</p><p>Always curious. Always tinkering. Never running out of things to explore.</p></div><p class="ticker"><i></i>Currently: <b id="role">Brand identity</b></p></div>
+  <div class="hero-row"><div class="lede intro"><p>Hey, I'm Pradeep. My brain rarely sticks to one tab.</p><p>I love cracking puzzles, chasing random ideas, experimenting, and learning things just because they catch my curiosity. I'm always up for a new challenge, whether it's figuring out how something works or exploring something I've never tried before.</p><p>Away from the screen, you'll find me watching anime, taking gadgets apart and hopefully putting them back together, or going down a rabbit hole of random interests.</p><p>Always curious. Always tinkering. Never running out of things to explore.</p></div></div>
  </div>
  <div class="drift" aria-label="What I design"><div class="track" id="track"></div></div>
- <div class="marq" aria-hidden="true"><div class="marq-in" id="marq"></div></div>
 </section>
 
 <section class="band" id="featured"><div class="wrap">
@@ -180,8 +179,11 @@ HOME = """<main>
 </div></section>
 
 <section class="band" id="play"><div class="wrap">
- <div class="sec-head"><h2>Try it: games you can play</h2><p>Small games I designed and built. They run right here in the browser, on a phone too. Sound on. <a class="more" href="/case-studies/browser-games/">How I designed them →</a></p></div>
+ <h2 class="play-h"><button class="play-btn" id="playBtn" type="button" aria-expanded="false" aria-controls="playPanel"><span id="playLbl">Let's try it out</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+ <div class="play-panel" id="playPanel" hidden>
+ <div class="sec-head"><p>Small games I designed and built. They run right here in the browser, on a phone too. Sound on. <a class="more" href="/case-studies/browser-games/">How I designed them →</a></p></div>
  <div class="games" id="games"></div>
+ </div>
 </div></section>
 
 """ + PROCESS_HTML + """

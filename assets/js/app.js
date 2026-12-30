@@ -83,22 +83,20 @@
     const tileHTML = c => { const n = (c.projects || []).length; return `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div><div class="mech" aria-hidden="true">${plates}<div class="bot"><span class="bk">${n ? n + (n > 1 ? ' projects' : ' project') : 'In progress'}</span><b>${esc(c.t)}</b><span>${esc(c.s)}</span><em>Open <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></div></div></div></a>` };
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });
-    /* flying cards: the strip glides and banks, steered by the pointer; swipe on touch */
+    /* category strip: glides slowly, steered gently by the pointer; swipe on touch */
     const drift = $('.drift'), track = $('#track');
     if (drift && track && !reduce) {
       drift.classList.add('fly');
-      const BASE = -34;
-      let x = 0, v = BASE, target = BASE, half = 1, last = 0, over = false, onTile = false, drag = null, moved = 0, pfx = 0, pfy = 0, fRaf = 0, bank = '', live = true, running = false;
+      const BASE = -22;
+      let x = 0, v = BASE, target = BASE, half = 1, last = 0, over = false, onTile = false, drag = null, moved = 0, live = true, running = false;
       const measure = () => { half = (track.scrollWidth + 22) / 2 };
-      const tins = $$('#track .tile-in'), faces = (k, val) => tins.forEach(t => t.style.setProperty(k, val));
       measure(); addEventListener('resize', measure);
       drift.addEventListener('pointermove', e => {
         if (e.pointerType === 'touch') return;
-        const r = drift.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * 2 - 1, fy = (e.clientY - r.top) / r.height * 2 - 1;
-        over = true; target = -fx * 300; pfx = fx; pfy = fy;
-        if (!fRaf) fRaf = requestAnimationFrame(() => { fRaf = 0; faces('--fx', pfx.toFixed(2)); faces('--fy', pfy.toFixed(2)) });
+        const r = drift.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width * 2 - 1;
+        over = true; target = -fx * 120;
       });
-      drift.addEventListener('pointerleave', () => { over = false; target = BASE; pfx = pfy = 0; faces('--fx', 0); faces('--fy', 0) });
+      drift.addEventListener('pointerleave', () => { over = false; target = BASE });
       track.addEventListener('pointerover', e => { onTile = !!e.target.closest('.tile') });
       track.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.tile')) onTile = false });
       drift.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; drag = { x: e.clientX, t: performance.now() }; moved = 0 });
@@ -111,9 +109,6 @@
         if (!drag) { const goal = onTile ? target * .06 : target; v += (goal - v) * Math.min(1, dt * 3.2); x += v * dt }
         if (x <= -half) x += half; if (x > 0) x -= half;
         track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
-        /* --bank restyles every tile, so only touch it when it really changes */
-        const b = (Math.round(Math.max(-1, Math.min(1, v / 300)) * 50) / 50).toFixed(2);
-        if (b !== bank) { bank = b; faces('--bank', b) }
         if (live && !document.hidden) requestAnimationFrame(tick); else { running = false; last = 0 }
       };
       const start = () => { if (!running && live && !document.hidden) { running = true; requestAnimationFrame(tick) } };
@@ -122,18 +117,25 @@
       document.addEventListener('visibilitychange', start);
       start();
     }
-    $('#marq').innerHTML = [0, 1].map(() => CATS.map(c => `<span>${esc(c.t)}</span>`).join('')).join('');
     $('#grid').innerHTML = D.featured.map(card).join('');
     /* Try it: every game, one tap away */
     const gb = $('#games');
     if (gb && D.games) gb.innerHTML = D.games.map(g => `<a class="gcard rv" href="${g.href}" data-cursor="open" style="--g1:${g.c[0]};--g2:${g.c[1]}"><span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${g.ic}</svg></span><span class="g-meta"><span class="cat">${esc(g.k)}</span><b>${esc(g.t)}</b><span class="g-d">${esc(g.d)}</span><span class="g-play">Play <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span></a>`).join('');
+    /* the games stay behind one button; coming back from a game (or a /#play link) finds them still open */
+    const pb = $('#playBtn'), pp = $('#playPanel');
+    if (pb && pp) {
+      const setPlay = o => { pp.hidden = !o; pb.setAttribute('aria-expanded', o); $('#playLbl').textContent = o ? 'Hide the games' : "Let's try it out" };
+      const nav = performance.getEntriesByType('navigation')[0];
+      const back = nav && nav.type === 'back_forward' && history.state && history.state.play;
+      setPlay(!!back || location.hash === '#play');
+      addEventListener('hashchange', () => { if (location.hash === '#play') setPlay(true) });
+      pb.addEventListener('click', () => { const o = pp.hidden; setPlay(o); history.replaceState({ ...history.state, play: o }, '') });
+    }
     const TI = window.PK_TOOL_ICONS || {};
     const badge = t => { const i = TI[t]; if (!i) return `<span>${esc(t)}</span>`;
       const g = i.p ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i.p}"/></svg>` : `<b aria-hidden="true"${i.m.length > 2 ? ' class="sm"' : ''}>${esc(i.m)}</b>`;
       return `<span class="ti" role="img" tabindex="0" aria-label="${esc(t)}" data-n="${esc(t)}" style="--bc:${i.c}">${g}${i.b ? `<em aria-hidden="true">${esc(i.b)}</em>` : ''}</span>` };
     $('#tools').innerHTML = D.tools.map(g => `<div class="tgroup"><h4>${esc(g.g)}</h4><div>${g.items.map(badge).join('')}</div></div>`).join('');
-    const roles = ['Brand identity', 'Visual design', 'UI/UX design', 'Game design', 'Packaging']; let ri = 0; const roleEl = $('#role');
-    setInterval(() => { ri = (ri + 1) % roles.length; roleEl.textContent = roles[ri]; if (!reduce) roleEl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.16,1,.3,1)' }) }, 2600);
     const foot = $('.foot'); foot.addEventListener('click', e => { if (!e.target.closest('a')) foot.querySelector('.btn').click() });
   }
 
@@ -230,12 +232,9 @@
     let hRaf = 0, hx = 0, hy = 0;
     /* the hero glow only shows outside the blend theme; update it at most once a frame */
     if (hero) hero.addEventListener('pointermove', e => { if (R.classList.contains('blend')) return; const r = hero.getBoundingClientRect(); hx = e.clientX - r.left; hy = e.clientY - r.top; if (!hRaf) hRaf = requestAnimationFrame(() => { hRaf = 0; hero.style.setProperty('--mx', hx + 'px'); hero.style.setProperty('--my', hy + 'px') }) });
-    $$('.card').forEach(c => { c.addEventListener('pointermove', e => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; c.style.setProperty('--ry', ((x - .5) * 6).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-(y - .5) * 5).toFixed(2) + 'deg'); c.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--gy', (y * 100).toFixed(1) + '%') }); c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg') }) });
-    $$('.tile').forEach(t => { const tin = t.firstElementChild; t.addEventListener('pointermove', e => { const b = t.getBoundingClientRect(); tin.style.setProperty('--ry', (((e.clientX - b.left) / b.width - .5) * 22).toFixed(2) + 'deg'); tin.style.setProperty('--rx', (-((e.clientY - b.top) / b.height - .5) * 18).toFixed(2) + 'deg') }); t.addEventListener('pointerleave', () => { tin.style.setProperty('--rx', '0deg'); tin.style.setProperty('--ry', '0deg') }) });
     const dock = $('#dock'), dis = $$('#dock .di');
     dock.addEventListener('pointermove', e => dis.forEach(el => { const r = el.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); el.style.transform = `scale(${(1 + .32 * Math.max(0, 1 - d / 110)).toFixed(3)})` }));
     dock.addEventListener('pointerleave', () => dis.forEach(el => el.style.transform = ''));
-    $$('.mag').forEach(m => { m.addEventListener('pointermove', e => { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)` }); m.addEventListener('pointerleave', () => m.style.transform = '') });
 
     const cur = $('#cur'), trail = $('#trail'); let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, tx = x, ty = y; R.classList.add('curs');
     let curRaf = 0;
