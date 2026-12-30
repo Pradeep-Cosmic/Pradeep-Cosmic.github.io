@@ -36,4 +36,6 @@ python3 tools/build_pages.py && node tools/og/render.js
 
 ## Visitor counter
 
-`assets/js/stats.js` loads GoatCounter (free, no cookies, no banner needed). It stays off until a code is pasted into `GOATCOUNTER_CODE` in that file.
+`assets/js/stats.js` loads GoatCounter (free, no cookies, no banner needed). It stays off until a code is pasted into `GOATCOUNTER_CODE` in that file; run `python3 tools/build_pages.py` afterwards so browsers pick up the change.
+
+The numbers are private: nothing is shown on the site, only in the GoatCounter dashboard. To leave out your own visits, open the site once per browser with `#toggle-goatcounter` at the end of the address.

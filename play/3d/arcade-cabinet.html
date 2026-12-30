@@ -225,5 +225,6 @@ S.onFrame((dt,t)=>{
   if(tween){tween.t=Math.min(1,tween.t+dt*1.6);const k=tween.t<.5?2*tween.t*tween.t:1-Math.pow(-2*tween.t+2,2)/2;S.camera.position.lerpVectors(tween.from,tween.to,k);if(tween.t>=1)tween=null}
 });
 </script>
+<script src="/assets/js/stats.js?v=e2b7ce72" defer></script>
 </body>
 </html>
