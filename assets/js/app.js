@@ -79,6 +79,14 @@
 
   /* home page */
   if (page === 'home') {
+    /* 3D desk in the hero: a still image first, the live version once the page has loaded and is idle */
+    const h3 = $('#hero3d');
+    if (h3 && !reduce && !(navigator.connection && navigator.connection.saveData)) {
+      const load = () => { const s = document.createElement('script'); s.type = 'module'; s.src = h3.dataset.src; document.body.appendChild(s) };
+      const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); load() } });
+      const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => seen.observe(h3), { timeout: 2000 });
+      if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+    }
     const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });

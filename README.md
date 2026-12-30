@@ -18,6 +18,15 @@ Static, multi-page portfolio served by GitHub Pages at https://pradeep-cosmic.gi
 - `assets/js/art.js`: drawn placeholder artwork, to be replaced with real project images.
 - `tools/build_pages.py`: regenerates the HTML pages from shared parts. Run `python3 tools/build_pages.py` only after changing page layout or adding a category.
 
+## 3D desk on the home page
+
+The hero shows a still image (`img/hero/`) and swaps in a live 3D version of the desk once the page has loaded. Visitors with reduced motion, data saver or no WebGL keep the still image. The source is `play/3d/hero-desk.js`; the desk model is shared with `/play/3d/designers-desk.html`. After changing it:
+
+```
+tools/build_hero3d.sh && python3 tools/build_pages.py
+python3 -m http.server 8000 & node tools/hero3d_stills.js   # only if the look changed
+```
+
 ## Preview locally
 
 ```

@@ -13,7 +13,7 @@ import hashlib, datetime
 COPY_YEAR = datetime.date.today().year  # copyright line in every page footer
 def ver(rel):  # short content hash, so browsers fetch a changed file instead of a cached one
     return hashlib.md5((ROOT / rel).read_bytes()).hexdigest()[:8]
-V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js', 'js/stats.js', 'js/tool-icons.js')}
+V = {k: ver(f'assets/{k}') for k in ('css/site.css', 'js/art.js', 'js/data.js', 'js/app.js', 'js/stats.js', 'js/tool-icons.js', 'js/hero3d.js')}
 CATS = re.findall(r"\{ k: '([^']+)', t: '([^']+)', s: '([^']+)'.*?intro: '([^']+)'", data_js, re.S)
 # category cover used on its link preview card (the Pulse cover is too dark to read at preview size)
 COVERS = {**dict(re.findall(r"\{ k: '([^']+)', t: '[^']+'.*?cover: '([^']+)'", data_js, re.S)), 'game': '/img/game/overload-1.webp'}
@@ -168,7 +168,8 @@ HOME = """<main>
 <section class="band hero" id="signal"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
  <div class="wrap">
   <h1 class="display"><span class="ln"><span>Visual design people remember.</span></span><span class="ln"><span class="gtext">Interfaces that feel easy.</span></span></h1>
-  <div class="hero-row"><div class="lede intro"><p>Hey, I'm Pradeep. My brain rarely sticks to one tab.</p><p>I love cracking puzzles, chasing random ideas, experimenting, and learning things just because they catch my curiosity. I'm always up for a new challenge, whether it's figuring out how something works or exploring something I've never tried before.</p><p>Away from the screen, you'll find me watching anime, taking gadgets apart and hopefully putting them back together, or going down a rabbit hole of random interests.</p><p>Always curious. Always tinkering. Never running out of things to explore.</p></div></div>
+  <div class="hero-row"><div class="hero3d" id="hero3d" data-src="/assets/js/hero3d.js?v=""" + V['js/hero3d.js'] + """"><img class="h3-l" src="/img/hero/desk-light.webp" alt="A designer's desk in 3D: a brand board on screen, a gadget half taken apart, a figure, a sketchbook and a coffee" width="960" height="720" decoding="async" loading="lazy"><img class="h3-d" src="/img/hero/desk-dark.webp" alt="A designer's desk in 3D at night, lit by its lamp and screen" width="960" height="720" decoding="async" loading="lazy"></div>
+  <div class="lede intro"><p>Hey, I'm Pradeep. My brain rarely sticks to one tab.</p><p>I love cracking puzzles, chasing random ideas, experimenting, and learning things just because they catch my curiosity. I'm always up for a new challenge, whether it's figuring out how something works or exploring something I've never tried before.</p><p>Away from the screen, you'll find me watching anime, taking gadgets apart and hopefully putting them back together, or going down a rabbit hole of random interests.</p><p>Always curious. Always tinkering. Never running out of things to explore.</p></div></div>
  </div>
  <div class="drift" aria-label="What I design"><div class="track" id="track"></div></div>
 </section>

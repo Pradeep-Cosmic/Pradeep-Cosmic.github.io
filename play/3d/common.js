@@ -18,7 +18,8 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-export {THREE};
+import {studioScene,canvasTex} from './studio.js';
+export {THREE,canvasTex};
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const qs=new URLSearchParams(location.search);
@@ -26,32 +27,6 @@ const coarse=matchMedia('(pointer: coarse)').matches;
 const mobile=coarse||Math.min(screen.width,screen.height)<700;
 // ?q=low|mid|high to force a level (handy for testing)
 const QUALITY=qs.get('q')||(mobile?'mid':'high');
-
-// ---------- studio environment ----------
-// A big soft room lit by softboxes, rendered once into a cube map. Used for reflections and fill light
-// (and handed to the path tracer in Render mode).
-function studioScene(warm=0){
-  const s=new THREE.Scene();
-  const room=new THREE.Mesh(new THREE.SphereGeometry(50,48,24),new THREE.ShaderMaterial({
-    side:THREE.BackSide,depthWrite:false,
-    uniforms:{top:{value:new THREE.Color(.62,.62,.64)},mid:{value:new THREE.Color(.30,.30,.31)},bot:{value:new THREE.Color(.09,.085,.08)}},
-    vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'uniform vec3 top,mid,bot;varying vec3 vP;void main(){float y=vP.y;vec3 c=y>0.?mix(mid,top,smoothstep(0.,.9,y)):mix(mid,bot,smoothstep(0.,.35,-y));gl_FragColor=vec4(c,1.);}'
-  }));
-  s.add(room);
-  const box=(w,h,i,col,pos,look)=>{
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(i),side:THREE.DoubleSide,toneMapped:false}));
-    m.position.set(...pos);m.lookAt(...look);s.add(m);
-  };
-  const k=new THREE.Color().setHSL(.09,.35*warm,.5).getHex(); // slightly warm key when asked
-  box(18,12,5.2,warm?k:0xffffff,[14,18,16],[0,0,0]);        // key softbox, high front-right
-  box(10,16,1.8,0xf2f5ff,[-22,8,6],[0,2,0]);                // fill, left
-  box(3,26,6.5,0xffffff,[-8,10,-24],[0,4,0]);               // rim strip, back-left
-  box(3,26,5.0,0xffffff,[16,10,-20],[0,4,0]);               // rim strip, back-right
-  box(26,26,2.6,0xffffff,[0,30,0],[0,0,0]);                 // overhead
-  box(40,3,1.2,0xfff4e6,[0,1,30],[0,1,0]);                  // low bounce card, front
-  return s;
-}
 
 export function stage(o={}){
   const view=document.getElementById('view');
@@ -329,8 +304,4 @@ export function slab(w,d,h,r,{hole=null,bevel=0}={}){
   const g=new THREE.ExtrudeGeometry(s,{depth:h-bevel*2,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:3,curveSegments:10});
   g.rotateX(-Math.PI/2);g.translate(0,bevel,0);g.translate(0,-h/2,0);
   return g;
-}
-export function canvasTex(w,h,draw,srgb=true){
-  const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
-  const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
 }

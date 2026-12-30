@@ -577,3 +577,17 @@ h3{font-size:19px;letter-spacing:-.01em;font-weight:600;margin:0 0 4px}
 }
 @media(max-width:600px){.starts{grid-template-columns:minmax(0,1fr)}.sc-img{aspect-ratio:4/3}.sc-top{margin-bottom:14px}}
 @media(prefers-reduced-motion:reduce){.sc-img img,.sc-go svg{transition:none}.sc:not(.lead):hover .sc-img img{transform:none}.sc.lead:hover .sc-img img{transform:scale(1.04)}}
+
+/* 3D desk in the hero: the still image holds the space, the live canvas fades in over it */
+.hero3d{position:relative;aspect-ratio:4/3;width:min(100%,400px);margin-inline:auto}
+.hero3d::before{content:"";position:absolute;left:14%;right:14%;bottom:3%;height:9%;border-radius:50%;background:radial-gradient(closest-side,light-dark(rgb(40 30 70/.26),rgb(0 0 0/.6)),transparent)}
+.hero3d img,.hero3d canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hero3d canvas{opacity:0;transition:opacity .5s;touch-action:pan-y}
+.hero3d.live canvas{opacity:1}
+.hero3d.live img{opacity:0;transition:opacity .3s .35s}
+:root[data-mode=dark] .hero3d .h3-l{display:none}
+:root[data-mode=dark] .hero3d .h3-d{display:block}
+:root[data-mode=light] .hero3d .h3-d{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-mode=light]) .hero3d .h3-l{display:none}:root:not([data-mode=light]) .hero3d .h3-d{display:block}}
+@media(prefers-color-scheme:light){:root:not([data-mode=dark]) .hero3d .h3-d{display:none}}
+@media(min-width:900px){.hero-row{grid-template-columns:minmax(0,1fr) clamp(340px,36vw,500px)}.hero3d{grid-area:1/2;width:100%;margin-top:-140px}.hero-row .intro{grid-area:1/1}}
