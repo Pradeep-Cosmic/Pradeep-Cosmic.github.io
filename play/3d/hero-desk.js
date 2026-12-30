@@ -4,12 +4,28 @@
 // assets/js/hero3d.js, which app.js loads after the page has finished loading.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {studioScene} from './studio.js';
+import {studioScene,canvasTex} from './studio.js';
 import {buildDesk} from './desk-model.js';
 
 const host=document.getElementById('hero3d');
 const phone=matchMedia('(pointer: coarse)').matches||Math.min(screen.width,screen.height)<700;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+// the monitor: "Pradeep Designs" with the site's own mark (three stacked tabs, as in favicon.svg) and colours
+const nameScreen=()=>canvasTex(1024,600,(c,w,h)=>{
+  const bg='#14161f',rr=(x,y,ww,hh,r)=>{c.beginPath();c.roundRect?c.roundRect(x,y,ww,hh,r):c.rect(x,y,ww,hh)};
+  c.fillStyle=bg;c.fillRect(0,0,w,h);c.fillStyle='#1d2030';c.fillRect(0,0,w,46);
+  ['#ff5f57','#febc2e','#28c840'].forEach((col,i)=>{c.fillStyle=col;c.beginPath();c.arc(24+i*26,23,8,0,7);c.fill()});
+  c.save();c.translate(78,170);c.scale(7.4,7.4);
+  const pink=c.createLinearGradient(12,2,31,20);pink.addColorStop(0,'#EC4899');pink.addColorStop(1,'#F97316');
+  [[1,13,'#2563EB'],[6.5,7.5,'#7C3AED'],[12,2,pink]].forEach(([x,y,col],i)=>{
+    rr(x,y,19,18,4.5);if(i){c.strokeStyle=bg;c.lineWidth=4.4;c.stroke()}c.fillStyle=col;c.fill()});
+  c.restore();
+  c.font='600 148px Geist,system-ui,sans-serif';c.fillStyle='#f1f1ee';c.fillText('Pradeep',372,250,580);
+  const warm=c.createLinearGradient(372,0,900,0);warm.addColorStop(0,'#EC4899');warm.addColorStop(1,'#F97316');
+  c.fillStyle=warm;c.fillText('Designs',372,394,580);
+  ['#2563EB','#7C3AED','#EC4899','#F97316','#14B8A6','#84CC16'].forEach((col,i)=>{c.fillStyle=col;rr(380+i*92,470,72,40,12);c.fill()});
+});
 
 function start(){
   // a slow software renderer counts as "no WebGL": the still image is the better experience there
@@ -32,7 +48,7 @@ function start(){
   // ---- desk on a small floating base, pivoting around its own centre ----
   const root=new THREE.Group();scene.add(root);
   const set=new THREE.Group();set.position.set(0,-2.2,3.9);root.add(set);
-  const {parts,gLid,gGps,steam,aura,bulb}=buildDesk(set);
+  const {parts,gLid,gGps,steam,aura,bulb}=buildDesk(set,nameScreen);
   for(const s of steam)s.visible=false;
   const baseMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7});
   const base=new THREE.Mesh(new RoundedBoxGeometry(8.4,.34,4.4,phone?3:5,.16),baseMat);

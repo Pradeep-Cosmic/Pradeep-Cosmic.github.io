@@ -14,7 +14,8 @@ const BR=['#8a61a8','#7bb6df','#a3ca49','#eacc39','#f7902e','#da434b'];
 export function hexMark(c,cx0,cy0,R,r){const v=(RR,k)=>{const a=(-90+60*k)*Math.PI/180;return [cx0+RR*Math.cos(a),cy0+RR*Math.sin(a)]};
   const cols=['#8a61a8','#da434b','#f7902e','#eacc39','#a3ca49','#7bb6df'];
   cols.forEach((col,k)=>{const q=[v(R,k),v(R,(k+1)%6),v(r,(k+1)%6),v(r,k)];c.beginPath();c.moveTo(...q[0]);q.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fillStyle=col;c.fill()})}
-const screenTex=canvasTex(1024,600,(c,w,h)=>{
+// what the monitor shows by default; pass another texture maker to buildDesk to change it
+const brandScreen=()=>canvasTex(1024,600,(c,w,h)=>{
   c.fillStyle='#14161f';c.fillRect(0,0,w,h);
   c.fillStyle='#1d2030';c.fillRect(0,0,w,46);c.fillStyle='#ff5f57';c.beginPath();c.arc(24,23,8,0,7);c.fill();c.fillStyle='#febc2e';c.beginPath();c.arc(50,23,8,0,7);c.fill();c.fillStyle='#28c840';c.beginPath();c.arc(76,23,8,0,7);c.fill();
   c.fillStyle='#8b90a0';c.font='600 18px system-ui,sans-serif';c.fillText('Brand board · Paramantra',130,30);
@@ -34,7 +35,7 @@ const sketchTex=canvasTex(512,512,(c,w,h)=>{c.fillStyle='#fffdf6';c.fillRect(0,0
   c.strokeStyle='#7bb6df';c.beginPath();c.moveTo(40,340);c.bezierCurveTo(120,290,200,420,300,340);c.stroke();
   c.fillStyle='#8a61a8';c.font='italic 22px Georgia,serif';c.fillText('exploded view?',60,430);c.fillText('hex + gradient',300,470)});
 
-export function buildDesk(root){
+export function buildDesk(root,screen=brandScreen){
 // ---- desk ----
 const wood=M(0xd9a05f,.6),legM=M(0x2b3245,.5);
 root.add(B(7,.22,2.8,wood,0,2.2,-3.9));
@@ -44,7 +45,7 @@ root.add(B(1.4,.7,.9,M(0x7bb6df),-2.3,1.0,-4.4));
 // monitor
 const mon=new THREE.Group();root.add(mon);
 mon.add(B(2.9,1.75,.14,M(0x1b1d28,.4),0,3.55,-4.7),C(.1,.18,.9,M(0x2b3245,.4),0,2.7,-4.75),B(1,.06,.5,M(0x2b3245,.4),0,2.34,-4.7));
-const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.68,1.57),new THREE.MeshBasicMaterial({map:screenTex,toneMapped:false}));scr.position.set(0,3.55,-4.62);mon.add(scr);
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.68,1.57),new THREE.MeshBasicMaterial({map:screen(),toneMapped:false}));scr.position.set(0,3.55,-4.62);mon.add(scr);
 // keyboard + mouse
 root.add(B(1.7,.07,.55,M(0xf4f1ea,.6),-.1,2.35,-3.5),B(.3,.06,.45,M(0xf4f1ea,.6),1.2,2.35,-3.5));
 for(let i=0;i<5;i++)for(let j=0;j<12;j++)root.add(B(.11,.025,.075,M(0xd7d2c4,.6),-.8+j*.135,2.4,-3.65+i*.1,false));
