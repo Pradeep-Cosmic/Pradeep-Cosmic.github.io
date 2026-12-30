@@ -1,7 +1,7 @@
 /* Visitor counter: GoatCounter (free, no cookies, so no cookie banner is needed).
    To turn it on, paste your GoatCounter code between the quotes below, for example
    'pradeep' if your dashboard is pradeep.goatcounter.com. Leave it empty to count nothing. */
-var GOATCOUNTER_CODE = '';
+var GOATCOUNTER_CODE = 'pradeepcosmic';
 
 (function (code) {
   if (!code) return;

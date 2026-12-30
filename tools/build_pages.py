@@ -512,11 +512,15 @@ for path, title, desc, kick, img in PLAY:
         src = src.replace('</body>', STATS + '\n</body>', 1)
     f.write_text(src)
 
-# tab icon on every hand-made /play/ page, sub-pages included
+# tab icon and visitor counting on every hand-made /play/ page, sub-pages included
 for f in sorted((ROOT / 'play').rglob('*.html')):
     if 'vendor' in f.parts: continue
     src = re.sub(r'\n<!-- icons -->.*?<!-- /icons -->', '', f.read_text(), flags=re.S)
     src = src.replace('<title>Pulse | Pradeep | Visual Designer</title>', '<title>Pulse | Pradeep</title>').replace('<title>3D scenes · Pradeep</title>', '<title>3D scenes | Pradeep</title>')
+    if STATS not in src and 'http-equiv="refresh"' not in src:  # redirect pages would count a visit twice
+        src = re.sub(r'<script src="/assets/js/stats\.js[^"]*" defer></script>\n?', '', src)
+        head, body, tail = src.rpartition('</body>')
+        src = head + STATS + '\n' + body + tail
     f.write_text(src.replace('</title>', f'</title>\n<!-- icons -->\n{ICONS}\n<!-- /icons -->', 1))
 
 (ROOT / 'tools/og/cards.json').write_text(json.dumps(CARDS, indent=1, ensure_ascii=False) + '\n')
