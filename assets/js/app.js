@@ -87,7 +87,7 @@
       const idle = () => (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => seen.observe(h3), { timeout: 2000 });
       if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
     }
-    const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
+    const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}" data-k="${c.k}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });
     /* category strip: glides slowly, steered gently by the pointer; swipe on touch */

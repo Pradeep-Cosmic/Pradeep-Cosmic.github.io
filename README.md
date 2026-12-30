@@ -27,6 +27,8 @@ tools/build_hero3d.sh && python3 tools/build_pages.py
 python3 -m http.server 8000 & node tools/hero3d_stills.js   # only if the look changed
 ```
 
+The same bundle holds the 3D category cards (`play/3d/cards3d.js`): one small model per category, drawn only while a card is hovered, focused or tapped. The desk toys and posters are in `play/3d/desk-toys.js`.
+
 ## Preview locally
 
 ```
