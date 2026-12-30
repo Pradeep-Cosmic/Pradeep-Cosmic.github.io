@@ -129,14 +129,11 @@ window.PK_DATA = {
         { t: 'Speed Auto Car Rental', d: 'A promotional deck for a premium car rental and mobility service.', a: 'info', g: 2, img: '/img/decks/speed-auto-1.webp', gal: ['/img/decks/speed-auto-1.webp'] }
       ] }
   ],
-  featured: [
+  /* "Start here" on the home page: the three strongest case studies */
+  start: [
     { t: 'Paramantra brand system', c: 'brand', d: 'A complete brand system for a global CRM company, from logo construction to tone of voice.', a: 'hex', case: '/case-studies/paramantra/', img: '/img/case/paramantra/hero-m.webp' },
-    { t: 'Bitbrawl', c: 'brand', d: 'An indie couch-brawler studio: a pixel bolt with a glitch shadow, an arcade CRT website and pixel fighters.', a: 'mark', g: 1, case: '/case-studies/bitbrawl/', img: '/img/brand/concepts/bitbrawl-site.webp' },
-    { t: 'Miro Transit', c: 'app', wip: 1, d: 'A route-inspired mark and bilingual wordmark for a Japan-based transit system.', a: 'app', g: 3, img: '/img/brand/miro-2.webp' },
-    { t: '92° Coffee', case: '/case-studies/92-coffee/', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, img: '/img/packaging/92-coffee-1.webp' },
-    { t: 'OG Online Game', c: 'web', case: '/case-studies/og-online-game/', d: 'A landing page for a multiplayer gaming community, with a bold illustrated hero of a phone, headset and controller.', a: 'web', g: 1, img: '/img/web/og-1.webp' },
-    { t: 'Crumb & Co. bakery', c: 'video', case: '/img/video/crumb-and-co-ad.mp4', d: 'An AI-assisted concept ad for a fictional bakery, cut like live action from generated photos, with a soft piano score.', a: 'video', g: 4, img: '/img/video/crumb-and-co-ad-1.webp' },
-    { t: 'Dogsee Chew', c: 'packaging', d: 'Four colour-coded stand-up pouches for a dog treat range, one flavour per colour.', a: 'dieline', g: 3, img: '/img/packaging/dogsee-1.webp' }
+    { t: 'RC GPS fleet tracker', c: 'web', d: 'The web app for my own GPS tracking product, with every vehicle live on one map.', a: 'web', g: 2, case: '/case-studies/rc-gps/', img: '/img/web/rcgps-web-live-cover.webp' },
+    { t: '92° Coffee', c: 'packaging', d: 'Cartons, cans and pouches for a specialty coffee brand built around the perfect brew temperature.', a: 'dieline', g: 3, case: '/case-studies/92-coffee/', img: '/img/packaging/92-coffee-1.webp' }
   ],
   games: [
     { t: 'Orbit', k: 'One tap', d: 'Start slow and hop past six worlds to a black hole.', c: ['#6D28D9', '#EC4899'], ic: '<circle cx="12" cy="12" r="4.2"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-22 12 12)"/><circle cx="19.6" cy="6.6" r="1.3" fill="currentColor" stroke="none"/>', href: '/play/orbit/' },
