@@ -114,7 +114,7 @@ def page(title, desc, body_attrs, main, path, og):
 <link rel="stylesheet" href="/assets/css/site.css?v={V['css/site.css']}">
 </head>
 <body {body_attrs}>
-<div class="prog" id="prog"></div><div class="trail" id="trail"></div><div class="cur" id="cur"></div>
+<div class="prog" id="prog"></div>
 {GRADS}
 {TOP}
 {main}
@@ -165,7 +165,7 @@ PROCESS_HTML = """<section class="band" id="process"><div class="wrap">
 """
 
 HOME = """<main>
-<section class="band hero" id="signal" data-cursor="ring"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
+<section class="band hero" id="signal"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
  <div class="wrap">
   <h1 class="display"><span class="ln"><span>Visual design people remember.</span></span><span class="ln"><span class="gtext">Interfaces that feel easy.</span></span></h1>
   <div class="hero-row"><div class="lede intro"><p>Hey, I'm Pradeep. My brain rarely sticks to one tab.</p><p>I love cracking puzzles, chasing random ideas, experimenting, and learning things just because they catch my curiosity. I'm always up for a new challenge, whether it's figuring out how something works or exploring something I've never tried before.</p><p>Away from the screen, you'll find me watching anime, taking gadgets apart and hopefully putting them back together, or going down a rabbit hole of random interests.</p><p>Always curious. Always tinkering. Never running out of things to explore.</p></div></div>
@@ -173,9 +173,10 @@ HOME = """<main>
  <div class="drift" aria-label="What I design"><div class="track" id="track"></div></div>
 </section>
 
-<section class="band" id="featured"><div class="wrap">
- <div class="sec-head"><h2>Featured projects</h2><p>A handpicked few from different disciplines. Every category has its own page with the full collection.</p></div>
+<section class="band" id="start"><div class="wrap">
+ <div class="sec-head"><h2>Start here</h2><p>New to my work? These three case studies show it best: a brand system, a product and a packaging range.</p></div>
  <div class="grid" id="grid"></div>
+ <a class="pr-more" href="/case-studies/">See all case studies →</a>
 </div></section>
 
 <section class="band" id="play"><div class="wrap">
@@ -218,7 +219,7 @@ CASE = """<main>
   <div><dt>Mark colours</dt><dd class="big" data-n="6">6</dd></div>
   <div><dt>Lumen Band colours</dt><dd class="big" data-n="9">9</dd></div>
  </dl>
- <div class="art case-art wipe" id="caseArt" data-cursor="cross"></div>
+ <div class="art case-art wipe" id="caseArt"></div>
 </div></section>
 
 <section class="band"><div class="wrap story">
@@ -262,7 +263,7 @@ CASE = """<main>
 
 <section class="band"><div class="wrap">
  <h2>Construction to final</h2>
- <div class="ba" id="ba" data-cursor="drag">
+ <div class="ba" id="ba">
   <div id="baBefore"></div><div class="after" id="baAfter"></div>
   <span class="tag" style="left:14px">Construction</span><span class="tag" style="right:14px">Final mark</span>
   <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Compare construction and final mark">
@@ -425,7 +426,7 @@ def mini_main(c):
     ar = f' style="aspect-ratio:{c["ratio"]}"' if c.get('ratio') else ''
     rows = ''.join(f'<div class="row"><div><p class="kick">{k}</p><h2>{h}</h2><p>{t}</p>{x}</div><div class="art"{ar}><img src="{src}" alt="{alt}" loading="lazy" decoding="async"></div></div>' for k, h, t, src, alt, x in c['rows'])
     srcs = [c['gdir'] + f + '.webp' for f, _ in c['gal']]  # a gal name may include its folder when gdir is /img/
-    gal = ''.join(f'<a class="pm-t rv" href="{u}" data-gal="{" ".join(srcs)}" data-cursor="view" style="--i:{i % 3}"><img src="{u}" alt="{cap}" loading="lazy" decoding="async"><h3>{cap}</h3></a>' for i, (u, (_, cap)) in enumerate(zip(srcs, c['gal'])))
+    gal = ''.join(f'<a class="pm-t rv" href="{u}" data-gal="{" ".join(srcs)}" style="--i:{i % 3}"><img src="{u}" alt="{cap}" loading="lazy" decoding="async"><h3>{cap}</h3></a>' for i, (u, (_, cap)) in enumerate(zip(srcs, c['gal'])))
     src, alt, pos = c['hero']
     return f"""<main>
 <section class="band page-head"><div class="wrap">
@@ -434,7 +435,7 @@ def mini_main(c):
  <h1 class="display sm">{c['t']}</h1>
  <p class="lede" style="margin-top:16px">{c['lede']}</p>
  <dl class="metrics">{met}</dl>
- <div class="art case-art wipe" data-cursor="cross"><img src="{src}" alt="{alt}" style="object-position:{pos}" decoding="async" fetchpriority="high"></div>
+ <div class="art case-art wipe"><img src="{src}" alt="{alt}" style="object-position:{pos}" decoding="async" fetchpriority="high"></div>
 </div></section>
 <section class="band"><div class="wrap story">{rows}</div></section>
 {c.get('behind', '')}<section class="band"><div class="wrap">
@@ -462,7 +463,7 @@ def cat_main(k, t, s, intro):
     return f"""<main>
 <section class="band page-head"><div class="wrap">
  <nav class="crumbs"><a href="/">Home</a><span>/</span><span>Work</span></nav>
- <div class="cat-hero"><div><h1 class="display sm">{t}</h1><p class="lede" style="margin-top:16px">{intro}</p></div><div class="art" id="catArt" data-cursor="ring"></div></div>
+ <div class="cat-hero"><div><h1 class="display sm">{t}</h1><p class="lede" style="margin-top:16px">{intro}</p></div><div class="art" id="catArt"></div></div>
  <div class="grid" id="grid"></div>
 </div></section>
 <section class="band"><div class="wrap"><div class="sec-head"><h2>More work</h2></div><div class="others" id="others"></div></div></section>

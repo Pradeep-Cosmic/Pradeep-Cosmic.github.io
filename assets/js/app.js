@@ -1,5 +1,5 @@
 /* Shared behaviour for every page: theme and accent, dock, category menu,
-   Cmd+K palette, custom cursor, scroll reveal, and page-specific rendering. */
+   Cmd+K palette, scroll reveal, and page-specific rendering. */
 (function () {
   const R = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(pointer:fine)').matches;
@@ -74,13 +74,12 @@
     const alt = gal && gal.length > 1 && gal[1] !== p.img && !gal[1].includes('-cover') ? gal[1] : '';
     const isVid = p.case && p.case.endsWith('.mp4');
     const art = p.img ? im(p.img) + (alt ? im(alt, 'alt') : '') + (gal && gal.length > 1 ? `<span class="count">${gal.length} images</span>` : '') + (p.wip ? '<span class="wip">In development</span>' : '') + (isVid ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>' : '') : ART[p.a]();
-    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''}${p.grp ? ` data-grp="${esc(p.grp)}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}" data-cursor="view"` : ''}><div class="card-art${alt ? ' has-alt' : ''}${isVid ? ' vid' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
+    return `<a class="card rv"${p.g ? ` data-g="${p.g}"` : ''}${p.grp ? ` data-grp="${esc(p.grp)}"` : ''} href="${href}"${gal ? ` data-gal="${gal.join(' ')}"` : ''}><div class="card-art${alt ? ' has-alt' : ''}${isVid ? ' vid' : ''}">${art}</div><div class="card-meta">${c.t ? `<div class="cat">${esc(c.t)}</div>` : ''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p></div></a>`;
   };
 
   /* home page */
   if (page === 'home') {
-    const plates = [0, 1, 2, 3, 4, 5].map(i => `<i class="pl" style="--i:${i}"></i>`).join('');
-    const tileHTML = c => { const n = (c.projects || []).length; return `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div><div class="mech" aria-hidden="true">${plates}<div class="bot"><span class="bk">${n ? n + (n > 1 ? ' projects' : ' project') : 'In progress'}</span><b>${esc(c.t)}</b><span>${esc(c.s)}</span><em>Open <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></em></div></div></div></a>` };
+    const tileHTML = c => `<a class="tile" href="/work/${c.k}/" data-g="${c.g}"><div class="tile-in">${ART[c.a]()}<div class="cap"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div></div></a>`;
     $('#track').innerHTML = CATS.map(tileHTML).join('') + CATS.map(tileHTML).join('');
     $$('#track .tile').slice(CATS.length).forEach(t => { t.setAttribute('aria-hidden', 'true'); t.tabIndex = -1 });
     /* category strip: glides slowly, steered gently by the pointer; swipe on touch */
@@ -117,10 +116,10 @@
       document.addEventListener('visibilitychange', start);
       start();
     }
-    $('#grid').innerHTML = D.featured.map(card).join('');
+    $('#grid').innerHTML = D.start.map(card).join('');
     /* Try it: every game, one tap away */
     const gb = $('#games');
-    if (gb && D.games) gb.innerHTML = D.games.map(g => `<a class="gcard rv" href="${g.href}" data-cursor="open" style="--g1:${g.c[0]};--g2:${g.c[1]}"><span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${g.ic}</svg></span><span class="g-meta"><span class="cat">${esc(g.k)}</span><b>${esc(g.t)}</b><span class="g-d">${esc(g.d)}</span><span class="g-play">Play <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span></a>`).join('');
+    if (gb && D.games) gb.innerHTML = D.games.map(g => `<a class="gcard rv" href="${g.href}" style="--g1:${g.c[0]};--g2:${g.c[1]}"><span class="g-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${g.ic}</svg></span><span class="g-meta"><span class="cat">${esc(g.k)}</span><b>${esc(g.t)}</b><span class="g-d">${esc(g.d)}</span><span class="g-play">Play <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></span></a>`).join('');
     /* the games stay behind one button; coming back from a game (or a /#play link) finds them still open */
     const pb = $('#playBtn'), pp = $('#playPanel');
     if (pb && pp) {
@@ -169,7 +168,7 @@
     pic('#a3', PM + 'typography.webp', 'Paramantra typography: Metropolis type specimen');
     const pg = [['welcome-kit', 'Employee welcome kit'], ['letterhead', 'Letterhead'], ['web-devices', 'Social pages on desktop and mobile'], ['banners', 'Social banners'], ['social-phone', 'Instagram profile and posts'], ['app-grid', 'App and social grid'], ['laptop', 'Website hero'], ['social-posts', 'Social post series'], ['stationery-yellow', 'Stationery in a function colour'], ['lumen-band', 'Lumen Band: a colour per business function'], ['iconography', 'Iconography'], ['photography', 'Photography style'], ['trusted-globally', 'Trusted globally'], ['logo', 'The mark']];
     const all = pg.map(([f]) => PM + f + '.webp').join(' ');
-    $('#pmGal').innerHTML = pg.map(([f, t], i) => `<a class="pm-t rv" href="${PM + f}.webp" data-gal="${all}" data-cursor="view" style="--i:${i % 3}"><img src="${PM + f}.webp" alt="${esc(t)}" loading="lazy" decoding="async"><h3>${esc(t)}</h3></a>`).join('');
+    $('#pmGal').innerHTML = pg.map(([f, t], i) => `<a class="pm-t rv" href="${PM + f}.webp" data-gal="${all}" style="--i:${i % 3}"><img src="${PM + f}.webp" alt="${esc(t)}" loading="lazy" decoding="async"><h3>${esc(t)}</h3></a>`).join('');
     $('#band9').innerHTML = ['#7C3AED', '#EC4899', '#F97316', '#FBBF24', '#84CC16', '#14B8A6', '#06B6D4', '#2563EB', '#6366F1'].map(c => `<i style="background:${c}"></i>`).join('');
     $('#baBefore').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--tile)"/><g fill="none" stroke="var(--mute)" stroke-opacity=".4"><circle cx="400" cy="200" r="150"/><circle cx="400" cy="200" r="110"/><path d="M-400 200H1200M400 0V400"/></g>${hex(400, 200, 120, 1)}</svg>`;
     $('#baAfter').innerHTML = `<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-400" width="1600" height="400" fill="var(--surface)"/>${hex(400, 200, 120).replace(/var\(--tile\)/g, 'var(--surface)')}</svg>`;
@@ -235,21 +234,6 @@
     const dock = $('#dock'), dis = $$('#dock .di');
     dock.addEventListener('pointermove', e => dis.forEach(el => { const r = el.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); el.style.transform = `scale(${(1 + .32 * Math.max(0, 1 - d / 110)).toFixed(3)})` }));
     dock.addEventListener('pointerleave', () => dis.forEach(el => el.style.transform = ''));
-
-    const cur = $('#cur'), trail = $('#trail'); let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, tx = x, ty = y; R.classList.add('curs');
-    let curRaf = 0;
-    addEventListener('pointermove', e => {
-      x = e.clientX; y = e.clientY; cur.classList.add('on'); trail.style.opacity = .7; if (!curRaf) curRaf = requestAnimationFrame(loop);
-      const t = e.target.closest('[data-cursor],.card,.tile,.pop.menu a,.others a,.dock,.kbtn,.btn,.ghost,.mail,.back,.next,.crumbs a,input,button');
-      let c = 'dot';
-      if (t) { if (t.matches('.card')) c = 'view'; else if (t.matches('.tile,.pop.menu a,.next,.others a')) c = 'open'; else if (t.matches('[data-cursor]')) c = t.dataset.cursor === 'ring' ? 'dot' : t.dataset.cursor; else if (t.matches('a,button,.btn,.kbtn,.ghost,.mail,.back,.crumbs a,.dock')) c = 'hand'; }
-      if (e.target.closest('.foot') && !e.target.closest('a')) c = 'hi';
-      if (e.target.closest('.ba')) c = 'drag';
-      cur.dataset.c = c;
-    });
-    document.addEventListener('pointerleave', () => { cur.classList.remove('on'); trail.style.opacity = 0 });
-    /* follow the pointer, then sleep once the cursor and trail have caught up */
-    const loop = () => { cx += (x - cx) * .28; cy += (y - cy) * .28; tx += (x - tx) * .1; ty += (y - ty) * .1; cur.style.transform = `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px)`; trail.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px)`; curRaf = Math.abs(x - tx) + Math.abs(y - ty) > .3 ? requestAnimationFrame(loop) : 0 };
   }
 
   /* Cmd+K palette */
