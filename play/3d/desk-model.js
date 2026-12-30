@@ -33,7 +33,7 @@ const sketchTex=canvasTex(512,512,(c,w,h)=>{c.fillStyle='#fffdf6';c.fillRect(0,0
   for(let i=0;i<6;i++){c.beginPath();c.moveTo(60+i*70,230);c.lineTo(100+i*70,200);c.lineTo(140+i*70,230);c.stroke()}
   c.strokeStyle='#f7902e';c.beginPath();c.moveTo(40,300);c.bezierCurveTo(120,250,200,380,300,300);c.stroke();
   c.strokeStyle='#7bb6df';c.beginPath();c.moveTo(40,340);c.bezierCurveTo(120,290,200,420,300,340);c.stroke();
-  c.fillStyle='#8a61a8';c.font='italic 22px Georgia,serif';c.fillText('exploded view?',60,430);c.fillText('hex + gradient',300,470)});
+  c.fillStyle='#8a61a8';c.font='italic 22px Georgia,serif';c.fillText('exploded view?',60,430);c.fillText('what if…?',300,470)});
 
 export function buildDesk(root,screen=brandScreen){
 // ---- desk ----
