@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taal, a speaker you can play | Concept by Pradeep</title>
+<meta name="description" content="A concept landing page for Taal, a wireless speaker shaped like a tabla. Tap it to play, scroll to take it apart.">
+<meta name="theme-color" content="#c93412">
+<link rel="preload" href="../fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../concept.css">
+<style>
+@font-face{font-family:Anek;src:url(../fonts/anek.woff2) format("woff2");font-weight:100 800;font-stretch:75% 125%;font-display:swap}
+@font-face{font-family:AnekHi;src:url(../fonts/anek-hi.woff2) format("woff2");font-display:swap}
+:root{--red:#c93412;--bone:#f4ead9;--ink:#1d1a22}
+body{font:500 18px/1.5 Anek,sans-serif;background:var(--red);color:var(--ink)}
+section{padding:clamp(80px,11vw,150px) clamp(18px,5vw,84px)}
+h2{font-weight:800;font-stretch:78%;font-size:clamp(50px,8.4vw,132px);line-height:.88;letter-spacing:-.015em;text-wrap:balance}
+p{max-width:34em;text-wrap:pretty}
+.big{font-size:clamp(19px,1.6vw,24px);line-height:1.4}
+.btn{border:0;background:var(--ink);color:var(--bone);font-weight:700;font-size:18px;min-height:54px;padding:4px 28px 0;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{background:#000}
+/* hero */
+#hero{min-height:100svh;color:var(--bone);background:var(--red);padding-top:0;padding-bottom:clamp(30px,4vw,54px);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;overflow:clip}
+#hero h1{left:0;right:0;top:clamp(64px,8vh,96px);text-align:center;font-weight:800;font-stretch:125%;font-size:min(33vw,66svh);line-height:.8;letter-spacing:-.055em;color:var(--bone);padding-top:.08em;white-space:nowrap}
+#hero [data-slot]{width:min(66svh,46vw);margin-bottom:-1svh}
+#hero .r{justify-self:end;text-align:right}
+#hero .big{max-width:15em}
+#hero .btn{margin-top:20px}
+/* play */
+#play{background:var(--ink);color:var(--bone);display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,100px);align-items:center;min-height:100svh}
+#play [data-slot]{width:min(100%,74svh);justify-self:center}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:34px 0 28px;max-width:560px}
+.pads button{border:0;background:#322d3a;color:var(--bone);min-height:104px;text-align:left;padding:14px 14px 10px;display:flex;flex-direction:column;justify-content:space-between;font-weight:800;font-size:27px;font-stretch:80%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pads button:hover{background:#433c4e}
+.pads small{font-weight:500;font-size:15px;font-stretch:100%;color:#c9bcae}
+.pads .hit{animation:hit .4s}
+@keyframes hit{0%{background:var(--red);transform:translateY(4px)}100%{background:#322d3a}}
+#beats{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;max-width:560px;margin:0 0 22px}
+#beats li{font-size:13px;font-stretch:75%;text-align:center;padding:12px 0 9px;background:#28242f;color:#c9bcae}
+#beats li:nth-child(4n+1){background:#453d51;color:var(--bone)}
+#beats .on,#beats .on:nth-child(4n+1){background:var(--red);color:#fff}
+#play .btn{background:var(--bone);color:var(--ink)}#play .btn:hover{background:#fff}
+/* inside */
+#inside{background:var(--bone);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,80px);align-items:center;min-height:130svh}
+#inside [data-slot]{width:min(100%,96svh);justify-self:center}
+#inside ol{margin-top:40px;border-top:2px solid}
+#inside li{display:grid;grid-template-columns:8.5em 1fr;gap:16px;padding:15px 0 11px;border-bottom:1px solid #1d1a2240}
+#inside li b{font-weight:800;font-stretch:80%;font-size:23px;line-height:1.15}
+/* finishes */
+#finishes{--f:#e9b9a6;background:var(--f);transition:background-color .5s;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;min-height:100svh}
+#finishes[data-f=ink]{--f:#e9b04a}#finishes[data-f=leaf]{--f:#f0a3b0}
+#finishes [data-slot]{width:min(100%,76svh);justify-self:center}
+fieldset{border:0;margin:34px 0 0;padding:0;display:grid;gap:0;max-width:440px;border-top:2px solid}
+fieldset label{display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #1d1a2250;cursor:pointer}
+fieldset i{width:44px;height:44px;border-radius:50%;background:linear-gradient(90deg,var(--a) 62%,var(--b) 62%)}
+fieldset b{font-weight:800;font-stretch:80%;font-size:26px;line-height:1.1;display:block}
+fieldset input{position:absolute;opacity:0}
+fieldset label:has(:checked) b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.18em}
+fieldset label:has(:checked) i{box-shadow:0 0 0 3px var(--f),0 0 0 6px var(--ink)}
+fieldset label:has(:focus-visible){outline:3px solid;outline-offset:3px}
+footer{background:var(--red);color:var(--bone);padding:clamp(50px,7vw,100px) clamp(18px,5vw,84px) 90px;display:flex;flex-wrap:wrap;gap:24px 60px;justify-content:space-between;align-items:end}
+footer .hi{font:120px/1.3 AnekHi,sans-serif}
+footer a{font-weight:700}
+@media (max-width:760px){
+  body{font-size:17px}
+  #hero{grid-template-columns:1fr;align-content:end;gap:0}
+  #hero h1{font-size:32.5vw;top:88px}
+  #hero [data-slot]{width:min(88vw,50svh);justify-self:center;margin:0 0 14px;grid-row:1}
+  #hero .r{justify-self:start;text-align:left}
+  #play,#inside,#finishes{grid-template-columns:minmax(0,1fr);min-height:0}
+  #play [data-slot],#finishes [data-slot]{width:min(82vw,52svh);order:-1}
+  #inside [data-slot]{width:min(100%,70svh);order:-1}
+  #beats{grid-template-columns:repeat(8,1fr)}
+  .pads button{min-height:88px;font-size:24px;padding:12px 10px 8px}
+  #inside li{grid-template-columns:7em 1fr}
+}
+</style>
+<!-- share -->
+<link rel="canonical" href="https://pradeep-cosmic.github.io/concepts/taal/">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pradeep-cosmic.github.io/concepts/taal/">
+<meta property="og:title" content="Taal, a speaker you can play | Concept by Pradeep">
+<meta property="og:description" content="A concept landing page for a wireless speaker shaped like a tabla. Tap it to play, scroll to take it apart.">
+<meta property="og:image" content="https://pradeep-cosmic.github.io/assets/og/play-taal.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Taal, a speaker you can play | Concept by Pradeep: link preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Taal, a speaker you can play | Concept by Pradeep">
+<meta name="twitter:description" content="A concept landing page for a wireless speaker shaped like a tabla. Tap it to play, scroll to take it apart.">
+<meta name="twitter:image" content="https://pradeep-cosmic.github.io/assets/og/play-taal.jpg">
+<!-- /share -->
+</head>
+<body>
+<a class="skip" href="#play">Skip to content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<main>
+<section id="hero">
+  <nav class="bar" aria-label="Concept"><a href="/concepts/">All concepts</a><button id="motion" hidden>Pause motion</button><a href="/" aria-label="Designed by Pradeep"><span class="by">Designed by&nbsp;</span>Pradeep</a></nav>
+  <h1 class="behind">TAAL</h1>
+  <p class="big">A wireless speaker shaped like a tabla, and tuned like one.</p>
+  <div data-slot><img src="../img/taal-1.webp" alt="A bone-coloured speaker shaped like a tabla, with dark lacing, red wooden dowels and a black circle on its head" width="1000" height="1000"></div>
+  <div class="r"><p class="big">Put a song on, then play along on the lid.</p><a class="btn" href="#play">Play it</a></div>
+</section>
+<section id="play">
+  <div data-slot><img src="../img/taal-2.webp" alt="" width="1000" height="1000" loading="lazy"></div>
+  <div>
+    <h2>The lid is a drum</h2>
+    <p class="big" style="margin-top:22px"><span class="only3d">Tap the speaker, or use</span><span class="only-still">Use</span> the pads. On a keyboard, press A, S, D and F.</p>
+    <div class="pads">
+      <button data-pad="na" data-key="a">Na<small>edge</small></button>
+      <button data-pad="tin" data-key="s">Tin<small>centre</small></button>
+      <button data-pad="ge" data-key="d">Ge<small>bass</small></button>
+      <button data-pad="dha" data-key="f">Dha<small>both</small></button>
+    </div>
+    <ol id="beats" aria-label="Teentaal, sixteen beats"><li>Dha<li>Dhin<li>Dhin<li>Dha<li>Dha<li>Dhin<li>Dhin<li>Dha<li>Dha<li>Tin<li>Tin<li>Na<li>Na<li>Dhin<li>Dhin<li>Dha</ol>
+    <button class="btn" id="loop" aria-pressed="false">Play teentaal</button>
+  </div>
+</section>
+<section id="inside">
+  <div>
+    <h2>Five parts, no glue</h2>
+    <ol>
+      <li><b>Head</b><span>Woven cover that lets sound out and feels your taps.</span></li>
+      <li><b>Driver</b><span>One full-range cone, facing up, so there is no wrong side of the room.</span></li>
+      <li><b>Shell</b><span>Lacquered wood, laced by hand. Turn the dowels to change the volume.</span></li>
+      <li><b>Amp and cells</b><span>A single board over a battery you can swap at home.</span></li>
+      <li><b>Foot</b><span>A brass plate on a soft ring, so it stays put when you get carried away.</span></li>
+    </ol>
+  </div>
+  <div data-slot><img src="../img/taal-3.webp" alt="The speaker taken apart: head, driver, laced shell, amplifier board, battery and brass foot" width="1000" height="1000" loading="lazy"></div>
+</section>
+<section id="finishes" data-f="bone">
+  <div data-slot><img id="finish-still" src="../img/taal-bone.webp" alt="The speaker in the chosen finish" width="1000" height="1000" loading="lazy"></div>
+  <div>
+    <h2>Pick your drum</h2>
+    <fieldset><legend class="sr">Finish</legend>
+      <label><input type="radio" name="finish" value="bone" checked><i style="--a:#f1e7d6;--b:#c93412"></i><span><b>Bone</b>Dark lacing, red dowels</span></label>
+      <label><input type="radio" name="finish" value="ink"><i style="--a:#23202b;--b:#e8b04a"></i><span><b>Ink</b>Pale lacing, honey dowels</span></label>
+      <label><input type="radio" name="finish" value="leaf"><i style="--a:#2f6b52;--b:#f0a3b0"></i><span><b>Leaf</b>Pale lacing, pink dowels</span></label>
+    </fieldset>
+  </div>
+</section>
+</main>
+<footer>
+  <span class="hi" lang="hi" role="img" aria-label="Taal">ताल</span>
+  <p>Taal is a concept, so there is nothing to buy. Design, 3D and code by <a href="/">Pradeep</a>. Next concept: <a href="../dakiya/">Dakiya</a>.</p>
+</footer>
+<script type="module" src="../dist/taal.js"></script>
+<script src="/assets/js/stats.js?v=ca04cc55" defer></script>
+</body>
+</html>

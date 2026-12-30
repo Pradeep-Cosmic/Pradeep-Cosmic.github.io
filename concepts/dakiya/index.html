@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dakiya, a very small postal route | Concept by Pradeep</title>
+<meta name="description" content="A concept landing page for Dakiya, a gentle game about a postman and a very small planet. Hold to ride, scroll to make the sun set.">
+<meta name="theme-color" content="#8fd3f7">
+<link rel="preload" href="../fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../concept.css">
+<style>
+@font-face{font-family:Baloo;src:url(../fonts/baloo2.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:BalooHi;src:url(../fonts/baloo2-hi.woff2) format("woff2");font-display:swap}
+:root{--ink:#17233f;--red:#c8211b;--paper:#fff6df}
+body{font:500 19px/1.45 Baloo,sans-serif;color:var(--ink);background:#8fd3f7}
+section{padding:clamp(70px,9vw,130px) clamp(18px,5vw,84px)}
+h2{font-weight:800;font-size:clamp(44px,6.6vw,104px);line-height:.92;letter-spacing:-.025em;text-wrap:balance}
+p{max-width:32em;text-wrap:pretty}
+.big{font-size:clamp(20px,1.7vw,25px);line-height:1.35}
+.ride{border:0;background:var(--red);color:#fff;font-weight:700;font-size:21px;min-height:62px;padding:2px 32px 0;border-radius:14px;box-shadow:0 6px 0 #7f0f0b;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,box-shadow .08s}
+.ride:hover{background:#d92a22}.ride.on{transform:translateY(5px);box-shadow:0 1px 0 #7f0f0b}
+/* hero */
+#hero{height:max(100svh,640px);padding:0;background:linear-gradient(#2b93da,#8fd3f7 62%,#c9ecfb);overflow:clip;text-align:center}
+#hero h1{padding-top:clamp(64px,9svh,96px);font-weight:800;font-size:min(23vw,38svh);line-height:.8;letter-spacing:-.05em;color:#fff}
+#hero .sub{margin:clamp(18px,4svh,40px) auto 0;max-width:22em}
+#hero [data-slot]{position:absolute;left:50%;top:54svh;width:min(150svh,120vw);margin-left:calc(min(150svh,120vw)/-2)}
+#hero .play{position:absolute;left:0;right:0;bottom:clamp(24px,5svh,48px);display:flex;gap:14px 22px;justify-content:center;align-items:center;flex-wrap:wrap;pointer-events:none}
+#hero .play>*{pointer-events:auto}
+.tally{background:var(--paper);border-radius:14px;padding:12px 20px 8px;font-weight:700}
+/* route */
+#route{background:linear-gradient(#c9ecfb,#ffd9a0 55%,#ff9f7d);min-height:110svh;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;padding-top:clamp(120px,16vw,220px)}
+#route [data-slot]{width:min(100%,80svh);justify-self:center}
+.stops{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0;max-width:520px}
+.stops button{border:0;background:#17233f1c;font-weight:700;min-height:54px;padding:4px 18px 0;border-radius:12px;text-align:left}
+.stops button:hover{background:#17233f33}.stops button[aria-pressed=true]{background:var(--ink);color:#fff}
+.card{background:var(--paper);max-width:520px;min-height:190px;padding:22px 24px;display:grid;grid-template-columns:1fr 84px;gap:18px;box-shadow:0 14px 34px #6b2d1a40;transform:rotate(-1.4deg);
+  background-image:repeating-linear-gradient(-45deg,#c8211b 0 12px,var(--paper) 12px 20px,#2d62b0 20px 32px,var(--paper) 32px 40px),linear-gradient(var(--paper),var(--paper));background-size:100% 9px,auto;background-repeat:no-repeat}
+.card h3{font-size:19px;margin-top:8px}.card p{font-size:23px;line-height:1.25;margin-top:8px}
+.card figure{align-self:start;margin-top:10px;background:#8fd3f7;border:5px solid #fff;outline:1px dashed #17233f55;aspect-ratio:.82;overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+/* night */
+#night{background:linear-gradient(#ff9f7d,#7a4a9c 16%,#1c2560 42%,#0e1538);color:#fff;min-height:125svh;display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(24px,5vw,80px);align-items:center;padding-top:clamp(160px,22vw,320px)}
+#night [data-slot]{width:min(100%,84svh);justify-self:center}
+#night p{margin:20px 0 30px}
+footer{background:#0e1538;color:#fff;padding:50px clamp(18px,5vw,84px) 90px;display:flex;flex-wrap:wrap;gap:20px 60px;justify-content:space-between;align-items:center}
+footer .hi{font:88px/1.2 BalooHi,sans-serif;color:#ffc85a}
+footer a{font-weight:700}
+@media (max-width:760px){
+  body{font-size:18px}
+  #hero h1{font-size:29vw;padding-top:86px}
+  #hero .play .ride{padding:2px 22px 0;font-size:19px}#hero .play{gap:12px;padding:0 12px}.tally{padding:12px 14px 8px;font-size:17px}
+  #hero .sub{padding:0 18px}
+  #hero [data-slot]{width:138vw;margin-left:-69vw;top:max(44svh,300px)}
+  #route,#night{grid-template-columns:minmax(0,1fr);min-height:0}
+  #route{padding-top:110px}#night{padding-top:200px}
+  #route [data-slot],#night [data-slot]{width:min(84vw,54svh);order:-1}
+  .card{grid-template-columns:1fr 68px;padding:20px 18px}.card p{font-size:20px}
+}
+</style>
+<!-- share -->
+<link rel="canonical" href="https://pradeep-cosmic.github.io/concepts/dakiya/">
+<meta property="og:site_name" content="Pradeep">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pradeep-cosmic.github.io/concepts/dakiya/">
+<meta property="og:title" content="Dakiya, a very small postal route | Concept by Pradeep">
+<meta property="og:description" content="A concept landing page for a gentle game about a postman and a very small planet. Hold to ride, scroll for sunset.">
+<meta property="og:image" content="https://pradeep-cosmic.github.io/assets/og/play-dakiya.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dakiya, a very small postal route | Concept by Pradeep: link preview card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dakiya, a very small postal route | Concept by Pradeep">
+<meta name="twitter:description" content="A concept landing page for a gentle game about a postman and a very small planet. Hold to ride, scroll for sunset.">
+<meta name="twitter:image" content="https://pradeep-cosmic.github.io/assets/og/play-dakiya.jpg">
+<!-- /share -->
+</head>
+<body>
+<a class="skip" href="#route">Skip to content</a>
+<canvas id="stage" aria-hidden="true"></canvas>
+<main>
+<section id="hero">
+  <nav class="bar" aria-label="Concept"><a href="/concepts/">All concepts</a><button id="motion" hidden>Pause motion</button><a href="/" aria-label="Designed by Pradeep"><span class="by">Designed by&nbsp;</span>Pradeep</a></nav>
+  <h1>Dakiya</h1>
+  <p class="big sub">One postman, one bicycle and a planet you can ride around before your tea goes cold.</p>
+  <div data-slot><img src="../img/dakiya-1.webp" alt="A postman on a red bicycle riding over the top of a tiny green planet" width="1000" height="1000"></div>
+  <div class="play only3d"><button class="ride">Hold to ride</button><span class="tally">Letters delivered: <span class="count">0</span></span></div>
+</section>
+<section id="route">
+  <div data-slot><img src="../img/dakiya-2.webp" alt="" width="1000" height="1000" loading="lazy"></div>
+  <div>
+    <h2>Four doors, four strange letters</h2>
+    <div class="stops" role="group" aria-label="Stops on the route">
+      <button data-stop aria-pressed="true">Lighthouse</button><button data-stop aria-pressed="false">Pink house</button>
+      <button data-stop aria-pressed="false">Tea stall</button><button data-stop aria-pressed="false">Tree house</button>
+    </div>
+    <div class="card" aria-live="polite"><div><h3 id="to">For the lighthouse</h3><p id="letter">“The bulb is fine. I just like it when somebody checks.”</p></div><figure><img id="stamp" src="../img/dakiya-stop-1.webp" alt="" width="240" height="300" loading="lazy"></figure></div>
+  </div>
+</section>
+<section id="night">
+  <div>
+    <h2>There is a night post too</h2>
+    <p class="big">Windows come on, the bicycle lamp comes on, and the last letters go out by starlight. No timer and no way to lose.</p>
+    <button class="ride only3d">Hold to ride</button>
+  </div>
+  <div data-slot><img src="../img/dakiya-3.webp" alt="The same planet at night, with lit windows" width="1000" height="1000" loading="lazy"></div>
+</section>
+</main>
+<footer><span class="hi" lang="hi" role="img" aria-label="Dakiya, which means postman">डाकिया</span><p>Dakiya is Hindi for postman. The game is a concept, and this page is as far as the route goes. Design, 3D and code by <a href="/">Pradeep</a>. Next concept: <a href="../chuski/">Chuski</a>.</p></footer>
+<script type="module" src="../dist/dakiya.js"></script>
+<script src="/assets/js/stats.js?v=ca04cc55" defer></script>
+</body>
+</html>

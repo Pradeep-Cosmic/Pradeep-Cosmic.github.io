@@ -27,6 +27,15 @@ tools/build_hero3d.sh && python3 tools/build_pages.py
 python3 -m http.server 8000 & node tools/hero3d_stills.js   # only if the look changed
 ```
 
+## 3D landing page concepts
+
+`/concepts/` holds three concept sites (`taal`, `dakiya`, `chuski`), each built around one 3D object. The source is in `concepts/src`; `stage.js` is the shared 3D stage and `page.js` loads it. Visitors with reduced motion, data saver or no WebGL get the still images in `concepts/img`. After changing a scene:
+
+```
+tools/build_concepts.sh
+python3 -m http.server 8000 & node tools/concept_stills.js   # only if the look changed
+```
+
 ## Preview locally
 
 ```
